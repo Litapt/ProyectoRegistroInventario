@@ -7,10 +7,13 @@ use App\Http\Controllers\Administrador\ConfiguracionController;
 use App\Http\Controllers\Administrador\DevolucionVentaController;
 use App\Http\Controllers\Administrador\InicioController as InicioAdministrador;
 use App\Http\Controllers\Administrador\ProductoController;
+use App\Http\Controllers\Administrador\SolicitudInventarioController;
 use App\Http\Controllers\Administrador\SolicitudVentaController;
 use App\Http\Controllers\Administrador\UsuarioController;
 use App\Http\Controllers\Administrador\VentaController;
 use App\Http\Controllers\Almacenista\InicioController as InicioAlmacenista;
+use App\Http\Controllers\Almacenista\ProductoController as ProductoAlmacenista;
+use App\Http\Controllers\Almacenista\SolicitudController as SolicitudAlmacenista;
 use App\Http\Controllers\Cajero\ClienteController as ClienteCajero;
 use App\Http\Controllers\Cajero\CorteController as CorteCajero;
 use App\Http\Controllers\Cajero\DevolucionController as DevolucionCajero;
@@ -70,6 +73,12 @@ $pantallasConMenuLateral = function () {
     Route::get('/', [InicioAdministrador::class, 'index'])->name('inicio');
 
     // Productos: cada acción revisa además el permiso del rol (tabla rolPermisos)
+    // Solicitudes del almacenista (ediciones y eliminaciones que guardó sin autorización)
+    Route::middleware('permiso:solicitudes.autorizar')->group(function () {
+        Route::get('/productos/solicitudes', [SolicitudInventarioController::class, 'index'])->name('productos.solicitudes');
+        Route::patch('/productos/solicitudes/{solicitud}/aprobar', [SolicitudInventarioController::class, 'aprobar'])->name('productos.solicitudes.aprobar');
+        Route::patch('/productos/solicitudes/{solicitud}/rechazar', [SolicitudInventarioController::class, 'rechazar'])->name('productos.solicitudes.rechazar');
+    });
     Route::get('/productos', [ProductoController::class, 'index'])
         ->middleware('permiso:productos.consultar')->name('productos.index');
     Route::post('/productos', [ProductoController::class, 'store'])
@@ -284,8 +293,26 @@ Route::middleware('rol:' . Trabajador::ROL_VENDEDOR)
     });
 
 // ---------- Almacenista ----------
+/*
+    Su menú principal es el inventario. Registra productos nuevos (el mismo código del
+    administrador guarda). Editar y eliminar piden motivo y autorización, o quedan como solicitud. "productos.index" es el mismo inventario: así el código compartido
+    regresa aquí con App\Support\Ruta::a('productos.index').
+*/
 Route::middleware('rol:' . Trabajador::ROL_ALMACENISTA)
     ->prefix('almacenista')->name('almacenista.')
     ->group(function () {
         Route::get('/', [InicioAlmacenista::class, 'index'])->name('inicio');
+        Route::get('/inventario', [InicioAlmacenista::class, 'index'])->name('productos.index');
+
+        Route::get('/productos/nuevo', [ProductoAlmacenista::class, 'create'])->name('productos.create');
+        Route::post('/productos', [ProductoAlmacenista::class, 'store'])->name('productos.store');
+
+        // Editar (3 pasos) y eliminar (3 pasos): con autorización en el momento o como solicitud
+        Route::get('/productos/{producto}/editar', [ProductoAlmacenista::class, 'edit'])->name('productos.edit');
+        Route::put('/productos/{producto}', [ProductoAlmacenista::class, 'cambiar'])->name('productos.update');
+        Route::patch('/productos/{producto}/eliminar', [ProductoAlmacenista::class, 'eliminar'])->name('productos.eliminar');
+
+        // Consultar solicitudes: las suyas; un gerente o administrador puede autorizarlas aquí
+        Route::get('/solicitudes', [SolicitudAlmacenista::class, 'index'])->name('solicitudes.index');
+        Route::patch('/solicitudes/{solicitud}/autorizar', [SolicitudAlmacenista::class, 'autorizar'])->name('solicitudes.autorizar');
     });

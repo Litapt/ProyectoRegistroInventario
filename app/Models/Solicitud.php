@@ -16,6 +16,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     - Las DEVOLUCION y CANCELAR_VENTA que pide el vendedor nacen PENDIENTES; un gerente o
       administrador las acepta (se hace la devolución o la cancelación) o las rechaza.
       Su respuesta al rechazar va en datosPropuestos["respuesta"].
+    - EDITAR_PRODUCTO / ELIMINAR_PRODUCTO: el almacenista guardó la edición o la eliminación de un
+      producto sin autorización en el momento. motivo = por qué; datosPropuestos de la edición:
+      { "datos": {...}, "imagen": "foto.jpg", "cambios": [{"campo", "antes", "despues"}] }
+      (App\Support\EdicionProducto).
     - INCIDENCIA: un producto con un problema (dañado, defectuoso, diferencia de inventario...).
       motivo = la descripción; prioridad ALTA/MEDIA/BAJA; estado PENDIENTE → EN_REVISION → RESUELTA;
       comentario = cómo se resolvió; datosPropuestos: { "piezasDadasDeBaja": 2 }
@@ -26,10 +30,15 @@ class Solicitud extends Model
     public const DEVOLUCION = 'DEVOLUCION';
     public const INCIDENCIA = 'INCIDENCIA';
     public const CANCELAR_VENTA = 'CANCELAR_VENTA';
+    public const EDITAR_PRODUCTO = 'EDITAR_PRODUCTO';
+    public const ELIMINAR_PRODUCTO = 'ELIMINAR_PRODUCTO';
 
     // Las que se deciden en Ventas → Solicitudes (las incidencias van en Alertas)
     public const DE_VENTAS = [self::EDITAR_VENTA, self::DEVOLUCION, self::CANCELAR_VENTA];
-    public const TIPOS = [self::EDITAR_VENTA => 'Editar venta', self::DEVOLUCION => 'Devolución', self::CANCELAR_VENTA => 'Cancelar venta', self::INCIDENCIA => 'Incidencia'];
+    // Las del almacenista que se autorizan después (App\Support\EdicionProducto)
+    public const DE_INVENTARIO = [self::EDITAR_PRODUCTO, self::ELIMINAR_PRODUCTO];
+    public const TIPOS = [self::EDITAR_VENTA => 'Editar venta', self::DEVOLUCION => 'Devolución', self::CANCELAR_VENTA => 'Cancelar venta', self::INCIDENCIA => 'Incidencia',
+        self::EDITAR_PRODUCTO => 'Edición', self::ELIMINAR_PRODUCTO => 'Eliminación'];
 
     public const PENDIENTE = 'PENDIENTE';
     public const APROBADA = 'APROBADA';
@@ -74,6 +83,31 @@ class Solicitud extends Model
     public function respuesta(): ?string
     {
         return $this->tipoSolicitud === self::EDITAR_VENTA ? $this->comentario : ($this->datosPropuestos['respuesta'] ?? null);
+    }
+
+    /* [['campo' => 'Precio de venta', 'antes' => '$850.00', 'despues' => '$900.00'], ...] */
+    public function cambiosProducto(): array
+    {
+        return $this->datosPropuestos['cambios'] ?? [];
+    }
+
+    /* Lo que la ventana "Detalle de la solicitud" (inventario) necesita */
+    public function datosDetalleInventario(): array
+    {
+        return [
+            'folio' => $this->folio,
+            'tipo' => $this->tipoTexto(),
+            'producto' => $this->producto?->nombre,
+            'codigo' => $this->producto?->codigoInterno,
+            'motivo' => $this->motivo,
+            'cambios' => $this->cambiosProducto(),
+            'solicito' => $this->solicitante?->nombreCompleto(),
+            'fecha' => $this->fechaSolicitud?->format('d/m/Y h:i a'),
+            'estado' => $this->estado,
+            'responsable' => $this->responsable?->nombreCompleto(),
+            'fechaResolucion' => $this->fechaResolucion?->format('d/m/Y h:i a'),
+            'respuesta' => $this->respuesta(),
+        ];
     }
 
     public function scopePendientes(Builder $query): Builder

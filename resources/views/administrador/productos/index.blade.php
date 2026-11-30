@@ -28,11 +28,22 @@
             <h1 class="page-heading m-0">Productos</h1>
             <p class="page-description m-0 mt-1">Consulta y administra el inventario de tu refaccionaria.</p>
         </div>
-        @if (auth()->user()->puede('productos.gestionar'))
-            <button type="button" class="btn-app btn-app-primary" data-bs-toggle="modal" data-bs-target="#modalProducto" data-modo="registrar">
-                Registrar nuevo
-            </button>
-        @endif
+        <div class="d-flex flex-wrap gap-2">
+            @if (auth()->user()->puede('solicitudes.autorizar'))
+                @php
+                    $solicitudesInventario = \App\Models\Solicitud::whereIn('tipoSolicitud', \App\Models\Solicitud::DE_INVENTARIO)->pendientes()->count();
+                @endphp
+                {{-- Ediciones y eliminaciones que el almacenista guardó sin autorización --}}
+                <a href="{{ \App\Support\Ruta::a('productos.solicitudes') }}" class="btn-app {{ $solicitudesInventario > 0 ? 'btn-app-soft' : 'btn-app-outline' }}">
+                    Solicitudes{{ $solicitudesInventario > 0 ? " ({$solicitudesInventario})" : '' }}
+                </a>
+            @endif
+            @if (auth()->user()->puede('productos.gestionar'))
+                <button type="button" class="btn-app btn-app-primary" data-bs-toggle="modal" data-bs-target="#modalProducto" data-modo="registrar">
+                    Registrar nuevo
+                </button>
+            @endif
+        </div>
     </div>
 
     <section class="panel">

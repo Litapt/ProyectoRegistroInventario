@@ -10,16 +10,13 @@ use App\Models\MarcaVehiculo;
 use App\Models\MovimientoInventario;
 use App\Models\Producto;
 use App\Models\Trabajador;
-use App\Models\Ubicacion;
 use App\Support\Autorizacion;
+use App\Support\DatosProducto;
 use App\Support\MensajesValidacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Throwable;
 
@@ -31,25 +28,8 @@ use Throwable;
 class ProductoController extends Controller
 {
     private const POR_PAGINA = 10;
-    private const CARPETA_IMAGENES = 'imagenes/productos';
-
-    // Nombres de los campos como se ven en pantalla (para los mensajes de error)
-    private const CAMPOS = [
-        'codigo' => 'código / SKU',
-        'nombre' => 'nombre',
-        'categoria' => 'categoría',
-        'marca' => 'marca',
-        'precioCompra' => 'precio de compra',
-        'precioVenta' => 'precio de venta',
-        'stockInicial' => 'stock inicial',
-        'stockMinimo' => 'stock mínimo',
-        'ubicacion' => 'ubicación en almacén',
-        'vehiculos' => 'vehículos compatibles',
-        'vehiculos.*.modelo' => 'modelo del vehículo',
-        'vehiculos.*.desde' => 'año inicial del vehículo',
-        'vehiculos.*.hasta' => 'año final del vehículo',
-        'imagen' => 'imagen del producto',
-    ];
+    // false: la ubicación va de corrido ("A-01-03"). El almacenista la escribe en partes (zona, anaquel, rack).
+    protected const UBICACION_EN_PARTES = false;
 
     /* Lista con el "Menú consulta" (buscar + filtros) */
     public function index(Request $request): View
@@ -287,115 +267,35 @@ class ProductoController extends Controller
 
     // ---------------------------------------------------------------------
 
-    /* Reglas de los formularios Registrar y Editar ($producto = null al registrar) */
-    private function validador(Request $request, ?Producto $producto): \Illuminate\Validation\Validator
+    /* Reglas de los formularios Registrar y Editar ($producto = null al registrar): App\Support\DatosProducto */
+    protected function validador(Request $request, ?Producto $producto): \Illuminate\Validation\Validator
     {
-        // Antes de revisar: código en mayúsculas y sin espacios en las orillas
-        $request->merge([
-            'codigo' => mb_strtoupper(trim((string) $request->input('codigo'))),
-            'nombre' => trim((string) $request->input('nombre')),
-        ]);
-
-        $anioMaximo = (int) now()->year + 1;
-
-        $reglas = [
-            'codigo' => ['required', 'string', 'max:30', 'regex:/^[A-Z0-9][A-Z0-9-]*$/',
-                Rule::unique('productos', 'codigoInterno')->ignore($producto?->idProducto, 'idProducto')],
-            'nombre' => ['required', 'string', 'max:150'],
-            'categoria' => ['required', 'integer', Rule::exists('categorias', 'idCategoria')->where('activo', true)],
-            'marca' => ['required', 'integer', Rule::exists('marcas', 'idMarca')->where('activo', true)],
-            'precioCompra' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999.99'],
-            'precioVenta' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999.99'],
-            'stockMinimo' => ['nullable', 'integer', 'min:0', 'max:999999'],
-            'ubicacion' => ['nullable', 'string', 'max:40'],
-            'vehiculos' => ['nullable', 'array', 'max:30'],
-            'vehiculos.*.modelo' => ['required', 'integer', Rule::exists('modelosVehiculo', 'idModeloVehiculo')->where('activo', true)],
-            'vehiculos.*.desde' => ['required', 'integer', 'min:1950', "max:{$anioMaximo}"],
-            'vehiculos.*.hasta' => ['nullable', 'integer', 'min:1950', "max:{$anioMaximo}", 'gte:vehiculos.*.desde'],
-            'imagen' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'max:5120'],
-        ];
-
-        // El stock sólo se escribe al registrar; después cambia con "Ajuste stock"
-        if ($producto === null) {
-            $reglas['stockInicial'] = ['required', 'integer', 'min:0', 'max:999999'];
-        }
-
-        $mensajes = MensajesValidacion::MENSAJES + [
-            'codigo.regex' => 'El código / SKU sólo puede llevar letras, números y guiones (ej. FR-BOS-001).',
-            'vehiculos.*.hasta.gte' => 'El año final del vehículo no puede ser menor que el inicial.',
-            'imagen.mimes' => 'La imagen debe ser PNG o JPG.',
-            'imagen.max' => 'La imagen no puede pesar más de 5 MB.',
-        ];
-
-        return Validator::make($request->all(), $reglas, $mensajes, self::CAMPOS);
+        return DatosProducto::validador($request->all(), $producto, static::UBICACION_EN_PARTES);
     }
 
     /* Convierte lo que llegó del formulario a las columnas de la tabla productos */
-    private function camposProducto(array $datos): array
+    protected function camposProducto(array $datos): array
     {
-        return [
-            'codigoInterno' => $datos['codigo'],
-            'nombre' => $datos['nombre'],
-            'fk_idCategoria' => (int) $datos['categoria'],
-            'fk_idMarca' => (int) $datos['marca'],
-            'precioCompraActual' => $datos['precioCompra'],
-            'precioVentaActual' => $datos['precioVenta'],
-            'stockMinimo' => isset($datos['stockMinimo']) && $datos['stockMinimo'] !== '' ? (int) $datos['stockMinimo'] : null,
-            'fk_idUbicacion' => Ubicacion::desdeTexto($datos['ubicacion'] ?? '')->idUbicacion,
-        ];
+        return DatosProducto::columnas($datos, static::UBICACION_EN_PARTES);
     }
 
-    /* Un renglón en productosCompatibilidades por cada vehículo (sin repetidos) */
     private function guardarVehiculos(Producto $producto, array $vehiculos): void
     {
-        $vistos = [];
-
-        foreach ($vehiculos as $vehiculo) {
-            $modelo = (int) $vehiculo['modelo'];
-            $desde = (int) $vehiculo['desde'];
-            $hasta = isset($vehiculo['hasta']) && $vehiculo['hasta'] !== '' ? (int) $vehiculo['hasta'] : null;
-
-            $llave = "{$modelo}|{$desde}|{$hasta}";
-            if (isset($vistos[$llave])) {
-                continue;
-            }
-            $vistos[$llave] = true;
-
-            $producto->compatibilidades()->create([
-                'fk_idModeloVehiculo' => $modelo,
-                'anioDesde' => $desde,
-                'anioHasta' => $hasta,
-            ]);
-        }
+        DatosProducto::guardarVehiculos($producto, $vehiculos);
     }
 
-    /* Guarda la foto en public/imagenes/productos con un nombre al azar; regresa el nombre */
     private function guardarImagen(?UploadedFile $archivo): ?string
     {
-        if ($archivo === null) {
-            return null;
-        }
-
-        // La extensión sale del CONTENIDO del archivo, no del nombre que trae
-        $nombre = Str::uuid() . '.' . ($archivo->guessExtension() === 'png' ? 'png' : 'jpg');
-        $archivo->move(public_path(self::CARPETA_IMAGENES), $nombre);
-
-        return $nombre;
+        return DatosProducto::guardarImagen($archivo);
     }
 
     private function borrarImagen(?string $nombre): void
     {
-        // basename() evita que un nombre raro apunte fuera de la carpeta
-        if ($nombre !== null && $nombre !== '') {
-            $ruta = public_path(self::CARPETA_IMAGENES . '/' . basename($nombre));
-            if (is_file($ruta)) {
-                @unlink($ruta);
-            }
-        }
+        DatosProducto::borrarImagen($nombre);
     }
 
     /* Regresa a la lista con los errores y vuelve a abrir la ventana que se estaba llenando */
-    private function regresarConErrores(\Illuminate\Validation\Validator $validador, string $modal, ?Producto $producto = null): RedirectResponse
+    protected function regresarConErrores(\Illuminate\Validation\Validator $validador, string $modal, ?Producto $producto = null): RedirectResponse
     {
         return redirect()
             ->to(\App\Support\Ruta::a('productos.index'))

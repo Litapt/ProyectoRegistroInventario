@@ -23,9 +23,9 @@ use Illuminate\Support\Facades\Route;
 */
 class Ruta
 {
-    public const CARPETAS = ['ADMINISTRADOR' => 'administrador', 'GERENTE' => 'gerente', 'CAJERO' => 'cajero', 'VENDEDOR' => 'vendedor'];
+    public const CARPETAS = ['ADMINISTRADOR' => 'administrador', 'GERENTE' => 'gerente', 'CAJERO' => 'cajero', 'VENDEDOR' => 'vendedor', 'ALMACENISTA' => 'almacenista'];
 
-    /* "administrador", "gerente", "cajero" o "vendedor": la de la pantalla actual; si no, la del rol */
+    /* "administrador", "gerente", "cajero", "vendedor" o "almacenista": la de la pantalla actual; si no, la del rol */
     public static function carpeta(): string
     {
         $actual = request()->route()?->getName();
