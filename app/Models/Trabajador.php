@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\TrabajadorFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /*
@@ -94,6 +95,12 @@ class Trabajador extends Authenticatable
     public function getRememberTokenName(): string
     {
         return 'rememberToken';
+    }
+
+    /* Pedidos y cotizaciones que armó (tabla pedidos) */
+    public function pedidos(): HasMany
+    {
+        return $this->hasMany(Pedido::class, 'fk_idTrabajador', 'idTrabajador');
     }
 
     public function rol(): BelongsTo

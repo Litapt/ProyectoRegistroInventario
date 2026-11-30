@@ -3,9 +3,13 @@
     Un producto por devolución. Pide motivo y la autorización de un gerente o administrador.
     La llena consultarVentas.js con los datos del botón (Venta::datosParaDevolucion()).
     Si el servidor regresa un error, se vuelve a abrir con lo elegido (sin la contraseña).
+
+    El vendedor la usa como SOLICITUD (sin contraseña: la acepta después un gerente o administrador):
+        @include('administrador.ventas.modalDevolucion', ['comoSolicitud' => true])
 --}}
 @php
     $reabrirDevolucion = $ventaADevolver && !$ventaADevolver->estaCancelada();
+    $comoSolicitud = $comoSolicitud ?? false;
 @endphp
 
 <div class="modal fade modal-app" id="modalDevolucion" tabindex="-1" aria-labelledby="devolucionTitulo" aria-hidden="true"
@@ -25,7 +29,7 @@
             <div class="modal-body d-flex flex-column gap-3">
                 <div class="d-flex align-items-start justify-content-between gap-3">
                     <div>
-                        <h2 class="modal-app-title m-0" id="devolucionTitulo">Registrar devolución</h2>
+                        <h2 class="modal-app-title m-0" id="devolucionTitulo">{{ $comoSolicitud ? 'Solicitar devolución' : 'Registrar devolución' }}</h2>
                         <p class="panel-text fs-6 m-0 mt-1" id="devolucionSubtitulo"></p>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
@@ -85,6 +89,9 @@
                     <span class="summary-total fs-4" id="devolucionReembolso">$0.00</span>
                 </div>
 
+                @if ($comoSolicitud)
+                    <p class="field-help m-0">La solicitud llega a un gerente o administrador. Cuando la acepte, se regresa el dinero y, si las piezas están bien, vuelven al inventario.</p>
+                @else
                 <div>
                     <p class="fw-semibold text-dark mb-2">Autorización del gerente o administrador</p>
                     <div class="row g-3">
@@ -101,11 +108,12 @@
                         </div>
                     </div>
                 </div>
+                @endif
             </div>
 
             <div class="modal-footer justify-content-end gap-3">
                 <button type="button" class="btn-app btn-app-outline" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" class="btn-app btn-app-primary" id="devolucionBoton">Registrar devolución</button>
+                <button type="submit" class="btn-app btn-app-primary" id="devolucionBoton">{{ $comoSolicitud ? 'Mandar solicitud' : 'Registrar devolución' }}</button>
             </div>
         </form>
     </div>

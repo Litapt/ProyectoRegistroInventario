@@ -28,6 +28,10 @@ use Illuminate\View\View;
 */
 class VentaController extends VentasDelAdministrador
 {
+    // El vendedor hereda este controlador y cambia sólo esto
+    protected const VISTA_COTIZACIONES = 'cajero.ventas.cotizaciones';
+    protected const DESPUES_DE_COTIZAR = 'cajero.inicio';
+
     /* Sólo las suyas (lo usan Consultar y Cotizaciones del administrador) */
     protected function soloDe(Request $request): ?int
     {
@@ -82,7 +86,7 @@ class VentaController extends VentasDelAdministrador
     /* Pantalla "Cotizaciones" del cajero */
     public function cotizaciones(Request $request): View
     {
-        return view('cajero.ventas.cotizaciones', parent::cotizaciones($request)->getData());
+        return view(static::VISTA_COTIZACIONES, parent::cotizaciones($request)->getData());
     }
 
     /* "Mostrar cotización" (sin guardar): con descuento, necesita autorización */
@@ -102,12 +106,13 @@ class VentaController extends VentasDelAdministrador
         $cotizacion = RegistroVenta::guardarCotizacion($datos, $request->user());
 
         if ($autorizo) {
-            \App\Models\Bitacora::registrar('AUTORIZAR', 'pedidos', $cotizacion->idPedido, [
+            \App\Models\Bitacora::registrar('AUTORIZAR_DESCUENTO', 'pedidos', $cotizacion->idPedido, [
+                'descuentoTotal' => (float) $cotizacion->descuentoTotal,
                 'folio' => $cotizacion->folio, 'descuento' => $datos['descuento'],
             ], $autorizo);
         }
 
-        return redirect()->route('cajero.inicio')
+        return redirect()->route(static::DESPUES_DE_COTIZAR)
             ->with('alerta', ['success', "Cotización {$cotizacion->folio} guardada por " . Producto::formatoPrecio($cotizacion->total)
                 . '. Vale hasta el ' . $cotizacion->vigencia->format('d/m/Y') . '. La encuentras en «Cotizaciones».'])
             ->with('cotizacionGuardada', $cotizacion->idPedido);

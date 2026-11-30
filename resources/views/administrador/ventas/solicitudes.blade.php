@@ -1,7 +1,9 @@
 {{--
     Ventas · pestaña "Solicitudes" (Figma: "Solicitudes pendientes").
-    Ediciones de venta que se mandaron sin autorización en el momento.
-    Aceptar = se aplica el cambio (inventario, renglones, total). Rechazar = la venta no cambia.
+    Lo que otros piden y un gerente o administrador decide:
+      - Editar venta (se mandó sin autorización en el momento),
+      - Devolución y Cancelar venta (las pide el vendedor).
+    Aceptar = se hace lo que se pidió. Rechazar = la venta no cambia (y quien la pidió ve la respuesta).
     Todo lo manda Administrador\SolicitudVentaController@index.
 --}}
 @extends('layouts.panel')
@@ -21,7 +23,7 @@
 
     <div class="mb-3">
         <h1 class="page-heading m-0">Ventas</h1>
-        <p class="page-description m-0 mt-1">Cuando alguien edita una venta sin la autorización de un gerente o administrador, el cambio no se aplica todavía: queda aquí hasta que lo acepten o lo rechacen.</p>
+        <p class="page-description m-0 mt-1">Ediciones de venta, devoluciones y cancelaciones que piden otros trabajadores: no se hacen hasta que un gerente o administrador las acepta.</p>
     </div>
 
     @include('administrador.ventas.pestanas', ['activa' => 'solicitudes'])
@@ -31,13 +33,25 @@
             <div>
                 <h2 class="panel-title m-0">{{ $verResueltas ? 'Solicitudes resueltas' : 'Solicitudes pendientes' }}</h2>
                 <p class="panel-text m-0 mt-1">
-                    {{ $verResueltas ? 'Las que ya se aceptaron o rechazaron.' : 'Revisa los cambios antes de aceptar: al aceptar, la venta y el inventario cambian.' }}
+                    {{ $verResueltas ? 'Las que ya se aceptaron o rechazaron.' : 'Revisa antes de aceptar: al aceptar, la venta, el dinero y el inventario cambian.' }}
                 </p>
             </div>
+            @php
+                $tipos = ['' => 'Todas', \App\Models\Solicitud::EDITAR_VENTA => 'Editar venta', \App\Models\Solicitud::DEVOLUCION => 'Devoluciones', \App\Models\Solicitud::CANCELAR_VENTA => 'Cancelaciones'];
+            @endphp
+            <nav class="vista-ventas w-100 order-last" aria-label="Tipo de solicitud">
+                @foreach ($tipos as $clave => $texto)
+                    @php
+                        $cuantas = $clave === '' ? $totalPendientes : (int) ($pendientesPorTipo[$clave] ?? 0);
+                    @endphp
+                    <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['ver' => $verResueltas ? 'resueltas' : null, 'tipo' => $clave ?: null])) }}"
+                       class="vista-ventas-opcion {{ $tipo === $clave ? 'is-active' : '' }}">{{ $texto }}{{ !$verResueltas && $cuantas > 0 ? " ({$cuantas})" : '' }}</a>
+                @endforeach
+            </nav>
             @if ($verResueltas)
-                <a href="{{ \App\Support\Ruta::a('ventas.solicitudes') }}" class="btn-text">Ver pendientes ({{ $totalPendientes }})</a>
+                <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['tipo' => $tipo ?: null])) }}" class="btn-text">Ver pendientes ({{ $totalPendientes }})</a>
             @else
-                <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', ['ver' => 'resueltas']) }}" class="btn-text">Ver resueltas</a>
+                <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['ver' => 'resueltas', 'tipo' => $tipo ?: null])) }}" class="btn-text">Ver resueltas</a>
             @endif
         </div>
 
@@ -46,11 +60,12 @@
                 <thead>
                     <tr>
                         <th>Folio</th>
+                        <th>Tipo</th>
                         <th>Venta</th>
                         <th>Solicitado por</th>
                         <th>Fecha</th>
-                        <th>Motivo</th>
-                        <th class="text-end">Total</th>
+                        <th>Qué se pide</th>
+                        <th class="text-end">Monto</th>
                         <th>Estado</th>
                         <th class="text-end">Opciones</th>
                     </tr>
@@ -63,9 +78,12 @@
                             $despues = collect($p['productos'] ?? [])->pluck('cantidad', 'id');
                             $ids = $antes->keys()->merge($despues->keys())->unique();
                             $cambioCliente = (int) ($p['cliente'] ?? 0) !== (int) ($p['antes']['cliente'] ?? 0);
+                            $esEdicion = $solicitud->tipoSolicitud === \App\Models\Solicitud::EDITAR_VENTA;
+                            $esDevolucion = $solicitud->tipoSolicitud === \App\Models\Solicitud::DEVOLUCION;
                         @endphp
                         <tr>
                             <td class="text-nowrap fw-semibold text-dark">{{ $solicitud->folio }}</td>
+                            <td class="text-nowrap">{{ $solicitud->tipoTexto() }}</td>
                             <td class="text-nowrap">
                                 <div>{{ $solicitud->venta?->folio }}</div>
                                 <div class="cell-sub">{{ $solicitud->venta?->nombreCliente() }}</div>
@@ -78,10 +96,34 @@
                                 <div>{{ $solicitud->fechaSolicitud->format('d/m/Y') }}</div>
                                 <div class="cell-sub">{{ $solicitud->fechaSolicitud->format('h:i a') }}</div>
                             </td>
-                            <td class="text-muted" style="max-width: 240px">{{ $solicitud->motivo }}</td>
+                            <td style="max-width: 260px">
+                                @if ($esEdicion)
+                                    <span class="text-muted">{{ $solicitud->motivo }}</span>
+                                @elseif ($esDevolucion)
+                                    <div class="text-dark">{{ $solicitud->cantidad }} × {{ $solicitud->producto?->nombre }}</div>
+                                    <div class="cell-sub">{{ $solicitud->motivoDe?->nombre }} · {{ ($p['regresaInventario'] ?? true) ? 'regresa al inventario' : 'llegó dañada' }}</div>
+                                @else
+                                    <div class="text-dark">Cancelar toda la venta</div>
+                                    <div class="cell-sub">{{ $solicitud->motivoDe?->nombre }}</div>
+                                @endif
+                                @if (!$esEdicion && $solicitud->comentario)
+                                    <div class="cell-sub">«{{ \Illuminate\Support\Str::limit($solicitud->comentario, 80) }}»</div>
+                                @endif
+                                @if (!$esEdicion && $solicitud->respuesta())
+                                    <div class="cell-sub">Respuesta: {{ $solicitud->respuesta() }}</div>
+                                @endif
+                            </td>
                             <td class="text-end text-nowrap">
-                                <div class="cell-sub">{{ $dinero($p['antes']['total'] ?? 0) }} →</div>
-                                <div class="fw-semibold text-dark">{{ $dinero($p['total'] ?? 0) }}</div>
+                                @if ($esEdicion)
+                                    <div class="cell-sub">{{ $dinero($p['antes']['total'] ?? 0) }} →</div>
+                                    <div class="fw-semibold text-dark">{{ $dinero($p['total'] ?? 0) }}</div>
+                                @elseif ($esDevolucion)
+                                    <div class="cell-sub">Reembolso</div>
+                                    <div class="fw-semibold text-dark">{{ $dinero($solicitud->reembolso()) }}</div>
+                                @else
+                                    <div class="cell-sub">Total de la venta</div>
+                                    <div class="fw-semibold text-dark">{{ $dinero($solicitud->venta?->total ?? 0) }}</div>
+                                @endif
                             </td>
                             <td>
                                 @if ($solicitud->estado === \App\Models\Solicitud::PENDIENTE)
@@ -97,17 +139,23 @@
                             </td>
                             <td>
                                 <div class="d-flex justify-content-end flex-wrap gap-2">
-                                    <button type="button" class="btn-app btn-app-outline btn-app-sm" data-bs-toggle="collapse"
-                                            data-bs-target="#cambios{{ $solicitud->idSolicitud }}" aria-expanded="false">
-                                        Ver cambios
-                                    </button>
+                                    @if ($esEdicion)
+                                        <button type="button" class="btn-app btn-app-outline btn-app-sm" data-bs-toggle="collapse"
+                                                data-bs-target="#cambios{{ $solicitud->idSolicitud }}" aria-expanded="false">
+                                            Ver cambios
+                                        </button>
+                                    @endif
                                     @if ($solicitud->estaPendiente())
                                         <button type="button" class="btn-app btn-app-primary btn-app-sm"
                                                 data-bs-toggle="modal" data-bs-target="#modalConfirmar"
                                                 data-confirmar-url="{{ \App\Support\Ruta::a('ventas.solicitudes.aprobar', $solicitud) }}"
                                                 data-confirmar-metodo="PATCH"
                                                 data-confirmar-titulo="¿Aceptar {{ $solicitud->folio }}?"
-                                                data-confirmar-texto="La venta {{ $solicitud->venta?->folio }} y el inventario cambiarán como dice «Ver cambios»."
+                                                data-confirmar-texto="{{ match ($solicitud->tipoSolicitud) {
+                                                    \App\Models\Solicitud::DEVOLUCION => 'Se registra la devolución: se regresan ' . $dinero($solicitud->reembolso()) . ' al cliente' . (($p['regresaInventario'] ?? true) ? ' y las piezas vuelven al inventario.' : '.'),
+                                                    \App\Models\Solicitud::CANCELAR_VENTA => 'La venta ' . $solicitud->venta?->folio . ' se cancela y sus piezas regresan al inventario.',
+                                                    default => 'La venta ' . $solicitud->venta?->folio . ' y el inventario cambiarán como dice «Ver cambios».',
+                                                } }}"
                                                 data-confirmar-boton="Aceptar solicitud">
                                             Aceptar
                                         </button>
@@ -121,8 +169,9 @@
                                 </div>
                             </td>
                         </tr>
+                        @if ($esEdicion)
                         <tr class="collapse" id="cambios{{ $solicitud->idSolicitud }}">
-                            <td colspan="8" class="bg-light">
+                            <td colspan="9" class="bg-light">
                                 <div class="d-flex flex-column gap-2 py-2">
                                     <div>
                                         <span class="field-help">Cliente:</span>
@@ -181,9 +230,10 @@
                                 </div>
                             </td>
                         </tr>
+                        @endif
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-5 text-muted">
+                            <td colspan="9" class="text-center py-5 text-muted">
                                 {{ $verResueltas ? 'Todavía no hay solicitudes resueltas.' : 'No hay solicitudes pendientes. 🎉' }}
                             </td>
                         </tr>
@@ -208,7 +258,7 @@
                         <h2 class="modal-app-title m-0" id="rechazarTitulo">Rechazar <span id="rechazarFolio"></span></h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                     </div>
-                    <p class="panel-text fs-6 m-0">La venta se queda como está. Puedes dejar un comentario para quien la pidió.</p>
+                    <p class="panel-text fs-6 m-0">La venta se queda como está. Quien la pidió ve tu comentario.</p>
                     <div>
                         <label for="rechazarComentario" class="field-label-app">Comentario <span class="field-help">(opcional)</span></label>
                         <textarea id="rechazarComentario" name="comentario" rows="2" maxlength="500" class="form-control input-app"

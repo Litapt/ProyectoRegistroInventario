@@ -151,7 +151,7 @@ class PedidoController extends Controller
             'metodosPago' => $metodos,
             'idEfectivo' => $this->idEfectivo($metodos),
             'turno' => $request->attributes->get('turno'),
-            'conDescuento' => (float) $pedido->descuentoTotal > 0,
+            'conDescuento' => !$pedido->descuentoAutorizado(),
         ]);
     }
 
@@ -187,7 +187,7 @@ class PedidoController extends Controller
         // Descuento o dejar saldo pendiente: no es un pago directo, lo autoriza un gerente o administrador
         $dejaSaldo = ($entrada['condicion'] ?? null) === Venta::CREDITO
             && round((float) ($entrada['pagoInicial'] ?? 0), 2) < round((float) $entrada['totalEsperado'], 2);
-        $conDescuento = (float) $pedido->descuentoTotal > 0;
+        $conDescuento = !$pedido->descuentoAutorizado();
         $autorizo = Caja::autorizarSiHaceFalta($request, $dejaSaldo || $conDescuento, 'autorizacion',
             $dejaSaldo ? 'Dejar saldo pendiente' : 'Cobrar con descuento');
 

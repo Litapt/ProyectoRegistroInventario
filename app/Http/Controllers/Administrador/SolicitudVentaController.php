@@ -10,14 +10,18 @@ use App\Models\Venta;
 use App\Support\Autorizacion;
 use App\Support\EdicionVenta;
 use App\Support\RegistroVenta;
+use App\Support\SolicitudesVendedor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /*
-    Editar una venta por SOLICITUD (Figma: "Modal · Editar venta" y "Solicitudes pendientes").
-    La lógica está en App\Support\EdicionVenta.
+    Pestaña "Solicitudes" de Ventas (Figma: "Solicitudes pendientes"): lo que otros piden y
+    un gerente o administrador acepta o rechaza.
+      - EDITAR_VENTA:   editar una venta ya hecha (App\Support\EdicionVenta).
+      - DEVOLUCION:     el vendedor pide una devolución (App\Support\SolicitudesVendedor).
+      - CANCELAR_VENTA: el vendedor pide cancelar una venta (App\Support\SolicitudesVendedor).
 */
 class SolicitudVentaController extends Controller
 {
@@ -66,9 +70,10 @@ class SolicitudVentaController extends Controller
     public function index(Request $request): View
     {
         $verResueltas = $request->query('ver') === 'resueltas';
+        $tipo = in_array($request->query('tipo'), Solicitud::DE_VENTAS, true) ? $request->query('tipo') : '';
 
-        $solicitudes = Solicitud::with(['venta.cliente', 'solicitante.rol', 'responsable'])
-            ->where('tipoSolicitud', Solicitud::EDITAR_VENTA)
+        $solicitudes = Solicitud::with(['venta.cliente', 'solicitante.rol', 'responsable', 'producto', 'motivoDe'])
+            ->whereIn('tipoSolicitud', $tipo !== '' ? [$tipo] : Solicitud::DE_VENTAS)
             ->when($verResueltas,
                 fn ($q) => $q->where('estado', '!=', Solicitud::PENDIENTE)->orderByDesc('fechaResolucion'),
                 fn ($q) => $q->where('estado', Solicitud::PENDIENTE)->orderBy('fechaSolicitud'))
@@ -83,7 +88,10 @@ class SolicitudVentaController extends Controller
         return view('administrador.ventas.solicitudes', [
             'solicitudes' => $solicitudes,
             'verResueltas' => $verResueltas,
-            'totalPendientes' => Solicitud::pendientes()->where('tipoSolicitud', Solicitud::EDITAR_VENTA)->count(),
+            'tipo' => $tipo,
+            'pendientesPorTipo' => Solicitud::pendientes()->whereIn('tipoSolicitud', Solicitud::DE_VENTAS)
+                ->selectRaw('tipoSolicitud, COUNT(*) AS cuantas')->groupBy('tipoSolicitud')->pluck('cuantas', 'tipoSolicitud'),
+            'totalPendientes' => Solicitud::pendientes()->whereIn('tipoSolicitud', Solicitud::DE_VENTAS)->count(),
             'productos' => Producto::whereKey($idsProductos)->get()->keyBy('idProducto'),
             'clientes' => Cliente::whereKey($idsClientes)->get()->keyBy('idCliente'),
         ]);
@@ -92,29 +100,45 @@ class SolicitudVentaController extends Controller
     /* "Aceptar": se aplica la edición con quien tiene la sesión como responsable */
     public function aprobar(Request $request, Solicitud $solicitud): RedirectResponse
     {
+        abort_unless(in_array($solicitud->tipoSolicitud, Solicitud::DE_VENTAS, true), 404);
+        $volver = redirect()->to(url()->previous(\App\Support\Ruta::a('ventas.solicitudes')));
+
         try {
-            EdicionVenta::aprobar($solicitud, $request->user());
+            if ($solicitud->tipoSolicitud === Solicitud::EDITAR_VENTA) {
+                EdicionVenta::aprobar($solicitud, $request->user());
+            } else {
+                SolicitudesVendedor::aprobar($solicitud, $request->user());
+            }
         } catch (ValidationException $e) {
-            return redirect()->to(\App\Support\Ruta::a('ventas.solicitudes'))
-                ->with('alerta', ['danger', "No se pudo aplicar {$solicitud->folio}: " . collect($e->errors())->flatten()->first()]);
+            return $volver->with('alerta', ['danger', "No se pudo aplicar {$solicitud->folio}: " . collect($e->errors())->flatten()->first()]);
         }
 
-        return redirect()->to(\App\Support\Ruta::a('ventas.solicitudes'))
-            ->with('alerta', ['success', "Solicitud {$solicitud->folio} aceptada: la venta {$solicitud->venta?->folio} ya tiene los cambios."]);
+        $folio = $solicitud->venta?->folio;
+
+        return $volver->with('alerta', ['success', "Solicitud {$solicitud->folio} aceptada: " . match ($solicitud->tipoSolicitud) {
+            Solicitud::DEVOLUCION => "se registró la devolución de la venta {$folio}. Reembolso: " . Producto::formatoPrecio($solicitud->refresh()->reembolso()) . '.',
+            Solicitud::CANCELAR_VENTA => "la venta {$folio} quedó cancelada y sus piezas regresaron al inventario.",
+            default => "la venta {$folio} ya tiene los cambios.",
+        }]);
     }
 
     public function rechazar(Request $request, Solicitud $solicitud): RedirectResponse
     {
         $request->validate(['comentario' => ['nullable', 'string', 'max:500']]);
 
+        abort_unless(in_array($solicitud->tipoSolicitud, Solicitud::DE_VENTAS, true), 404);
+        $volver = redirect()->to(url()->previous(\App\Support\Ruta::a('ventas.solicitudes')));
+
         try {
-            EdicionVenta::rechazar($solicitud, $request->user(), $request->input('comentario'));
+            if ($solicitud->tipoSolicitud === Solicitud::EDITAR_VENTA) {
+                EdicionVenta::rechazar($solicitud, $request->user(), $request->input('comentario'));
+            } else {
+                SolicitudesVendedor::rechazar($solicitud, $request->user(), $request->input('comentario'));
+            }
         } catch (ValidationException $e) {
-            return redirect()->to(\App\Support\Ruta::a('ventas.solicitudes'))
-                ->with('alerta', ['warning', collect($e->errors())->flatten()->first()]);
+            return $volver->with('alerta', ['warning', collect($e->errors())->flatten()->first()]);
         }
 
-        return redirect()->to(\App\Support\Ruta::a('ventas.solicitudes'))
-            ->with('alerta', ['success', "Solicitud {$solicitud->folio} rechazada: la venta no cambió."]);
+        return $volver->with('alerta', ['success', "Solicitud {$solicitud->folio} rechazada: la venta no cambió."]);
     }
 }

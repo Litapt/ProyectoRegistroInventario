@@ -12,6 +12,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
         { "cliente": 3, "descuento": 10, "productos": [{"id": 5, "cantidad": 2}], "antes": {...} }
     - DEVOLUCION: un producto (fk_idProducto, cantidad, fk_idMotivo) que el cliente regresó;
       datosPropuestos: { "reembolso": 98.60, "regresaInventario": true }
+    - CANCELAR_VENTA: el vendedor pide cancelar una venta (fk_idVenta, fk_idMotivo, comentario).
+    - Las DEVOLUCION y CANCELAR_VENTA que pide el vendedor nacen PENDIENTES; un gerente o
+      administrador las acepta (se hace la devolución o la cancelación) o las rechaza.
+      Su respuesta al rechazar va en datosPropuestos["respuesta"].
     - INCIDENCIA: un producto con un problema (dañado, defectuoso, diferencia de inventario...).
       motivo = la descripción; prioridad ALTA/MEDIA/BAJA; estado PENDIENTE → EN_REVISION → RESUELTA;
       comentario = cómo se resolvió; datosPropuestos: { "piezasDadasDeBaja": 2 }
@@ -21,6 +25,11 @@ class Solicitud extends Model
     public const EDITAR_VENTA = 'EDITAR_VENTA';
     public const DEVOLUCION = 'DEVOLUCION';
     public const INCIDENCIA = 'INCIDENCIA';
+    public const CANCELAR_VENTA = 'CANCELAR_VENTA';
+
+    // Las que se deciden en Ventas → Solicitudes (las incidencias van en Alertas)
+    public const DE_VENTAS = [self::EDITAR_VENTA, self::DEVOLUCION, self::CANCELAR_VENTA];
+    public const TIPOS = [self::EDITAR_VENTA => 'Editar venta', self::DEVOLUCION => 'Devolución', self::CANCELAR_VENTA => 'Cancelar venta', self::INCIDENCIA => 'Incidencia'];
 
     public const PENDIENTE = 'PENDIENTE';
     public const APROBADA = 'APROBADA';
@@ -54,6 +63,17 @@ class Solicitud extends Model
             'fechaSolicitud' => 'datetime',
             'fechaResolucion' => 'datetime',
         ];
+    }
+
+    public function tipoTexto(): string
+    {
+        return self::TIPOS[$this->tipoSolicitud] ?? $this->tipoSolicitud;
+    }
+
+    /* Lo que contestó el gerente o administrador al rechazar */
+    public function respuesta(): ?string
+    {
+        return $this->tipoSolicitud === self::EDITAR_VENTA ? $this->comentario : ($this->datosPropuestos['respuesta'] ?? null);
     }
 
     public function scopePendientes(Builder $query): Builder

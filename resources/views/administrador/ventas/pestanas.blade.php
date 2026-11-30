@@ -1,19 +1,21 @@
 {{--
-    Pestañas de Ventas: Registrar · Consultar · Cotizaciones · Solicitudes (con cuántas hay pendientes).
+    Pestañas de Ventas: Registrar · Consultar · Cotizaciones · Pedidos · Solicitudes
+    (Pedidos y Solicitudes dicen cuántos hay pendientes).
     Uso: @include('administrador.ventas.pestanas', ['activa' => 'consultar'])
 --}}
 @php
     $yo = auth()->user();
     $pendientes = $yo->puede('solicitudes.autorizar')
-        ? \App\Models\Solicitud::pendientes()->where('tipoSolicitud', \App\Models\Solicitud::EDITAR_VENTA)->count()
+        ? \App\Models\Solicitud::pendientes()->whereIn('tipoSolicitud', \App\Models\Solicitud::DE_VENTAS)->count()
+        : 0;
+    $pedidosEnCaja = $yo->puede('pedidos.gestionar')
+        ? \App\Models\Pedido::where('tipoPedido', \App\Models\Pedido::PEDIDO)->where('estadoPedido', \App\Models\Pedido::PENDIENTE)->count()
         : 0;
     $pestanas = [
         ['clave' => 'registrar', 'texto' => 'Registrar venta', 'ruta' => 'ventas.index', 'permiso' => 'ventas.registrar'],
         ['clave' => 'consultar', 'texto' => 'Consultar ventas', 'ruta' => 'ventas.consultar', 'permiso' => 'ventas.consultar'],
-<<<<<<< HEAD
         ['clave' => 'cotizaciones', 'texto' => 'Cotizaciones', 'ruta' => 'ventas.cotizaciones', 'permiso' => 'pedidos.gestionar'],
-=======
->>>>>>> 4362f1a976551bded5b9cae63478669ab580650f
+        ['clave' => 'pedidos', 'texto' => 'Pedidos', 'ruta' => 'ventas.pedidos', 'permiso' => 'pedidos.gestionar'],
         ['clave' => 'solicitudes', 'texto' => 'Solicitudes', 'ruta' => 'ventas.solicitudes', 'permiso' => 'solicitudes.autorizar'],
     ];
 @endphp
@@ -26,6 +28,9 @@
             {{ $pestana['texto'] }}
             @if ($pestana['clave'] === 'solicitudes' && $pendientes > 0)
                 <span class="contador-pestana">{{ $pendientes }}</span>
+            @endif
+            @if ($pestana['clave'] === 'pedidos' && $pedidosEnCaja > 0)
+                <span class="contador-pestana">{{ $pedidosEnCaja }}</span>
             @endif
         </a>
     @endforeach

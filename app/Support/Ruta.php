@@ -17,15 +17,15 @@ use Illuminate\Support\Facades\Route;
 
     Lo que cada quien puede hacer lo deciden los permisos de su rol (tabla rolPermisos).
 
-    El CAJERO tiene sus propias pantallas (barra superior), pero reusa algunas ventanas de Ventas
+    El CAJERO y el VENDEDOR tienen sus propias pantallas (barra superior), pero reusan algunas ventanas de Ventas
     (detalle, abono, devolución, cancelar). Sus rutas se llaman igual con "cajero." al inicio,
     así esas ventanas encuentran la suya: Ruta::a('ventas.abono', $venta) → cajero.ventas.abono.
 */
 class Ruta
 {
-    public const CARPETAS = ['ADMINISTRADOR' => 'administrador', 'GERENTE' => 'gerente', 'CAJERO' => 'cajero'];
+    public const CARPETAS = ['ADMINISTRADOR' => 'administrador', 'GERENTE' => 'gerente', 'CAJERO' => 'cajero', 'VENDEDOR' => 'vendedor'];
 
-    /* "administrador", "gerente" o "cajero": la de la pantalla actual; si no se sabe, la del rol */
+    /* "administrador", "gerente", "cajero" o "vendedor": la de la pantalla actual; si no, la del rol */
     public static function carpeta(): string
     {
         $actual = request()->route()?->getName();

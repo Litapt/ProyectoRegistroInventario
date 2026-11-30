@@ -25,9 +25,9 @@
 {{-- La ventana y su javascript, una sola vez aunque el menú salga dos veces (computadora y celular) --}}
 @once
     @push('modales')
-        @include('cajero.modalConsultaProductos')
+        @include('compartido.modalConsultaProductos')
     @endpush
     @push('scripts')
-        <script src="{{ asset('javascript/cajero/consultaProductos.js') }}"></script>
+        <script src="{{ asset('javascript/consultaProductos.js') }}"></script>
     @endpush
 @endonce

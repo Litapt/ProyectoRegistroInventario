@@ -75,6 +75,24 @@ class Pedido extends Model
         return (float) $this->subtotal > 0 ? round((float) $this->descuentoTotal / (float) $this->subtotal * 100, 2) : 0.0;
     }
 
+    /*
+        ¿El descuento de este pedido ya lo autorizó un gerente o administrador?
+        (El vendedor lo pide al armarlo; así el cajero no lo vuelve a pedir al cobrar.)
+        Lo que se autoriza es el PORCENTAJE: si después cambian las cantidades con el mismo %, sigue valiendo;
+        si cambia el %, hay que autorizarlo otra vez.
+    */
+    public function descuentoAutorizado(): bool
+    {
+        if ((float) $this->descuentoTotal <= 0) {
+            return true;
+        }
+
+        $registro = Bitacora::where('tabla', 'pedidos')->where('idRegistro', $this->idPedido)
+            ->where('accion', 'AUTORIZAR_DESCUENTO')->latest('idBitacora')->first();
+
+        return $registro && abs((float) ($registro->detalle['descuento'] ?? -1) - $this->porcentajeDescuento()) < 0.05;
+    }
+
     public function nombreCliente(): string
     {
         return $this->cliente?->nombre() ?? 'Público en general';

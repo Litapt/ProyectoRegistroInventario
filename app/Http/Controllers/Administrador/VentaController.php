@@ -51,6 +51,19 @@ class VentaController extends Controller
                 $descuento = $cotizacion->porcentajeDescuento() ?: null;
             }
         }
+
+        // "Cobrar" un pedido que mandó un vendedor: igual, con sus productos, cliente y descuento
+        $pedidoACobrar = null;
+        $idPedido = old('pedido', $request->query('pedido'));
+        if ($idPedido && !$cotizacion) {
+            $pedidoACobrar = Pedido::with(['detalles', 'trabajador'])->where('tipoPedido', Pedido::PEDIDO)
+                ->where('estadoPedido', Pedido::PENDIENTE)->find((int) $idPedido);
+            if ($pedidoACobrar && !old('productos')) {
+                $productos = $pedidoACobrar->detalles->map(fn ($d) => ['id' => $d->fk_idProducto, 'cantidad' => $d->cantidad])->all();
+                $idCliente = $pedidoACobrar->fk_idCliente;
+                $descuento = $pedidoACobrar->porcentajeDescuento() ?: null;
+            }
+        }
         $clienteAnterior = $idCliente ? Cliente::activos()->find($idCliente) : null;
 
         return view('administrador.ventas.index', [
@@ -60,6 +73,7 @@ class VentaController extends Controller
             'clienteAnterior' => $clienteAnterior ? $this->datosCliente($clienteAnterior) : null,
             'descuentoAnterior' => $descuento,
             'cotizacion' => $cotizacion,
+            'pedidoACobrar' => $pedidoACobrar,
             'ventaRegistrada' => $ventaRegistrada,
             'cotizacionGuardada' => $cotizacionGuardada,
         ]);
@@ -230,6 +244,77 @@ class VentaController extends Controller
         ]);
     }
 
+    /*
+        Pestaña "Pedidos": los que mandan los vendedores a caja (de TODOS los vendedores).
+        Pendientes (se pueden cobrar aquí mismo o cancelar), cobrados y cancelados.
+    */
+    public function pedidos(Request $request): View
+    {
+        $vistas = ['pendientes' => Pedido::PENDIENTE, 'cobrados' => Pedido::CONVERTIDA, 'cancelados' => Pedido::CANCELADO];
+        $vista = array_key_exists($request->query('ver'), $vistas) ? $request->query('ver') : 'pendientes';
+        $filtros = [
+            'folio' => mb_substr(trim((string) $request->query('folio', '')), 0, 30),
+            'cliente' => mb_substr(trim((string) $request->query('cliente', '')), 0, 60),
+            'trabajador' => (int) $request->query('trabajador', 0),
+        ];
+
+        $consulta = Pedido::query()->where('tipoPedido', Pedido::PEDIDO)
+            ->when($filtros['folio'] !== '', fn ($q) => $q->where('folio', 'like', '%' . $filtros['folio'] . '%'))
+            ->when($filtros['cliente'] !== '', function ($q) use ($filtros) {
+                if (in_array(mb_strtolower($filtros['cliente']), ['público', 'publico', 'público en general', 'publico en general'], true)) {
+                    return $q->whereNull('fk_idCliente');
+                }
+
+                return $q->whereHas('cliente', fn ($c) => $c->buscar($filtros['cliente']));
+            })
+            ->when($filtros['trabajador'] > 0, fn ($q) => $q->where('fk_idTrabajador', $filtros['trabajador']));
+
+        $totales = collect($vistas)->map(fn ($estado) => (clone $consulta)->where('estadoPedido', $estado)->count());
+
+        $pedidos = $consulta->where('estadoPedido', $vistas[$vista])
+            ->with(['cliente', 'trabajador.rol', 'detalles.producto', 'venta.trabajador'])
+            ->when($vista === 'pendientes',
+                fn ($q) => $q->orderBy('fechaPedido')->orderBy('idPedido'),
+                fn ($q) => $q->orderByDesc('fechaPedido')->orderByDesc('idPedido'))
+            ->paginate(10)->withQueryString();
+
+        return view('administrador.ventas.pedidos', [
+            'vista' => $vista,
+            'pedidos' => $pedidos,
+            'totales' => $totales,
+            'filtros' => $filtros,
+            'hayFiltros' => $filtros['folio'] !== '' || $filtros['cliente'] !== '' || $filtros['trabajador'] > 0,
+            'trabajadores' => Trabajador::whereHas('pedidos', fn ($q) => $q->where('tipoPedido', Pedido::PEDIDO))->orderBy('nombres')->get(),
+            'motivosCancelacion' => Motivo::de(Motivo::CANCELACION)->get(),
+            'pedidoACancelar' => session('modalCancelarPedido') ? Pedido::find(session('modalCancelarPedido')) : null,
+        ]);
+    }
+
+    /* Cancelar un pedido pendiente (el administrador y el gerente no necesitan autorización) */
+    public function cancelarPedido(Request $request, Pedido $pedido): RedirectResponse
+    {
+        abort_unless($pedido->tipoPedido === Pedido::PEDIDO, 404);
+        $volver = redirect()->to(url()->previous(\App\Support\Ruta::a('ventas.pedidos')));
+
+        try {
+            $datos = validator($request->all(), [
+                'motivo' => ['required', 'integer', Rule::exists('motivos', 'idMotivo')->where('categoriaMotivo', Motivo::CANCELACION)->where('activo', true)],
+                'comentario' => ['nullable', 'string', 'max:300'],
+            ], [
+                'motivo.required' => 'Elige el motivo de la cancelación.',
+                'motivo.exists' => 'Elige un motivo de la lista.',
+                'comentario.max' => 'El comentario puede tener hasta 300 caracteres.',
+            ])->validate();
+
+            $pedido = RegistroVenta::cancelarPedido($pedido, Motivo::find($datos['motivo'])->nombre, $datos['comentario'] ?? null, $request->user());
+        } catch (ValidationException $e) {
+            return $volver->withErrors(['cancelar' => collect($e->errors())->flatten()->unique()->values()->all()])
+                ->withInput()->with('modalCancelarPedido', $pedido->idPedido);
+        }
+
+        return $volver->with('alerta', ['success', "Pedido {$pedido->folio} cancelado."]);
+    }
+
     /* Ventana "Cancelar venta" (con motivo y autorización) */
     public function cancelar(Request $request, Venta $venta): RedirectResponse
     {
@@ -308,11 +393,17 @@ class VentaController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $datos = RegistroVenta::validar($request, true);
+        if ($request->filled('pedido')) {
+            $datos['pedido'] = (int) $request->input('pedido');   // RegistroVenta revisa que siga pendiente
+        }
         $venta = RegistroVenta::registrarVenta($datos, $request->user());
 
         $mensaje = "Venta {$venta->folio} registrada por " . Producto::formatoPrecio($venta->total) . '. El inventario ya se actualizó.';
         if ($venta->tieneSaldo()) {
             $mensaje .= ' Pagó ' . Producto::formatoPrecio($venta->pagado()) . ' y queda debiendo ' . Producto::formatoPrecio($venta->saldo()) . '.';
+        }
+        if (!empty($datos['pedido'])) {
+            $mensaje .= ' El pedido ' . Pedido::find($datos['pedido'])?->folio . ' quedó cobrado.';
         }
 
         return redirect()

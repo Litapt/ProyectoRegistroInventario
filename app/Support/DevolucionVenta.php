@@ -22,6 +22,8 @@ use Illuminate\Validation\ValidationException;
     - Si las piezas están bien, regresan al inventario (movimiento DEVOLUCION);
       si llegaron dañadas, no se suman al inventario.
     - La venta no cambia: la devolución queda aparte, ligada a la venta.
+    - Si viene de una SOLICITUD del vendedor ($pendiente), al aceptarla se usa esa misma solicitud
+      (pasa de PENDIENTE a APROBADA) en lugar de crear otra.
 */
 class DevolucionVenta
 {
@@ -34,8 +36,16 @@ class DevolucionVenta
         bool $regresaInventario,
         Trabajador $quien,
         Trabajador $autorizo,
+        ?Solicitud $pendiente = null,
     ): Solicitud {
-        return DB::transaction(function () use ($venta, $idProducto, $cantidad, $idMotivo, $comentario, $regresaInventario, $quien, $autorizo) {
+        return DB::transaction(function () use ($venta, $idProducto, $cantidad, $idMotivo, $comentario, $regresaInventario, $quien, $autorizo, $pendiente) {
+            if ($pendiente) {
+                $pendiente = Solicitud::whereKey($pendiente->idSolicitud)->lockForUpdate()->firstOrFail();
+                if ($pendiente->estado !== Solicitud::PENDIENTE) {
+                    throw ValidationException::withMessages(['devolucion' => "La solicitud {$pendiente->folio} ya se había resuelto."]);
+                }
+            }
+
             $venta = Venta::whereKey($venta->idVenta)->lockForUpdate()->firstOrFail();
             if ($venta->estaCancelada()) {
                 throw ValidationException::withMessages(['devolucion' => 'Esa venta está cancelada: no se le pueden hacer devoluciones.']);
@@ -68,8 +78,7 @@ class DevolucionVenta
                 ? round((float) $renglon->totalLinea - $anteriores->sum(fn ($s) => $s->reembolso()), 2)
                 : round((float) $renglon->totalLinea * $cantidad / $renglon->cantidad, 2);
 
-            $solicitud = Solicitud::create([
-                'folio' => Folios::siguiente('SOLICITUD'),
+            $campos = [
                 'tipoSolicitud' => Solicitud::DEVOLUCION,
                 'fk_idVenta' => $venta->idVenta,
                 'fk_idCliente' => $venta->fk_idCliente,
@@ -86,7 +95,13 @@ class DevolucionVenta
                     'precioUnitario' => (float) $renglon->precioUnitarioVenta,
                 ],
                 'fechaResolucion' => now(),
-            ]);
+            ];
+            if ($pendiente) {
+                $pendiente->fill($campos)->save();
+                $solicitud = $pendiente;
+            } else {
+                $solicitud = Solicitud::create($campos + ['folio' => Folios::siguiente('SOLICITUD')]);
+            }
 
             if ($regresaInventario) {
                 $producto = Producto::whereKey($idProducto)->lockForUpdate()->firstOrFail();

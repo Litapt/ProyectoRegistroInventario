@@ -21,7 +21,12 @@ use App\Http\Controllers\Cajero\ProductoController as ProductoCajero;
 use App\Http\Controllers\Cajero\TurnoController as TurnoCajero;
 use App\Http\Controllers\Login\LoginController;
 use App\Http\Controllers\Perfil\PerfilController;
+use App\Http\Controllers\Vendedor\ClienteController as ClienteVendedor;
 use App\Http\Controllers\Vendedor\InicioController as InicioVendedor;
+use App\Http\Controllers\Vendedor\PedidoController as PedidoVendedor;
+use App\Http\Controllers\Vendedor\ProductoController as ProductoVendedor;
+use App\Http\Controllers\Vendedor\SolicitudController as SolicitudVendedor;
+use App\Http\Controllers\Vendedor\VentaController as VentaVendedor;
 use App\Models\Trabajador;
 use Illuminate\Support\Facades\Route;
 
@@ -99,6 +104,11 @@ $pantallasConMenuLateral = function () {
         ->middleware('permiso:pagos.registrar')->name('ventas.abono');
     Route::get('/ventas/cotizaciones', [VentaController::class, 'cotizaciones'])
         ->middleware('permiso:pedidos.gestionar')->name('ventas.cotizaciones');
+    // Pedidos que mandan los vendedores a caja: cobrarlos aquí mismo o cancelarlos
+    Route::get('/ventas/pedidos', [VentaController::class, 'pedidos'])
+        ->middleware('permiso:pedidos.gestionar')->name('ventas.pedidos');
+    Route::patch('/ventas/pedidos/{pedido}/cancelar', [VentaController::class, 'cancelarPedido'])
+        ->middleware('permiso:pedidos.gestionar')->name('ventas.pedidos.cancelar');
     Route::patch('/ventas/{venta}/cancelar', [VentaController::class, 'cancelar'])
         ->middleware('permiso:ventas.cancelar')->name('ventas.cancelar');
     // Devoluciones (regresan dinero: piden autorización y el permiso de cancelar ventas)
@@ -236,10 +246,41 @@ Route::middleware('rol:' . Trabajador::ROL_CAJERO)
     });
 
 // ---------- Vendedor ----------
+/*
+    El vendedor NO cobra: arma pedidos y los manda a caja, y hace cotizaciones.
+    Descuentos: con autorización de un gerente o administrador. Sólo ve lo suyo.
+    Algunas rutas se llaman igual que las del administrador (vendedor.ventas.cotizacion...) para
+    reusar sus pantallas de impresión (App\Support\Ruta).
+*/
 Route::middleware('rol:' . Trabajador::ROL_VENDEDOR)
     ->prefix('vendedor')->name('vendedor.')
     ->group(function () {
+        // Menú principal: sus pedidos
         Route::get('/', [InicioVendedor::class, 'index'])->name('inicio');
+
+        // Registrar / editar / cancelar pedidos (se mandan a caja)
+        Route::get('/pedidos/nuevo', [PedidoVendedor::class, 'create'])->name('pedidos.create');
+        Route::post('/pedidos', [PedidoVendedor::class, 'store'])->name('pedidos.store');
+        Route::get('/pedidos/{pedido}/editar', [PedidoVendedor::class, 'edit'])->name('pedidos.edit');
+        Route::put('/pedidos/{pedido}', [PedidoVendedor::class, 'update'])->name('pedidos.update');
+        Route::patch('/pedidos/{pedido}/cancelar', [PedidoVendedor::class, 'cancelar'])->name('pedidos.cancelar');
+
+        // Solicitudes sobre pedidos ya cobrados (las decide un gerente o administrador)
+        Route::get('/solicitudes', [SolicitudVendedor::class, 'index'])->name('solicitudes.index');
+        Route::post('/ventas/{venta}/devolucion', [SolicitudVendedor::class, 'devolucion'])->name('ventas.devolucion');
+        Route::patch('/ventas/{venta}/cancelar', [SolicitudVendedor::class, 'cancelacion'])->name('ventas.cancelar');
+
+        // Cotizaciones (sin permiso; con descuento, con autorización)
+        Route::get('/cotizaciones', [VentaVendedor::class, 'cotizaciones'])->name('ventas.cotizaciones');
+        Route::post('/cotizaciones', [VentaVendedor::class, 'guardarCotizacion'])->name('ventas.cotizacion.store');
+        Route::post('/cotizaciones/vista', [VentaVendedor::class, 'vistaCotizacion'])->name('ventas.cotizacion.vista');
+        Route::get('/cotizaciones/{pedido}', [VentaVendedor::class, 'cotizacion'])->name('ventas.cotizacion');
+
+        // Buscadores, cliente rápido y consultar productos
+        Route::get('/buscar-clientes', [PedidoVendedor::class, 'buscarClientes'])->name('buscarClientes');
+        Route::get('/buscar-productos', [PedidoVendedor::class, 'buscarProductos'])->name('buscarProductos');
+        Route::post('/clientes', [ClienteVendedor::class, 'store'])->name('clientes.store');
+        Route::get('/productos', [ProductoVendedor::class, 'consultar'])->name('productos.consultar');
     });
 
 // ---------- Almacenista ----------

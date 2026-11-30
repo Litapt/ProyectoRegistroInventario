@@ -213,7 +213,7 @@
 @endsection
 
 @push('modales')
-    @include('cajero.pedidos.modalDetalle')
+    @include('compartido.modalDetallePedido')
     @include('cajero.pedidos.modalCancelar')
 @endpush
 

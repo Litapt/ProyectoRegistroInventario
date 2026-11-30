@@ -87,7 +87,7 @@
       $('cancelarDetalle').textContent = datos.detalle;
       if (limpiar) {
         // A mano: form.reset() regresaría lo que venía de un error anterior
-        ['cancelarMotivo', 'cancelarComentario', 'cancelarCorreo', 'cancelarContrasena'].forEach(function (id) { $(id).value = ''; });
+        ['cancelarMotivo', 'cancelarComentario', 'cancelarCorreo', 'cancelarContrasena'].forEach(function (id) { if ($(id)) { $(id).value = ''; } });
         $('cancelarMotivo').classList.remove('is-invalid');
         const errores = form.querySelector('.alert-danger');
         if (errores) { errores.remove(); }
@@ -99,7 +99,7 @@
       if (event.relatedTarget) { preparar(event.relatedTarget.dataset, true); }
     });
     cancelar.addEventListener('shown.bs.modal', function () {
-      ($('cancelarMotivo').value ? $('cancelarContrasena') : $('cancelarMotivo')).focus();
+      (($('cancelarMotivo').value && $('cancelarContrasena')) || $('cancelarMotivo')).focus();
     });
 
     form.addEventListener('submit', function (e) {
@@ -110,7 +110,7 @@
         return;
       }
       $('cancelarBoton').disabled = true; // evita doble clic
-      $('cancelarBoton').textContent = 'Cancelando…';
+      $('cancelarBoton').textContent = 'Enviando…';
     });
     $('cancelarMotivo').addEventListener('change', function () { this.classList.remove('is-invalid'); });
 
@@ -190,7 +190,7 @@
     const boton = event.relatedTarget;
     if (!boton || !boton.dataset.devolucion) { return; }
     cargar(boton.dataset.url, JSON.parse(boton.dataset.devolucion), {});
-    ['devolucionComentario', 'devolucionCorreo', 'devolucionContrasena'].forEach(function (id) { $(id).value = ''; });
+    ['devolucionComentario', 'devolucionCorreo', 'devolucionContrasena'].forEach(function (id) { if ($(id)) { $(id).value = ''; } });
     $('devolucionMotivo').classList.remove('is-invalid');
     const errores = $('devolucionErrores');
     if (errores) { errores.remove(); }

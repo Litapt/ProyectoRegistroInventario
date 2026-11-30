@@ -41,6 +41,13 @@
         </div>
     @endif
 
+    @if ($pedidoACobrar)
+        <div class="notice notice-warning mb-4">
+            <div class="notice-title">Cobrando el pedido {{ $pedidoACobrar->folio }} de {{ $pedidoACobrar->trabajador?->nombreCompleto() }} ({{ \App\Models\Producto::formatoPrecio($pedidoACobrar->total) }})</div>
+            <div class="notice-text">Se cobra con los precios de hoy. Al registrar la venta, el pedido queda «Cobrado».</div>
+        </div>
+    @endif
+
     @if ($cotizacion)
         <div class="notice notice-warning d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
             <div>
@@ -87,6 +94,9 @@
         @csrf
         {{-- ventas.js llena aquí los campos ocultos (cliente, productos, descuento, total) --}}
         <div id="camposOcultos"></div>
+        @if ($pedidoACobrar)
+            <input type="hidden" name="pedido" value="{{ $pedidoACobrar->idPedido }}">
+        @endif
         @if ($cotizacion)
             <input type="hidden" name="cotizacion" value="{{ $cotizacion->idPedido }}">
         @endif
@@ -247,11 +257,7 @@
                             <button type="submit" class="btn-app btn-app-primary w-100" id="botonRegistrar" disabled>Registrar venta</button>
                             <div class="d-flex flex-wrap gap-2">
                                 <button type="submit" class="btn-app btn-app-soft flex-fill botones-cotizacion" id="botonMostrarCotizacion" disabled
-<<<<<<< HEAD
                                         formaction="{{ \App\Support\Ruta::a('ventas.cotizacion.vista') }}" formtarget="marcoImpresion">
-=======
-                                        formaction="{{ \App\Support\Ruta::a('ventas.cotizacion.vista') }}" formtarget="_blank">
->>>>>>> 4362f1a976551bded5b9cae63478669ab580650f
                                     Mostrar cotización
                                 </button>
                                 @if ($puedeCotizar)

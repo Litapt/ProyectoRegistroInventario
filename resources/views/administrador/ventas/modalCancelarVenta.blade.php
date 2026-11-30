@@ -2,9 +2,13 @@
     Ventana "Cancelar venta": motivo + autorización de un gerente o administrador.
     Al cancelar, las piezas regresan al inventario y la venta queda CANCELADA (no se borra).
     Si algo falla, se vuelve a abrir sola con el motivo elegido (la contraseña no se regresa).
+
+    El vendedor la usa como SOLICITUD (sin contraseña: la acepta después un gerente o administrador):
+        @include('administrador.ventas.modalCancelarVenta', ['comoSolicitud' => true])
 --}}
 @php
     $reabrir = $ventaACancelar && !$ventaACancelar->estaCancelada();
+    $comoSolicitud = $comoSolicitud ?? false;
 @endphp
 
 <div class="modal fade modal-app" id="modalCancelarVenta" tabindex="-1" aria-labelledby="cancelarVentaTitulo" aria-hidden="true"
@@ -27,9 +31,13 @@
                 </div>
 
                 <div>
-                    <h2 class="modal-app-title m-0" id="cancelarVentaTitulo">Cancelar venta <span id="cancelarFolio"></span></h2>
+                    <h2 class="modal-app-title m-0" id="cancelarVentaTitulo">{{ $comoSolicitud ? 'Solicitar cancelación de' : 'Cancelar venta' }} <span id="cancelarFolio"></span></h2>
                     <p class="panel-text fs-6 m-0 mt-2">
-                        Las piezas regresan al inventario y la venta queda como «Cancelada». No se borra: sigue en el historial.
+                        @if ($comoSolicitud)
+                            La solicitud llega a un gerente o administrador. Si la acepta, las piezas regresan al inventario y la venta queda «Cancelada».
+                        @else
+                            Las piezas regresan al inventario y la venta queda como «Cancelada». No se borra: sigue en el historial.
+                        @endif
                     </p>
                 </div>
 
@@ -58,6 +66,7 @@
                               placeholder="Ej. el cliente se llevó otra marca">{{ $reabrir ? old('comentario') : '' }}</textarea>
                 </div>
 
+                @unless ($comoSolicitud)
                 <div>
                     <p class="fw-semibold text-dark mb-2">Autorización del gerente o administrador</p>
                     <div class="row g-3">
@@ -74,11 +83,12 @@
                         </div>
                     </div>
                 </div>
+                @endunless
             </div>
 
             <div class="modal-footer justify-content-end gap-3">
                 <button type="button" class="btn-app btn-app-outline" data-bs-dismiss="modal">No cancelar</button>
-                <button type="submit" class="btn-app btn-app-danger" id="cancelarBoton">Cancelar venta</button>
+                <button type="submit" class="btn-app btn-app-danger" id="cancelarBoton">{{ $comoSolicitud ? 'Mandar solicitud' : 'Cancelar venta' }}</button>
             </div>
         </form>
     </div>
