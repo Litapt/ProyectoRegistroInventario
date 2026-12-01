@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /*
     Quién hizo qué y quién lo autorizó. Tabla: bitacora (llave idBitacora)
@@ -34,6 +35,12 @@ class Bitacora extends Model
     }
 
     /* Guarda un renglón a nombre del trabajador con sesión iniciada */
+    /* Quién hizo el movimiento */
+    public function trabajador(): BelongsTo
+    {
+        return $this->belongsTo(Trabajador::class, 'fk_idTrabajador', 'idTrabajador');
+    }
+
     public static function registrar(string $accion, string $tabla, ?int $idRegistro, array $detalle = [], ?Trabajador $autorizo = null): self
     {
         return static::create([

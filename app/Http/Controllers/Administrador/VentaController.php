@@ -57,7 +57,7 @@ class VentaController extends Controller
         $idPedido = old('pedido', $request->query('pedido'));
         if ($idPedido && !$cotizacion) {
             $pedidoACobrar = Pedido::with(['detalles', 'trabajador'])->where('tipoPedido', Pedido::PEDIDO)
-                ->where('estadoPedido', Pedido::PENDIENTE)->find((int) $idPedido);
+                ->where('estadoPedido', Pedido::SURTIDO)->find((int) $idPedido);
             if ($pedidoACobrar && !old('productos')) {
                 $productos = $pedidoACobrar->detalles->map(fn ($d) => ['id' => $d->fk_idProducto, 'cantidad' => $d->cantidad])->all();
                 $idCliente = $pedidoACobrar->fk_idCliente;
@@ -245,12 +245,12 @@ class VentaController extends Controller
     }
 
     /*
-        Pestaña "Pedidos": los que mandan los vendedores a caja (de TODOS los vendedores).
-        Pendientes (se pueden cobrar aquí mismo o cancelar), cobrados y cancelados.
+        Pestaña "Pedidos" (de TODOS los vendedores): por cobrar (ya los entregó el almacenista: se
+        cobran aquí mismo o se cancelan), en almacén (los están surtiendo), cobrados y cancelados.
     */
     public function pedidos(Request $request): View
     {
-        $vistas = ['pendientes' => Pedido::PENDIENTE, 'cobrados' => Pedido::CONVERTIDA, 'cancelados' => Pedido::CANCELADO];
+        $vistas = ['pendientes' => Pedido::SURTIDO, 'almacen' => Pedido::PENDIENTE, 'cobrados' => Pedido::CONVERTIDA, 'cancelados' => Pedido::CANCELADO];
         $vista = array_key_exists($request->query('ver'), $vistas) ? $request->query('ver') : 'pendientes';
         $filtros = [
             'folio' => mb_substr(trim((string) $request->query('folio', '')), 0, 30),
@@ -273,7 +273,7 @@ class VentaController extends Controller
 
         $pedidos = $consulta->where('estadoPedido', $vistas[$vista])
             ->with(['cliente', 'trabajador.rol', 'detalles.producto', 'venta.trabajador'])
-            ->when($vista === 'pendientes',
+            ->when(in_array($vista, ['pendientes', 'almacen'], true),
                 fn ($q) => $q->orderBy('fechaPedido')->orderBy('idPedido'),
                 fn ($q) => $q->orderByDesc('fechaPedido')->orderByDesc('idPedido'))
             ->paginate(10)->withQueryString();
@@ -281,6 +281,7 @@ class VentaController extends Controller
         return view('administrador.ventas.pedidos', [
             'vista' => $vista,
             'pedidos' => $pedidos,
+            'surtio' => Pedido::quienesSurtieron($pedidos->pluck('idPedido')),
             'totales' => $totales,
             'filtros' => $filtros,
             'hayFiltros' => $filtros['folio'] !== '' || $filtros['cliente'] !== '' || $filtros['trabajador'] > 0,

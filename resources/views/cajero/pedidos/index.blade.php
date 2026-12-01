@@ -26,10 +26,11 @@
         $otrosFiltros = array_filter(request()->only(['folio', 'cliente', 'trabajador']), fn ($v) => $v !== null && $v !== '');
         $vistas = [
             'pendientes' => 'Pendientes de cobrar (' . $totales['pendientes'] . ')',
+            'almacen' => 'En almacén (' . $totales['almacen'] . ')',
             'cobrados' => 'Cobrados (' . $totales['cobrados'] . ')',
             'cancelados' => 'Cancelados (' . $totales['cancelados'] . ')',
         ];
-        $titulos = ['pendientes' => 'Pedidos pendientes de cobrar', 'cobrados' => 'Pedidos cobrados', 'cancelados' => 'Pedidos cancelados'];
+        $titulos = ['pendientes' => 'Pedidos pendientes de cobrar', 'almacen' => 'Pedidos en almacén', 'cobrados' => 'Pedidos cobrados', 'cancelados' => 'Pedidos cancelados'];
     @endphp
 
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
@@ -126,7 +127,7 @@
                     <tr>
                         <th>Folio</th>
                         <th>Cliente</th>
-                        <th>Trabajador</th>
+                        <th>Vendedor · almacén</th>
                         <th>{{ $vista === 'pendientes' ? 'Llegó' : 'Fecha' }}</th>
                         <th class="text-end">Piezas</th>
                         <th class="text-end">Total</th>
@@ -151,6 +152,7 @@
                             <td>
                                 <div>{{ $pedido->trabajador?->nombreCompleto() }}</div>
                                 <div class="cell-sub">{{ $pedido->trabajador?->rolTexto() }}</div>
+                                @include('compartido.surtioPedido', ['pedido' => $pedido, 'entrega' => $surtio[$pedido->idPedido] ?? null])
                             </td>
                             <td class="text-nowrap">
                                 <div>{{ $pedido->fechaPedido->format('d/m/Y') }}</div>
@@ -197,7 +199,9 @@
                                 @if ($hayFiltros)
                                     Ningún pedido coincide con estos filtros.
                                 @elseif ($vista === 'pendientes')
-                                    No hay pedidos por cobrar. Cuando un vendedor mande uno, aparece aquí.
+                                    No hay pedidos por cobrar. Aparecen aquí cuando el almacenista entrega las piezas a caja.
+                                @elseif ($vista === 'almacen')
+                                    No hay pedidos en almacén.
                                 @else
                                     {{ $vista === 'cobrados' ? 'Todavía no hay pedidos cobrados.' : 'No hay pedidos cancelados.' }}
                                 @endif

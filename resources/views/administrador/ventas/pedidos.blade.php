@@ -1,7 +1,8 @@
 {{--
     Ventas · pestaña "Pedidos" (administrador y gerente). Lo manda Administrador\VentaController@pedidos.
-    Los pedidos que mandan los vendedores a caja, de TODOS los vendedores:
-      - Pendientes (el que llegó primero, arriba): "Cobrar" abre Registrar venta con todo puesto;
+    Los pedidos de TODOS los vendedores. Camino: vendedor → almacén (los surte) → caja (los cobra).
+      - En almacén: el almacenista los está surtiendo (se pueden ver o cancelar).
+      - Por cobrar (el que llegó primero, arriba): "Cobrar" abre Registrar venta con todo puesto;
         "Cancelar" pide sólo el motivo (ellos son los que autorizan).
       - Cobrados (con su venta y quién la cobró) y cancelados (con su motivo).
 --}}
@@ -21,6 +22,7 @@
         $otrosFiltros = array_filter(request()->only(['folio', 'cliente', 'trabajador']), fn ($v) => $v !== null && $v !== '');
         $vistas = [
             'pendientes' => 'Pendientes de cobrar (' . $totales['pendientes'] . ')',
+            'almacen' => 'En almacén (' . $totales['almacen'] . ')',
             'cobrados' => 'Cobrados (' . $totales['cobrados'] . ')',
             'cancelados' => 'Cancelados (' . $totales['cancelados'] . ')',
         ];
@@ -28,7 +30,7 @@
 
     <div class="mb-3">
         <h1 class="page-heading m-0">Ventas</h1>
-        <p class="page-description m-0 mt-1">Pedidos que mandan los vendedores a caja: cóbralos aquí mismo o cancélalos.</p>
+        <p class="page-description m-0 mt-1">Los vendedores mandan los pedidos al almacén; cuando el almacenista los entrega a caja, cóbralos aquí mismo o cancélalos.</p>
     </div>
 
     @include('administrador.ventas.pestanas', ['activa' => 'pedidos'])
@@ -90,7 +92,7 @@
                     <tr>
                         <th>Folio</th>
                         <th>Cliente</th>
-                        <th>Vendedor</th>
+                        <th>Vendedor · almacén</th>
                         <th>{{ $vista === 'pendientes' ? 'Llegó' : 'Fecha' }}</th>
                         <th class="text-end">Piezas</th>
                         <th class="text-end">Total</th>
@@ -115,6 +117,7 @@
                             <td>
                                 <div>{{ $pedido->trabajador?->nombreCompleto() }}</div>
                                 <div class="cell-sub">{{ $pedido->trabajador?->rolTexto() }}</div>
+                                @include('compartido.surtioPedido', ['pedido' => $pedido, 'entrega' => $surtio[$pedido->idPedido] ?? null])
                             </td>
                             <td class="text-nowrap">
                                 <div>{{ $pedido->fechaPedido->format('d/m/Y') }}</div>
@@ -137,8 +140,8 @@
                                             @if ($vista === 'pendientes' && $puedeCobrar) data-cobrar="{{ \App\Support\Ruta::a('ventas.index', ['pedido' => $pedido->idPedido]) }}" @endif>
                                         Ver
                                     </button>
-                                    @if ($vista === 'pendientes')
-                                        @if ($puedeCobrar)
+                                    @if (in_array($vista, ['pendientes', 'almacen'], true))
+                                        @if ($puedeCobrar && $vista === 'pendientes')
                                             <a href="{{ \App\Support\Ruta::a('ventas.index', ['pedido' => $pedido->idPedido]) }}" class="btn-app btn-app-primary btn-app-sm">Cobrar</a>
                                         @endif
                                         <button type="button" class="btn-app btn-app-danger btn-app-sm"
@@ -160,7 +163,9 @@
                                 @if ($hayFiltros)
                                     Ningún pedido coincide con estos filtros.
                                 @elseif ($vista === 'pendientes')
-                                    No hay pedidos por cobrar. Cuando un vendedor mande uno a caja, aparece aquí.
+                                    No hay pedidos por cobrar. Aparecen aquí cuando el almacenista entrega las piezas a caja.
+                                @elseif ($vista === 'almacen')
+                                    No hay pedidos en almacén.
                                 @else
                                     {{ $vista === 'cobrados' ? 'Todavía no hay pedidos cobrados.' : 'No hay pedidos cancelados.' }}
                                 @endif

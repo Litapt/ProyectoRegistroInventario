@@ -12,6 +12,7 @@ use App\Http\Controllers\Administrador\SolicitudVentaController;
 use App\Http\Controllers\Administrador\UsuarioController;
 use App\Http\Controllers\Administrador\VentaController;
 use App\Http\Controllers\Almacenista\InicioController as InicioAlmacenista;
+use App\Http\Controllers\Almacenista\PedidoController as PedidoAlmacenista;
 use App\Http\Controllers\Almacenista\ProductoController as ProductoAlmacenista;
 use App\Http\Controllers\Almacenista\SolicitudController as SolicitudAlmacenista;
 use App\Http\Controllers\Cajero\ClienteController as ClienteCajero;
@@ -311,6 +312,11 @@ Route::middleware('rol:' . Trabajador::ROL_ALMACENISTA)
         Route::get('/productos/{producto}/editar', [ProductoAlmacenista::class, 'edit'])->name('productos.edit');
         Route::put('/productos/{producto}', [ProductoAlmacenista::class, 'cambiar'])->name('productos.update');
         Route::patch('/productos/{producto}/eliminar', [ProductoAlmacenista::class, 'eliminar'])->name('productos.eliminar');
+
+        // Pedidos pendientes de surtir: vendedor → almacén (aquí) → caja
+        Route::get('/pedidos', [PedidoAlmacenista::class, 'index'])->name('pedidos.index');
+        Route::patch('/pedidos/{pedido}/surtir', [PedidoAlmacenista::class, 'surtir'])->name('pedidos.surtir');
+        Route::patch('/pedidos/{pedido}/cancelar', [PedidoAlmacenista::class, 'cancelar'])->name('pedidos.cancelar');
 
         // Consultar solicitudes: las suyas; un gerente o administrador puede autorizarlas aquí
         Route::get('/solicitudes', [SolicitudAlmacenista::class, 'index'])->name('solicitudes.index');

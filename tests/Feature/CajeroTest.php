@@ -38,9 +38,9 @@ function abrirTurno($test, array $cambios = []): \Illuminate\Testing\TestRespons
 /* Un pedido como los que arma el vendedor (el cajero no los registra: vende directo) */
 function pedidoDeCaja($test, int $cantidad = 1, ?int $cliente = null, float $descuento = 0): Pedido
 {
-    return \App\Support\RegistroVenta::guardarPedido([
+    return entregadoACaja(\App\Support\RegistroVenta::guardarPedido([
         'cliente' => $cliente, 'pedidos' => [$test->balatas->idProducto => $cantidad], 'descuento' => $descuento, 'totalEsperado' => null,
-    ], $test->vendedor);
+    ], $test->vendedor));
 }
 
 function vender($test, array $cambios = []): \Illuminate\Testing\TestResponse
@@ -169,7 +169,7 @@ test('los pedidos de los vendedores se ven en «Pedidos» y no tocan el inventar
     abrirTurno($this);
     $pedido = pedidoDeCaja($this, 2, $this->cliente->idCliente);
 
-    expect($pedido->estadoPedido)->toBe(Pedido::PENDIENTE)
+    expect($pedido->estadoPedido)->toBe(Pedido::SURTIDO)
         ->and((float) $pedido->total)->toBe(2320.0)
         ->and($this->balatas->refresh()->existencia)->toBe(10);
 
@@ -230,7 +230,7 @@ test('en efectivo, si no alcanza lo recibido no se cobra', function () {
     $this->post(route('cajero.pedidos.pagar', $pedido), ['metodoPago' => $this->efectivo, 'totalEsperado' => '1160.00'])
         ->assertSessionHasErrors('recibido');
 
-    expect(Venta::count())->toBe(0)->and($pedido->refresh()->estadoPedido)->toBe(Pedido::PENDIENTE)
+    expect(Venta::count())->toBe(0)->and($pedido->refresh()->estadoPedido)->toBe(Pedido::SURTIDO)
         ->and($this->balatas->refresh()->existencia)->toBe(10);
 });
 
@@ -271,7 +271,7 @@ test('cancelar un pedido pide motivo y autorización, y deja su comprobante', fu
     $this->patch(route('cajero.pedidos.cancelar', $pedido), [])->assertSessionHasErrors('cancelar')->assertSessionHas('modalCancelarPedido', $pedido->idPedido);
     $this->patch(route('cajero.pedidos.cancelar', $pedido), ['motivo' => $motivo->idMotivo, 'comentario' => 'No regresó'])
         ->assertSessionHasErrors('cancelar');   // sin autorización
-    expect($pedido->refresh()->estadoPedido)->toBe(Pedido::PENDIENTE);
+    expect($pedido->refresh()->estadoPedido)->toBe(Pedido::SURTIDO);
     $this->patch(route('cajero.pedidos.cancelar', $pedido), ['motivo' => $motivo->idMotivo, 'comentario' => 'No regresó'] + GERENTE_AUTORIZA)
         ->assertSessionHasNoErrors();
 

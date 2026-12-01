@@ -1,6 +1,6 @@
 {{--
     "Registrar nuevo pedido · Vendedor" (Figma) y "Editar pedido" (la misma pantalla).
-    Lo manda Vendedor\PedidoController. El vendedor NO cobra: "Mandar a caja" guarda el pedido
+    Lo manda Vendedor\PedidoController. El vendedor NO cobra: "Mandar al almacén" guarda el pedido
     y el cajero lo cobra (ahí se descuenta el inventario).
 
     Usa el mismo javascript/administrador/ventas.js que "Registrar venta". El descuento pide la
@@ -31,7 +31,7 @@
 
     <div class="mb-4">
         <h1 class="page-heading m-0">{{ $pedido ? 'Editar pedido ' . $pedido->folio : 'Registrar nuevo pedido' }}</h1>
-        <p class="page-description m-0 mt-1">Arma el pedido y mándalo a caja: ahí lo cobran y se descuenta el inventario.</p>
+        <p class="page-description m-0 mt-1">Arma el pedido y mándalo al almacén: el almacenista junta las piezas y las lleva a caja, donde lo cobran.</p>
     </div>
 
     @if ($cotizacionGuardada)
@@ -201,7 +201,7 @@
 
                         <div class="d-flex flex-column gap-2">
                             <button type="submit" class="btn-app btn-app-primary w-100" id="botonRegistrar" disabled>
-                                {{ $pedido ? 'Guardar cambios' : 'Mandar a caja' }}
+                                {{ $pedido ? 'Guardar cambios' : 'Mandar al almacén' }}
                             </button>
                             @unless ($pedido)
                                 <div class="d-flex flex-wrap gap-2">

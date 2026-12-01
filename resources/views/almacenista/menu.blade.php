@@ -4,8 +4,10 @@
 --}}
 @php
     $activo = $activo ?? '';
+    $porSurtir = \App\Models\Pedido::where('tipoPedido', \App\Models\Pedido::PEDIDO)->where('estadoPedido', \App\Models\Pedido::PENDIENTE)->count();
     $enlaces = [
         ['clave' => 'inventario', 'texto' => 'Inventario', 'ruta' => route('almacenista.inicio')],
+        ['clave' => 'pedidos', 'texto' => 'Pedidos' . ($porSurtir > 0 ? " ({$porSurtir})" : ''), 'ruta' => route('almacenista.pedidos.index')],
         ['clave' => 'nuevo', 'texto' => 'Registrar producto', 'ruta' => route('almacenista.productos.create')],
         ['clave' => 'solicitudes', 'texto' => 'Consultar solicitudes', 'ruta' => route('almacenista.solicitudes.index')],
     ];

@@ -4,7 +4,7 @@
     Si algo falla, se vuelve a abrir sola con lo que se había escrito.
 --}}
 @php
-    $reabrir = $pedidoACancelar && $pedidoACancelar->estadoPedido === \App\Models\Pedido::PENDIENTE;
+    $reabrir = $pedidoACancelar && in_array($pedidoACancelar->estadoPedido, \App\Models\Pedido::ABIERTOS, true);
 @endphp
 
 <div class="modal fade modal-app" id="modalCancelarPedido" tabindex="-1" aria-labelledby="cancelarPedidoTitulo" aria-hidden="true"

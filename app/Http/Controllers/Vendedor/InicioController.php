@@ -11,7 +11,8 @@ use Illuminate\View\View;
 
 /*
     "Menú principal · Vendedor" (Figma): SUS pedidos, con sus estados.
-      - Pendiente: lo tiene la caja para cobrarlo (lo puede editar o cancelar).
+      - En almacén (PENDIENTE): el almacenista está juntando las piezas (lo puede editar o cancelar).
+      - En caja (SURTIDO): el almacenista ya lo entregó; falta que el cajero lo cobre.
       - Cobrado: el cajero ya lo cobró. De aquí puede "Solicitar devolución" o "Solicitar cancelación"
         (las decide un gerente o administrador en Ventas → Solicitudes).
       - Cancelado.
@@ -19,7 +20,7 @@ use Illuminate\View\View;
 */
 class InicioController extends Controller
 {
-    private const ESTADOS = ['pendientes' => Pedido::PENDIENTE, 'cobrados' => Pedido::CONVERTIDA, 'cancelados' => Pedido::CANCELADO];
+    private const ESTADOS = ['pendientes' => Pedido::PENDIENTE, 'encaja' => Pedido::SURTIDO, 'cobrados' => Pedido::CONVERTIDA, 'cancelados' => Pedido::CANCELADO];
 
     public function index(Request $request): View
     {

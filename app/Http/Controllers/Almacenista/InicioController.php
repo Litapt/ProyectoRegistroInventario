@@ -90,6 +90,7 @@ class InicioController extends Controller
             'hayFiltros' => $hayFiltros,
             'stockBajo' => $stockBajo,
             'totalStockBajo' => Producto::requierenAtencion()->count(),
+            'pedidosPorSurtir' => \App\Models\Pedido::where('tipoPedido', \App\Models\Pedido::PEDIDO)->where('estadoPedido', \App\Models\Pedido::PENDIENTE)->count(),
         ]);
     }
 

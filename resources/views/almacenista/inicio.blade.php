@@ -43,7 +43,10 @@
                     <h2 class="panel-title m-0">Inventario</h2>
                     <p class="panel-text m-0 mt-1">Busca por uno o varios datos de la pieza.</p>
                 </div>
-                <a href="{{ route('almacenista.productos.create') }}" class="btn-app btn-app-primary">Registrar nuevo producto</a>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('almacenista.pedidos.index') }}" class="btn-app btn-app-outline">Pedidos pendientes ({{ $pedidosPorSurtir }})</a>
+                    <a href="{{ route('almacenista.productos.create') }}" class="btn-app btn-app-primary">Registrar nuevo producto</a>
+                </div>
             </div>
 
             <div class="row g-3">

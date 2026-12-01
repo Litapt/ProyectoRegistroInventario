@@ -25,7 +25,7 @@ beforeEach(function () {
     // El vendedor manda un pedido de 2 piezas y el administrador lo cobra
     $this->actingAs($this->vendedor);
     $this->post(route('vendedor.pedidos.store'), ['productos' => [['id' => $this->balatas->idProducto, 'cantidad' => 2]]]);
-    $this->pedido = Pedido::where('tipoPedido', Pedido::PEDIDO)->first();
+    $this->pedido = entregadoACaja(Pedido::where('tipoPedido', Pedido::PEDIDO)->first());
     $this->actingAs($this->admin);
     $this->post(route('administrador.ventas.store'), [
         'productos' => [['id' => $this->balatas->idProducto, 'cantidad' => 2]],

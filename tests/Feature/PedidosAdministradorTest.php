@@ -25,7 +25,7 @@ beforeEach(function () {
 
     $this->actingAs($this->vendedor);
     $this->post(route('vendedor.pedidos.store'), ['productos' => [['id' => $this->balatas->idProducto, 'cantidad' => 2]]]);   // 2320.00
-    $this->pedido = Pedido::where('tipoPedido', Pedido::PEDIDO)->first();
+    $this->pedido = entregadoACaja(Pedido::where('tipoPedido', Pedido::PEDIDO)->first());
 });
 
 test('el administrador ve los pedidos de los vendedores en su pestaña, con cuántos hay', function () {

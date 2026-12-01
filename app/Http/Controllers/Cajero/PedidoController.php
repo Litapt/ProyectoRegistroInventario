@@ -34,7 +34,8 @@ use Illuminate\View\View;
 class PedidoController extends Controller
 {
     /* Lista de pedidos: pendientes de cobrar, cobrados y cancelados (Figma: "Cajero - Principal") */
-    private const VISTAS = ['pendientes' => Pedido::PENDIENTE, 'cobrados' => Pedido::CONVERTIDA, 'cancelados' => Pedido::CANCELADO];
+    // "pendientes" = ya los entregó el almacenista: por cobrar. "almacen" = todavía los están surtiendo (sólo se ven).
+    private const VISTAS = ['pendientes' => Pedido::SURTIDO, 'almacen' => Pedido::PENDIENTE, 'cobrados' => Pedido::CONVERTIDA, 'cancelados' => Pedido::CANCELADO];
 
     public function index(Request $request): View
     {
@@ -74,7 +75,7 @@ class PedidoController extends Controller
 
         $pedidos = $consulta->where('estadoPedido', self::VISTAS[$vista])
             ->with(['cliente', 'trabajador.rol', 'detalles.producto', 'venta'])
-            ->when($vista === 'pendientes',
+            ->when(in_array($vista, ['pendientes', 'almacen'], true),
                 fn ($q) => $q->orderBy('fechaPedido')->orderBy('idPedido'),          // el que llegó primero, primero
                 fn ($q) => $q->orderByDesc('fechaPedido')->orderByDesc('idPedido'))
             ->paginate(10)->withQueryString();
@@ -84,6 +85,7 @@ class PedidoController extends Controller
         return view('cajero.pedidos.index', [
             'vista' => $vista,
             'pedidos' => $pedidos,
+            'surtio' => Pedido::quienesSurtieron($pedidos->pluck('idPedido')),
             'totales' => $totales,
             'filtros' => $filtros,
             'hayFiltros' => $filtros['folio'] !== '' || $filtros['cliente'] !== '' || $filtros['trabajador'] > 0,
@@ -328,16 +330,19 @@ class PedidoController extends Controller
         ];
     }
 
-    /* Un pedido ya cobrado o cancelado no se cobra, ni se edita, ni se cancela otra vez */
+    /* Sólo se cobra o se edita lo que el almacenista ya entregó a caja (SURTIDO) */
     private function sinCobrar(Pedido $pedido): ?RedirectResponse
     {
         abort_unless($pedido->tipoPedido === Pedido::PEDIDO, 404);
-        if ($pedido->estadoPedido === Pedido::PENDIENTE) {
+        if ($pedido->estadoPedido === Pedido::SURTIDO) {
             return null;
         }
 
-        return redirect()->route('cajero.pedidos.index')->with('alerta', ['warning', "El pedido {$pedido->folio} ya "
-            . ($pedido->estadoPedido === Pedido::CONVERTIDA ? 'se cobró.' : 'se canceló.')]);
+        return redirect()->route('cajero.pedidos.index')->with('alerta', ['warning', "El pedido {$pedido->folio} " . match ($pedido->estadoPedido) {
+            Pedido::PENDIENTE => 'todavía está en almacén: lo podrás cobrar cuando el almacenista lo entregue a caja.',
+            Pedido::CONVERTIDA => 'ya se cobró.',
+            default => 'se canceló.',
+        }]);
     }
 
     public static function idEfectivoDe($metodos): ?int

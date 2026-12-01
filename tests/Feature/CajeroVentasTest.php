@@ -144,9 +144,9 @@ test('cada cajero sólo ve y toca sus ventas, cotizaciones y pedidos cobrados; e
     $ajena = ventaDeCaja($this);
     $this->post(route('cajero.ventas.cotizacion.store'), ['productos' => [['id' => $this->balatas->idProducto, 'cantidad' => 3]]]);
     $cotizacionAjena = Pedido::where('tipoPedido', Pedido::COTIZACION)->latest('idPedido')->first();
-    $pedido = \App\Support\RegistroVenta::guardarPedido(['cliente' => null, 'pedidos' => [$this->balatas->idProducto => 1], 'descuento' => 0, 'totalEsperado' => null], $otro);
+    $pedido = entregadoACaja(\App\Support\RegistroVenta::guardarPedido(['cliente' => null, 'pedidos' => [$this->balatas->idProducto => 1], 'descuento' => 0, 'totalEsperado' => null], $otro));
     $this->post(route('cajero.pedidos.pagar', $pedido), ['metodoPago' => $this->efectivo, 'recibido' => '1160', 'totalEsperado' => '1160.00']);
-    $pendiente = \App\Support\RegistroVenta::guardarPedido(['cliente' => null, 'pedidos' => [$this->balatas->idProducto => 1], 'descuento' => 0, 'totalEsperado' => null], $otro);
+    $pendiente = entregadoACaja(\App\Support\RegistroVenta::guardarPedido(['cliente' => null, 'pedidos' => [$this->balatas->idProducto => 1], 'descuento' => 0, 'totalEsperado' => null], $otro));
 
     // De vuelta con Carla
     $this->actingAs($this->cajero);

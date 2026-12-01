@@ -40,21 +40,37 @@ test('el menú principal saluda y muestra sus pedidos', function () {
         ->assertSee('Todavía no has registrado pedidos.')->assertSee('Consultar productos');
 });
 
-test('manda un pedido a caja sin tocar el inventario; el cajero lo ve y lo cobra', function () {
+test('manda un pedido al almacén sin tocar el inventario; el almacenista lo entrega y el cajero lo cobra', function () {
     mandarACaja($this)->assertSessionHasNoErrors()->assertRedirect(route('vendedor.inicio'))
-        ->assertSessionHas('alerta', fn ($a) => str_contains($a[1], 'mandado a caja'));
+        ->assertSessionHas('alerta', fn ($a) => str_contains($a[1], 'mandado al almacén'));
 
     $pedido = Pedido::where('tipoPedido', Pedido::PEDIDO)->first();
     expect($pedido->fk_idTrabajador)->toBe($this->vendedor->idTrabajador)
         ->and((float) $pedido->total)->toBe(2320.0)
         ->and($this->balatas->refresh()->existencia)->toBe(10);
 
-    $this->get(route('vendedor.inicio'))->assertSee($pedido->folio)->assertSee('Pendiente en caja')->assertSee(route('vendedor.pedidos.edit', $pedido), false);
+    $this->get(route('vendedor.inicio'))->assertSee($pedido->folio)->assertSee('En almacén')->assertSee(route('vendedor.pedidos.edit', $pedido), false);
+
+    // Mientras está en almacén, la caja lo ve pero todavía no lo cobra
+    $this->actingAs($this->cajero);
+    $this->post(route('cajero.turno.abrir'), ['billetes' => [500 => 2]]);
+    $this->get(route('cajero.pedidos.index'))->assertDontSee($pedido->folio)->assertSee('En almacén (1)');
+    $this->get(route('cajero.pedidos.index', ['ver' => 'almacen']))->assertSee($pedido->folio)->assertDontSee(route('cajero.pedidos.cobrar', $pedido));
+    $this->get(route('cajero.pedidos.cobrar', $pedido))->assertRedirect()->assertSessionHas('alerta', fn ($a) => str_contains($a[1], 'todavía está en almacén'));
+
+    // El almacenista junta las piezas y lo entrega a caja
+    $this->actingAs(Trabajador::factory()->conRol(Trabajador::ROL_ALMACENISTA)->create(['nombres' => 'Alma', 'apellidoPaterno' => 'Ruiz', 'apellidoMaterno' => null]));
+    $this->patch(route('almacenista.pedidos.surtir', $pedido))->assertSessionHas('alerta', fn ($a) => $a[0] === 'success');
+
+    // El vendedor ya no lo edita: está en caja
+    $this->actingAs($this->vendedor);
+    $this->get(route('vendedor.inicio'))->assertSee('En caja · por cobrar');
+    $this->get(route('vendedor.pedidos.edit', $pedido))->assertRedirect(route('vendedor.inicio'));
 
     // El cajero lo cobra
     $this->actingAs($this->cajero);
-    $this->post(route('cajero.turno.abrir'), ['billetes' => [500 => 2]]);
-    $this->get(route('cajero.pedidos.index'))->assertSee($pedido->folio)->assertSee('Víctor');
+    $this->get(route('cajero.pedidos.index'))->assertSee($pedido->folio)->assertSee('Víctor')
+        ->assertSee('Surtió Alma Ruiz');   // la caja ve que sí pasó por el almacén
     $this->post(route('cajero.pedidos.pagar', $pedido), [
         'metodoPago' => MetodoPago::where('nombre', 'Efectivo')->value('idMetodoPago'), 'recibido' => '2320', 'totalEsperado' => '2320.00',
     ])->assertSessionHasNoErrors();
@@ -75,7 +91,7 @@ test('el descuento necesita autorización, y en caja ya no se vuelve a pedir', f
     expect(Pedido::count())->toBe(0);
 
     mandarACaja($this, ['descuento' => 10] + $this->autoriza)->assertSessionHasNoErrors();
-    $pedido = Pedido::first();
+    $pedido = entregadoACaja(Pedido::first());
     expect((float) $pedido->total)->toBe(2088.0)->and($pedido->descuentoAutorizado())->toBeTrue();
 
     // El cajero lo cobra sin volver a pedir autorización

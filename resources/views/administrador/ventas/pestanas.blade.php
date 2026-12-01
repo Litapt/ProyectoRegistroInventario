@@ -9,7 +9,7 @@
         ? \App\Models\Solicitud::pendientes()->whereIn('tipoSolicitud', \App\Models\Solicitud::DE_VENTAS)->count()
         : 0;
     $pedidosEnCaja = $yo->puede('pedidos.gestionar')
-        ? \App\Models\Pedido::where('tipoPedido', \App\Models\Pedido::PEDIDO)->where('estadoPedido', \App\Models\Pedido::PENDIENTE)->count()
+        ? \App\Models\Pedido::where('tipoPedido', \App\Models\Pedido::PEDIDO)->where('estadoPedido', \App\Models\Pedido::SURTIDO)->count()
         : 0;
     $pestanas = [
         ['clave' => 'registrar', 'texto' => 'Registrar venta', 'ruta' => 'ventas.index', 'permiso' => 'ventas.registrar'],

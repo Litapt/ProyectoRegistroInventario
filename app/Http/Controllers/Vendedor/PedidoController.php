@@ -50,7 +50,7 @@ class PedidoController extends Controller
 
         return redirect()->route('vendedor.inicio')
             ->with('pedidoGuardado', $pedido->idPedido)
-            ->with('alerta', ['success', "Pedido {$pedido->folio} mandado a caja por " . Producto::formatoPrecio($pedido->total) . '.']);
+            ->with('alerta', ['success', "Pedido {$pedido->folio} mandado al almacén por " . Producto::formatoPrecio($pedido->total) . '.']);
     }
 
     public function edit(Request $request, Pedido $pedido): View|RedirectResponse
@@ -176,7 +176,7 @@ class PedidoController extends Controller
         }
     }
 
-    /* Sólo SUS pedidos, y que no se hayan cobrado ni cancelado */
+    /* Sólo SUS pedidos, y mientras siguen en almacén (ya surtidos los maneja la caja) */
     private function revisar(Request $request, Pedido $pedido): ?RedirectResponse
     {
         abort_unless($pedido->tipoPedido === Pedido::PEDIDO && (int) $pedido->fk_idTrabajador === (int) $request->user()->idTrabajador, 404);
@@ -184,7 +184,10 @@ class PedidoController extends Controller
             return null;
         }
 
-        return redirect()->route('vendedor.inicio')->with('alerta', ['warning', "El pedido {$pedido->folio} ya "
-            . ($pedido->estadoPedido === Pedido::CONVERTIDA ? 'se cobró: ya no se puede cambiar.' : 'estaba cancelado.')]);
+        return redirect()->route('vendedor.inicio')->with('alerta', ['warning', "El pedido {$pedido->folio} " . match ($pedido->estadoPedido) {
+            Pedido::SURTIDO => 'ya lo entregó el almacén a caja: si hay que cambiarlo, pídeselo al cajero.',
+            Pedido::CONVERTIDA => 'ya se cobró: ya no se puede cambiar.',
+            default => 'ya estaba cancelado.',
+        }]);
     }
 }

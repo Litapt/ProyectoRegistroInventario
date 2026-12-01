@@ -1,7 +1,8 @@
 {{--
     "Menú principal · Vendedor" (Figma). Lo manda Vendedor\InicioController.
     SUS pedidos con filtros (folio, cliente, estado, fecha) y sus estados:
-    Pendiente (en caja) · Cobrado · Cancelado. Los pendientes se pueden ver, editar o cancelar.
+    En almacén (lo surte el almacenista) · En caja (por cobrar) · Cobrado · Cancelado.
+    Los que siguen en almacén se pueden ver, editar o cancelar.
     De los cobrados puede "Solicitar devolución" o "Solicitar cancelación" (las decide un superior).
 --}}
 @extends('layouts.barraSuperior')
@@ -21,7 +22,8 @@
     @php
         $dinero = fn ($n) => \App\Models\Producto::formatoPrecio($n);
         $estados = [
-            \App\Models\Pedido::PENDIENTE => ['badge-warning', 'Pendiente en caja'],
+            \App\Models\Pedido::PENDIENTE => ['badge-warning', 'En almacén'],
+            \App\Models\Pedido::SURTIDO => ['badge-primary', 'En caja · por cobrar'],
             \App\Models\Pedido::CONVERTIDA => ['badge-ok', 'Cobrado'],
             \App\Models\Pedido::CANCELADO => ['badge-danger', 'Cancelado'],
         ];
@@ -41,8 +43,8 @@
 
     @if ($pedidoGuardado)
         <div class="notice notice-ok mb-4">
-            <div class="notice-title">Pedido {{ $pedidoGuardado->folio }} en caja · {{ $dinero($pedidoGuardado->total) }}</div>
-            <div class="notice-text">{{ $pedidoGuardado->nombreCliente() }} · Dile al cliente que pase a caja con el folio {{ $pedidoGuardado->folio }}.</div>
+            <div class="notice-title">Pedido {{ $pedidoGuardado->folio }} en almacén · {{ $dinero($pedidoGuardado->total) }}</div>
+            <div class="notice-text">{{ $pedidoGuardado->nombreCliente() }} · El almacenista junta las piezas y las entrega a caja. Dile al cliente que pase a caja con el folio {{ $pedidoGuardado->folio }}.</div>
         </div>
     @endif
 
@@ -68,7 +70,8 @@
                     <label for="filtroEstado" class="field-label-app">Estado del pedido</label>
                     <select id="filtroEstado" name="estado" class="form-select input-app">
                         <option value="">Todos los estados</option>
-                        <option value="pendientes" @selected($filtros['estado'] === 'pendientes')>Pendiente en caja</option>
+                        <option value="pendientes" @selected($filtros['estado'] === 'pendientes')>En almacén</option>
+                        <option value="encaja" @selected($filtros['estado'] === 'encaja')>En caja · por cobrar</option>
                         <option value="cobrados" @selected($filtros['estado'] === 'cobrados')>Cobrado</option>
                         <option value="cancelados" @selected($filtros['estado'] === 'cancelados')>Cancelado</option>
                     </select>

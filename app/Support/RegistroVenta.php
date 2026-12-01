@@ -104,9 +104,14 @@ class RegistroVenta
             $pedido = null;
             if (!empty($datos['pedido'])) {
                 $pedido = Pedido::whereKey($datos['pedido'])->where('tipoPedido', Pedido::PEDIDO)->lockForUpdate()->first();
-                if (!$pedido || $pedido->estadoPedido !== Pedido::PENDIENTE) {
+                // Sólo se cobra lo que el almacenista ya entregó a caja
+                if (!$pedido || $pedido->estadoPedido !== Pedido::SURTIDO) {
                     throw ValidationException::withMessages(['pedido' => $pedido
-                        ? "El pedido {$pedido->folio} ya " . ($pedido->estadoPedido === Pedido::CONVERTIDA ? 'se cobró.' : 'se canceló.')
+                        ? "El pedido {$pedido->folio} " . match ($pedido->estadoPedido) {
+                            Pedido::PENDIENTE => 'todavía está en almacén: falta que lo entreguen a caja.',
+                            Pedido::CONVERTIDA => 'ya se cobró.',
+                            default => 'se canceló.',
+                        }
                         : 'Ese pedido no existe.']);
                 }
             }
@@ -344,7 +349,7 @@ class RegistroVenta
         return DB::transaction(function () use ($tipo, $datos, $quien, $existente) {
             if ($existente) {
                 $existente = Pedido::whereKey($existente->idPedido)->lockForUpdate()->firstOrFail();
-                if ($existente->estadoPedido !== Pedido::PENDIENTE) {
+                if (!in_array($existente->estadoPedido, Pedido::ABIERTOS, true)) {
                     throw ValidationException::withMessages(['pedido' => "El pedido {$existente->folio} ya no se puede editar: "
                         . ($existente->estadoPedido === Pedido::CONVERTIDA ? 'ya se cobró.' : 'se canceló.')]);
                 }
@@ -402,7 +407,7 @@ class RegistroVenta
     {
         return DB::transaction(function () use ($pedido, $motivo, $comentario, $quien) {
             $pedido = Pedido::whereKey($pedido->idPedido)->where('tipoPedido', Pedido::PEDIDO)->lockForUpdate()->firstOrFail();
-            if ($pedido->estadoPedido !== Pedido::PENDIENTE) {
+            if (!in_array($pedido->estadoPedido, Pedido::ABIERTOS, true)) {
                 throw ValidationException::withMessages(['cancelar' => "El pedido {$pedido->folio} ya "
                     . ($pedido->estadoPedido === Pedido::CONVERTIDA ? 'se cobró: ya no se puede cancelar aquí.' : 'estaba cancelado.')]);
             }
@@ -415,6 +420,40 @@ class RegistroVenta
             Bitacora::registrar('CANCELAR', 'pedidos', $pedido->idPedido, [
                 'folio' => $pedido->folio, 'motivo' => $motivo, 'comentario' => $comentario, 'cancelo' => $quien->idTrabajador,
             ]);
+
+            return $pedido;
+        });
+    }
+
+    /*
+        El ALMACENISTA juntó las piezas y entrega el pedido a CAJA (PENDIENTE → SURTIDO).
+        No descuenta inventario (eso pasa al cobrar), pero revisa que haya piezas suficientes.
+        Quién y cuándo: bitácora SURTIR; la fecha también queda en pedidos.fechaEntrega.
+    */
+    public static function surtirPedido(Pedido $pedido, Trabajador $quien): Pedido
+    {
+        return DB::transaction(function () use ($pedido, $quien) {
+            $pedido = Pedido::with('detalles.producto')->whereKey($pedido->idPedido)->where('tipoPedido', Pedido::PEDIDO)->lockForUpdate()->firstOrFail();
+            if ($pedido->estadoPedido !== Pedido::PENDIENTE) {
+                throw ValidationException::withMessages(['surtir' => "El pedido {$pedido->folio} ya " . match ($pedido->estadoPedido) {
+                    Pedido::SURTIDO => 'se entregó a caja.',
+                    Pedido::CONVERTIDA => 'se cobró.',
+                    default => 'se canceló.',
+                }]);
+            }
+
+            $faltan = $pedido->detalles->filter(fn ($d) => !$d->producto || !$d->producto->activo || $d->cantidad > $d->producto->existencia);
+            if ($faltan->isNotEmpty()) {
+                throw ValidationException::withMessages(['surtir' => 'No alcanzan las piezas: ' . $faltan->map(fn ($d) => $d->producto
+                    ? "{$d->producto->nombre} (pide {$d->cantidad}, hay {$d->producto->existencia})"
+                    : 'un producto que ya no existe')->implode(', ') . '. Avísale al vendedor o cancela el pedido.']);
+            }
+
+            $pedido->estadoPedido = Pedido::SURTIDO;
+            $pedido->fechaEntrega = now()->toDateString();
+            $pedido->save();
+
+            Bitacora::registrar('SURTIR', 'pedidos', $pedido->idPedido, ['folio' => $pedido->folio, 'surtio' => $quien->idTrabajador]);
 
             return $pedido;
         });

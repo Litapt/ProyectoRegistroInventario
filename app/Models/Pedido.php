@@ -15,7 +15,14 @@ class Pedido extends Model
     public const PEDIDO = 'PEDIDO';
     public const COTIZACION = 'COTIZACION';
 
-    public const PENDIENTE = 'PENDIENTE';
+    /*
+        Camino de un PEDIDO: el vendedor lo manda al ALMACÉN (PENDIENTE) → el almacenista junta las
+        piezas y lo entrega a CAJA (SURTIDO) → el cajero lo cobra (CONVERTIDA). Antes de cobrarse
+        se puede cancelar (CANCELADO). Una COTIZACIÓN sólo usa PENDIENTE / CONVERTIDA.
+    */
+    public const PENDIENTE = 'PENDIENTE';     // pedido: en almacén, por surtir · cotización: vigente
+    public const SURTIDO = 'SURTIDO';         // el almacenista ya entregó las piezas a caja: falta cobrarlo
+    public const ABIERTOS = [self::PENDIENTE, self::SURTIDO];   // pedidos que todavía no se cobran ni se cancelan
     public const CONVERTIDA = 'CONVERTIDA';   // ya se cobró como venta (fk_idVenta)
     public const CANCELADO = 'CANCELADO';     // pedido que se canceló antes de cobrarlo (motivo en observaciones)
 
@@ -67,6 +74,16 @@ class Pedido extends Model
         return $this->estadoPedido === self::PENDIENTE
             && $this->vigencia !== null
             && $this->vigencia->copy()->endOfDay()->gte(now());
+    }
+
+    /*
+        Quién entregó cada pedido a caja y cuándo (bitácora SURTIR), por idPedido.
+        Así la caja ve que el pedido sí pasó por el almacén.
+    */
+    public static function quienesSurtieron(iterable $idsPedidos): \Illuminate\Support\Collection
+    {
+        return Bitacora::with('trabajador')->where('tabla', 'pedidos')->where('accion', 'SURTIR')
+            ->whereIn('idRegistro', collect($idsPedidos)->all())->orderBy('idBitacora')->get()->keyBy('idRegistro');
     }
 
     /* % de descuento que tenía (se guardó en pesos) */

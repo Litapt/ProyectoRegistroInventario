@@ -1,5 +1,6 @@
 {{--
-    Ventana "Cancelar pedido" del vendedor: sólo SUS pedidos que todavía no se cobran.
+    Ventana "Cancelar pedido" del vendedor (sólo SUS pedidos que siguen en almacén) y del almacenista
+    (@include(..., ['rutaCancelar' => 'almacenista.pedidos.cancelar'])).
     No movieron dinero ni inventario, así que sólo se pide el motivo.
     Si algo falla, se vuelve a abrir sola con lo que se había escrito.
 --}}
@@ -10,7 +11,7 @@
 <div class="modal fade modal-app" id="modalCancelarPedido" tabindex="-1" aria-labelledby="cancelarPedidoTitulo" aria-hidden="true"
      @if ($reabrir)
          data-reabrir="1"
-         data-url="{{ route('vendedor.pedidos.cancelar', $pedidoACancelar) }}"
+         data-url="{{ route($rutaCancelar ?? 'vendedor.pedidos.cancelar', $pedidoACancelar) }}"
          data-folio="{{ $pedidoACancelar->folio }}"
          data-detalle="{{ $pedidoACancelar->nombreCliente() }} · {{ \App\Models\Producto::formatoPrecio($pedidoACancelar->total) }}"
      @endif>
@@ -28,7 +29,7 @@
 
                 <div>
                     <h2 class="modal-app-title m-0" id="cancelarPedidoTitulo">Cancelar pedido <span id="cancelarPedidoFolio"></span></h2>
-                    <p class="panel-text fs-6 m-0 mt-2">La caja ya no lo podrá cobrar. No se borra: queda como «Cancelado».</p>
+                    <p class="panel-text fs-6 m-0 mt-2">El almacén ya no lo surtirá y la caja no lo podrá cobrar. No se borra: queda como «Cancelado».</p>
                 </div>
 
                 <div class="tarjeta-gris small text-muted" id="cancelarPedidoDetalle"></div>
