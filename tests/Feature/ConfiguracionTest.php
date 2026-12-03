@@ -90,39 +90,15 @@ test('el logo: sólo PNG/JPG de hasta 2 MB; se guarda en imagenes/tienda y se pu
     expect(Configuracion::valor('tienda.logo'))->toBeNull()->and(File::exists(public_path($ruta)))->toBeFalse();
 });
 
-test('inventario: stock mínimo y listas con comas (crear, desactivar, reactivar)', function () {
-    $frenos = Categoria::where('nombre', 'Frenos')->first();
-    $producto = Producto::factory()->create(['fk_idCategoria' => $frenos->idCategoria]);
+test('inventario: el stock mínimo por defecto; los catálogos van en su pantalla', function () {
+    $this->get(route('administrador.configuracion.index'))->assertSee('Administrar catálogos')
+        ->assertSee(route('administrador.configuracion.catalogos'));
 
-    // Se quita "Frenos", se agrega "Baterías"; "filtros" en minúsculas no se duplica
-    $todas = Categoria::activas()->pluck('nombre')->reject(fn ($n) => $n === 'Frenos')->implode(', ');
-    $this->put(route('administrador.configuracion.inventario'), [
-        'stockMinimo' => 5,
-        'categorias' => $todas . ', Baterías,  filtros , Baterías',
-        'marcas' => Marca::activas()->pluck('nombre')->implode(', ') . ', Optima',
-    ])->assertSessionHasNoErrors();
+    $this->put(route('administrador.configuracion.inventario'), ['stockMinimo' => 5])->assertSessionHasNoErrors();
+    expect(Configuracion::valor('stockMinimoDefecto'))->toBe('5');
 
-    expect(Configuracion::valor('stockMinimoDefecto'))->toBe('5')
-        ->and($frenos->refresh()->activo)->toBeFalse()
-        ->and(Categoria::where('nombre', 'Baterías')->count())->toBe(1)
-        ->and(Categoria::whereRaw('LOWER(nombre) = ?', ['filtros'])->count())->toBe(1)
-        ->and(Marca::where('nombre', 'Optima')->value('activo'))->toBeTrue()
-        ->and($producto->refresh()->fk_idCategoria)->toBe($frenos->idCategoria);   // el producto la conserva
-
-    // Se vuelve a escribir "Frenos": se reactiva (no se crea otra)
-    $this->put(route('administrador.configuracion.inventario'), [
-        'stockMinimo' => 5, 'categorias' => 'Frenos, Baterías', 'marcas' => 'Bosch',
-    ])->assertSessionHasNoErrors();
-    expect($frenos->refresh()->activo)->toBeTrue()->and(Categoria::where('nombre', 'Frenos')->count())->toBe(1);
-});
-
-test('inventario: listas vacías o nombres muy largos se rechazan', function () {
-    $this->put(route('administrador.configuracion.inventario'), ['stockMinimo' => -1, 'categorias' => ' , ', 'marcas' => 'Bosch'])
-        ->assertSessionHasErrorsIn('inventario');
-    $this->put(route('administrador.configuracion.inventario'), ['stockMinimo' => 3, 'categorias' => str_repeat('x', 81), 'marcas' => 'Bosch'])
-        ->assertSessionHasErrorsIn('inventario', 'categorías');
-
-    expect(Categoria::activas()->count())->toBe(11);
+    $this->put(route('administrador.configuracion.inventario'), ['stockMinimo' => -1])->assertSessionHasErrorsIn('inventario');
+    expect(Configuracion::valor('stockMinimoDefecto'))->toBe('5')->and(Categoria::activas()->count())->toBe(11);
 });
 
 test('ventas: IVA, formato de folio y métodos de pago', function () {

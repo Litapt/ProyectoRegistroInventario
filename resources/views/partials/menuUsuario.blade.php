@@ -28,6 +28,11 @@
             <span class="icono icono-sm" style="--icono: url('{{ asset('imagenes/icon-user-2.svg') }}')"></span>
             Mi perfil
         </a>
+        {{-- En el celular el botón "Ayuda" de la barra no cabe: aquí también está --}}
+        <a href="{{ route('ayuda') }}" class="dropdown-item d-sm-none">
+            <span class="icono icono-sm" style="--icono: url('{{ asset('imagenes/icon-help.svg') }}')"></span>
+            Ayuda
+        </a>
         <div class="dropdown-divider"></div>
         <form action="{{ route('logout') }}" method="post" class="m-0">
             @csrf

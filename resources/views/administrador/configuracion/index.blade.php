@@ -141,23 +141,19 @@
                                    class="form-control input-app @error('stockMinimo', 'inventario') is-invalid @enderror">
                             <p class="field-help m-0 mt-1">Se aplicará a los nuevos productos.</p>
                         </div>
-                        <div class="col-12">
-                            <label for="cfgCategorias" class="field-label-app">Categorías</label>
-                            <textarea id="cfgCategorias" name="categorias" rows="2" maxlength="3000" required
-                                      class="form-control input-app @error('categorías', 'inventario') is-invalid @enderror"
-                                      placeholder="Frenos, filtros, encendido">{{ old('categorias', $categorias) }}</textarea>
-                        </div>
-                        <div class="col-12">
-                            <label for="cfgMarcas" class="field-label-app">Marcas de refacciones</label>
-                            <textarea id="cfgMarcas" name="marcas" rows="2" maxlength="3000" required
-                                      class="form-control input-app @error('marcas', 'inventario') is-invalid @enderror"
-                                      placeholder="Bosch, NGK, Monroe">{{ old('marcas', $marcas) }}</textarea>
-                        </div>
                     </div>
-                    <p class="field-help m-0">
-                        Separa las categorías y marcas con comas. Si quitas una, sólo se desactiva:
-                        los productos existentes conservan su configuración y la puedes volver a escribir después.
-                    </p>
+
+                    {{-- Categorías, marcas y vehículos: cada uno es su tabla; se manejan en "Catálogos" --}}
+                    <div class="tarjeta-gris d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div>
+                            <div class="fw-semibold text-dark">Categorías, marcas y vehículos</div>
+                            <div class="small text-muted">
+                                {{ $catalogos['categorias'] }} categorías · {{ $catalogos['marcas'] }} marcas de refacciones ·
+                                {{ $catalogos['vehiculos'] }} marcas de vehículo con {{ $catalogos['modelos'] }} modelos (activos)
+                            </div>
+                        </div>
+                        <a href="{{ \App\Support\Ruta::a('configuracion.catalogos') }}" class="btn-app btn-app-outline">Administrar catálogos</a>
+                    </div>
 
                     <div class="config-pie">
                         <button type="submit" class="btn-app btn-app-primary">Guardar cambios</button>

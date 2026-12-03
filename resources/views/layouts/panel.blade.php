@@ -53,7 +53,8 @@
         </a>
 
         <div class="d-flex align-items-center gap-3">
-            <a href="#" class="topbar-help d-none d-sm-flex align-items-center gap-2 text-decoration-none">
+            <a href="{{ route('ayuda') }}" class="topbar-help d-none d-sm-flex align-items-center gap-2 text-decoration-none {{ request()->routeIs('ayuda') ? 'is-active' : '' }}"
+               @if (request()->routeIs('ayuda')) aria-current="page" @endif>
                 <span class="icono" style="--icono: url('{{ asset('imagenes/icon-help.svg') }}')"></span>
                 Ayuda
             </a>

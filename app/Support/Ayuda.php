@@ -1,0 +1,296 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Trabajador;
+
+/*
+    Textos de la página "Ayuda" (botón "Ayuda" de la barra de arriba). Cada rol ve SUS guías
+    (paso a paso de lo que hace todos los días) y sus preguntas frecuentes, más las que son
+    iguales para todos. Para cambiar un texto, se cambia aquí; no está en la base de datos.
+
+    Cada guía: ['titulo' => ..., 'resumen' => ..., 'pasos' => [...]]
+    Cada pregunta: ['pregunta' => ..., 'respuesta' => ...]
+*/
+class Ayuda
+{
+    public static function paraRol(string $rol): array
+    {
+        $deRol = match ($rol) {
+            Trabajador::ROL_ADMINISTRADOR => self::administrador(),
+            Trabajador::ROL_GERENTE => self::gerente(),
+            Trabajador::ROL_CAJERO => self::cajero(),
+            Trabajador::ROL_VENDEDOR => self::vendedor(),
+            Trabajador::ROL_ALMACENISTA => self::almacenista(),
+            default => ['intro' => '', 'guias' => [], 'preguntas' => []],
+        };
+
+        $deRol['preguntas'] = array_merge($deRol['preguntas'], self::preguntasDeTodos());
+
+        return $deRol;
+    }
+
+    /* El camino de un pedido: lo ven el vendedor, el almacenista, el cajero y los jefes */
+    private const CAMINO_PEDIDO = [
+        'titulo' => 'El camino de un pedido',
+        'resumen' => 'Vendedor → almacén → caja.',
+        'pasos' => [
+            'El vendedor arma el pedido con lo que pide el cliente y lo manda al almacén.',
+            'El almacenista lo ve en «Pedidos», junta las piezas (el detalle dice dónde están) y lo entrega a caja.',
+            'El cajero lo ve en «Pendientes de cobrar», con el nombre de quien lo surtió, y lo cobra.',
+            'El inventario se descuenta hasta que se cobra.',
+        ],
+    ];
+
+    private static function administrador(): array
+    {
+        return [
+            'intro' => 'Tienes acceso a todo: productos, ventas, inventario, alertas, usuarios, reportes y configuración.',
+            'guias' => [
+                [
+                    'titulo' => 'Dar de alta a un trabajador',
+                    'resumen' => 'Usuarios → Registrar usuario.',
+                    'pasos' => [
+                        'Entra a Usuarios y presiona «Registrar usuario».',
+                        'Escribe sus datos y elige su rol (gerente, cajero, vendedor o almacenista).',
+                        'Dale su correo y su contraseña; la puede cambiar después en «Mi perfil».',
+                        'Si deja de trabajar, desactívalo: no se borra su historial.',
+                    ],
+                ],
+                [
+                    'titulo' => 'Registrar o editar un producto',
+                    'resumen' => 'Productos → Registrar nuevo / Editar.',
+                    'pasos' => [
+                        'En Productos, «Registrar nuevo» pide código, nombre, categoría, marca, precios, stock inicial y ubicación.',
+                        'Agrega los vehículos compatibles (si no tiene, se muestra como «Universal») y la foto.',
+                        'Para cambiar el stock no edites el producto: usa «Ajuste de stock» (entrada o egreso con motivo).',
+                    ],
+                ],
+                [
+                    'titulo' => 'Autorizar lo que te piden',
+                    'resumen' => 'Solicitudes de ventas, de inventario e incidencias.',
+                    'pasos' => [
+                        'Ventas → Solicitudes: devoluciones, cancelaciones y ediciones de ventas que piden los vendedores.',
+                        'Productos → Solicitudes: ediciones y eliminaciones de productos que guardó el almacenista.',
+                        'Alertas → Incidencias: piezas dañadas o con problemas. Al resolver decides cuántas dar de baja.',
+                        'Si estás junto a alguien, también puedes autorizar en su pantalla con tu correo y contraseña.',
+                    ],
+                ],
+                self::CAMINO_PEDIDO,
+                [
+                    'titulo' => 'Datos de la tienda y del ticket',
+                    'resumen' => 'Configuración.',
+                    'pasos' => [
+                        'En Configuración pon el nombre, RFC, dirección, teléfono y logo: salen en los tickets.',
+                        'Ahí también se cambia el IVA, el stock mínimo general, el fondo de caja y los minutos para cerrar la sesión sola.',
+                    ],
+                ],
+            ],
+            'preguntas' => [
+                ['pregunta' => '¿Puedo borrar un producto o un usuario?', 'respuesta' => 'No se borran: se desactivan. Así no se pierde el historial de ventas y movimientos, y se pueden volver a activar.'],
+                ['pregunta' => '¿Dónde veo quién hizo un cambio?', 'respuesta' => 'Cada movimiento guarda quién lo hizo y, si hizo falta, quién lo autorizó. Lo ves en el detalle de la venta, del ajuste o de la solicitud.'],
+            ],
+        ];
+    }
+
+    private static function gerente(): array
+    {
+        $guias = self::administrador()['guias'];
+        // El gerente no da de alta usuarios ni cambia la configuración
+        $guias = array_values(array_filter($guias, fn ($g) => !in_array($g['titulo'], ['Dar de alta a un trabajador', 'Datos de la tienda y del ticket'], true)));
+
+        return [
+            'intro' => 'Ves y autorizas lo que pasa en la tienda: ventas, pedidos, inventario, alertas y reportes.',
+            'guias' => array_merge($guias, [[
+                'titulo' => 'Autorizar en la pantalla de otro trabajador',
+                'resumen' => 'Tu correo y tu contraseña, en el momento.',
+                'pasos' => [
+                    'Cuando un cajero, vendedor o almacenista necesite permiso (descuento, devolución, egreso, edición…), te pedirá tu correo y tu contraseña.',
+                    'Escríbelos tú mismo en su pantalla: el cambio queda a tu nombre.',
+                    'Si no estabas, lo pudo guardar como solicitud: la autorizas después desde tu panel o en su «Consultar solicitudes».',
+                ],
+            ]]),
+            'preguntas' => [
+                ['pregunta' => '¿Por qué no veo Usuarios o Configuración?', 'respuesta' => 'Esas secciones son sólo del administrador.'],
+            ],
+        ];
+    }
+
+    private static function cajero(): array
+    {
+        return [
+            'intro' => 'Cobras las ventas y los pedidos que entrega el almacén, y haces el corte de caja.',
+            'guias' => [
+                [
+                    'titulo' => 'Abrir la caja',
+                    'resumen' => 'Al empezar el día.',
+                    'pasos' => [
+                        'Al entrar te pide contar el fondo: escribe cuántos billetes y monedas hay.',
+                        'Si no coincide con el fondo autorizado, avisa a tu gerente antes de empezar.',
+                    ],
+                ],
+                [
+                    'titulo' => 'Cobrar una venta directa',
+                    'resumen' => 'Nueva venta.',
+                    'pasos' => [
+                        'Busca los productos por código o nombre y agrégalos con su cantidad.',
+                        'Elige el cliente (o «Público en general») y la forma de pago.',
+                        'En efectivo escribe cuánto te dieron: el sistema calcula el cambio.',
+                        'Al cobrar se imprime el ticket.',
+                    ],
+                ],
+                [
+                    'titulo' => 'Cobrar un pedido del vendedor',
+                    'resumen' => 'Pedidos → Pendientes de cobrar.',
+                    'pasos' => [
+                        'Sólo aparecen los que el almacenista ya entregó a caja («Surtió …»).',
+                        'Los de la pestaña «En almacén» todavía no se pueden cobrar.',
+                        'Presiona «Cobrar», revisa y cobra igual que una venta.',
+                    ],
+                ],
+                [
+                    'titulo' => 'Lo que necesita permiso',
+                    'resumen' => 'Correo y contraseña del gerente o administrador.',
+                    'pasos' => [
+                        'Descuentos, ventas a crédito o con saldo, abonos, devoluciones, cancelaciones e imprimir tus ventas del día.',
+                        'El gerente o el administrador escribe su correo y su contraseña en tu pantalla.',
+                    ],
+                ],
+                [
+                    'titulo' => 'Corte de caja',
+                    'resumen' => 'Al terminar el turno.',
+                    'pasos' => [
+                        'Entra a «Corte de caja» y cuenta el efectivo por billete y moneda.',
+                        'Escribe lo que hay de cada forma de pago (tarjeta, transferencia…).',
+                        'Si no cuadra, pide la autorización del gerente y escribe qué pasó.',
+                        'Imprime el comprobante del corte.',
+                    ],
+                ],
+                self::CAMINO_PEDIDO,
+            ],
+            'preguntas' => [
+                ['pregunta' => '¿Puedo hacer cotizaciones?', 'respuesta' => 'Sí, sin permiso. Sólo si llevan descuento necesitas la autorización del gerente.'],
+                ['pregunta' => '¿Por qué no veo las ventas de otros cajeros?', 'respuesta' => 'Cada cajero ve sólo sus ventas, cotizaciones y pedidos cobrados. Los gerentes y administradores ven todo.'],
+                ['pregunta' => 'Me equivoqué en una venta, ¿qué hago?', 'respuesta' => 'Busca la venta en «Ventas» y usa devolución o cancelación: te pedirá la autorización del gerente.'],
+            ],
+        ];
+    }
+
+    private static function vendedor(): array
+    {
+        return [
+            'intro' => 'Atiendes al cliente, armas su pedido y lo mandas al almacén. Tú no cobras: cobra la caja.',
+            'guias' => [
+                [
+                    'titulo' => 'Registrar un pedido',
+                    'resumen' => 'Registrar nuevo pedido → Mandar al almacén.',
+                    'pasos' => [
+                        'Busca los productos (puedes consultar precio, existencia y vehículos compatibles).',
+                        'Elige al cliente o déjalo como «Público en general».',
+                        'Presiona «Mandar al almacén». Dile al cliente que pase a caja con el folio.',
+                    ],
+                ],
+                [
+                    'titulo' => 'Dar un descuento',
+                    'resumen' => 'Con permiso del gerente.',
+                    'pasos' => [
+                        'Escribe el descuento en el pedido.',
+                        'El gerente o el administrador pone su correo y su contraseña para autorizarlo.',
+                    ],
+                ],
+                [
+                    'titulo' => 'Editar o cancelar un pedido',
+                    'resumen' => 'Mientras sigue «En almacén».',
+                    'pasos' => [
+                        'En «Mis pedidos» usa «Editar» o «Cancelar».',
+                        'Cuando ya dice «En caja · por cobrar», el cambio lo hace el cajero.',
+                    ],
+                ],
+                [
+                    'titulo' => 'Pedir una devolución o cancelación',
+                    'resumen' => 'De un pedido ya cobrado.',
+                    'pasos' => [
+                        'En «Mis pedidos», en un pedido cobrado, usa «Solicitar devolución» o «Solicitar cancelación».',
+                        'Un gerente o administrador la acepta o la rechaza; la respuesta la ves en «Consultar solicitudes».',
+                    ],
+                ],
+                self::CAMINO_PEDIDO,
+            ],
+            'preguntas' => [
+                ['pregunta' => '¿Puedo hacer cotizaciones?', 'respuesta' => 'Sí, en «Cotizaciones». El cliente puede regresar con el folio y la conviertes en pedido.'],
+                ['pregunta' => '¿Cuándo se descuenta el inventario?', 'respuesta' => 'Hasta que el cajero cobra el pedido. Mandarlo al almacén no descuenta nada.'],
+            ],
+        ];
+    }
+
+    private static function almacenista(): array
+    {
+        return [
+            'intro' => 'Cuidas el inventario: registras productos, surtes los pedidos de los vendedores, ajustas el stock y reportas incidencias.',
+            'guias' => [
+                [
+                    'titulo' => 'Surtir un pedido',
+                    'resumen' => 'Pedidos → Entregar a caja.',
+                    'pasos' => [
+                        'En «Pedidos» están los que mandaron los vendedores; el más viejo va arriba.',
+                        '«Ver detalles del pedido» dice qué piezas juntar, cuántas hay y en qué zona, anaquel y rack están.',
+                        'Cuando las tengas, presiona «Entregar a caja». Si no alcanzan, avisa al vendedor o cancela el pedido con su motivo.',
+                    ],
+                ],
+                [
+                    'titulo' => 'Registrar un producto nuevo',
+                    'resumen' => 'Registrar nuevo producto.',
+                    'pasos' => [
+                        'Escribe código, nombre, categoría, marca, precios, stock inicial y stock mínimo.',
+                        'La ubicación va en tres partes: zona, anaquel y rack.',
+                        'Agrega los vehículos compatibles y la foto.',
+                    ],
+                ],
+                [
+                    'titulo' => 'Editar o eliminar un producto',
+                    'resumen' => '3 pasos: datos → motivo → autorización.',
+                    'pasos' => [
+                        'Desde el inventario usa «Editar» o «Eliminar» y escribe el motivo.',
+                        'Si el gerente está contigo, pone su correo y su contraseña y se aplica ya.',
+                        'Si no, usa «Guardar solicitud»: queda pendiente en «Consultar solicitudes».',
+                    ],
+                ],
+                [
+                    'titulo' => 'Ajustar el stock',
+                    'resumen' => 'Entrada o egreso.',
+                    'pasos' => [
+                        'Usa «Ajustar stock» en la pieza o el botón «Registrar ajuste de stock».',
+                        'Una entrada (llegó mercancía) se aplica de inmediato.',
+                        'Un egreso (salen piezas) pide el correo y la contraseña del gerente o administrador.',
+                    ],
+                ],
+                [
+                    'titulo' => 'Reportar una incidencia',
+                    'resumen' => 'Piezas dañadas o con problemas.',
+                    'pasos' => [
+                        'En la pieza usa «Incidencia»: tipo, cuántas piezas, prioridad y qué pasó.',
+                        '«Autorizar» (con el gerente) da de baja esas piezas en ese momento.',
+                        '«Guardar solicitud» la manda al gerente y también queda en tus solicitudes.',
+                        'Cuando el gerente esté contigo, la puede resolver en «Consultar solicitudes» o en «Administración de incidencias».',
+                    ],
+                ],
+                self::CAMINO_PEDIDO,
+            ],
+            'preguntas' => [
+                ['pregunta' => '¿Por qué no puedo editar una pieza?', 'respuesta' => 'Si dice «Edición pendiente» o «Eliminación pendiente», ya tiene una solicitud esperando. Cuando la resuelvan, se puede otra vez.'],
+                ['pregunta' => '¿Qué es «Ver stock bajo»?', 'respuesta' => 'Deja sólo las piezas que tienen su stock mínimo o menos, para que sepas qué pedir.'],
+                ['pregunta' => '¿«Eliminar» borra el producto?', 'respuesta' => 'No: lo desactiva. Ya no sale en el inventario ni se vende, y un administrador lo puede reactivar.'],
+            ],
+        ];
+    }
+
+    private static function preguntasDeTodos(): array
+    {
+        return [
+            ['pregunta' => '¿Cómo cambio mi contraseña o mi foto?', 'respuesta' => 'En el menú con tu nombre (arriba a la derecha) → «Mi perfil».'],
+            ['pregunta' => '¿Por qué se cerró mi sesión?', 'respuesta' => 'Por seguridad se cierra sola después de un rato sin usar el sistema. Vuelve a entrar con tu correo y tu contraseña.'],
+            ['pregunta' => 'No se imprime el ticket, ¿qué hago?', 'respuesta' => 'Revisa que la impresora esté prendida y elegida en la ventana de imprimir del navegador. El ticket se puede volver a imprimir desde la venta.'],
+            ['pregunta' => 'La pantalla se ve rara o no hace caso un botón', 'respuesta' => 'Presiona Ctrl + F5 para recargar la página completa. Si sigue igual, avisa al administrador.'],
+        ];
+    }
+}

@@ -1,0 +1,23 @@
+/* Página "Ayuda" (todos los roles) */
+.ayuda-contenedor { max-width: 1180px; margin: 0 auto; }
+.ayuda-buscador { max-width: 560px; }
+.ayuda-guia-titulo { font-size: 1rem; font-weight: 600; color: var(--c-text, #111827); }
+.ayuda-pasos { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: var(--c-muted); }
+.ayuda-pasos li::marker { color: var(--c-primary); font-weight: 600; }
+
+.ayuda-preguntas { overflow: hidden; }
+.ayuda-pregunta { border-bottom: 1px solid var(--c-border); padding: 14px 20px; }
+.ayuda-pregunta:last-child { border-bottom: 0; }
+.ayuda-pregunta summary { cursor: pointer; font-weight: 500; color: var(--c-text, #111827); list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.ayuda-pregunta summary::-webkit-details-marker { display: none; }
+.ayuda-pregunta summary::after { content: "+"; color: var(--c-primary); font-weight: 600; }
+.ayuda-pregunta[open] summary::after { content: "−"; }
+.ayuda-pregunta p { margin-top: 8px !important; font-size: 0.9rem; color: var(--c-muted); }
+
+.ayuda-contacto { position: sticky; top: 90px; }
+.ayuda-iniciales {
+  flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--c-primary-soft); color: var(--c-primary); font-weight: 600; font-size: 0.85rem;
+}
+@media (max-width: 991.98px) { .ayuda-contacto { position: static; } }

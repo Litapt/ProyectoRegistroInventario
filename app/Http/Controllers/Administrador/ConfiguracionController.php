@@ -41,8 +41,13 @@ class ConfiguracionController extends Controller
         return view('administrador.configuracion.index', [
             'v' => fn (string $clave, ?string $porDefecto = null) => ($valores[$clave] ?? null) ?? $porDefecto,
             'tienda' => Tienda::datos(),
-            'categorias' => Categoria::activas()->pluck('nombre')->implode(', '),
-            'marcas' => Marca::activas()->pluck('nombre')->implode(', '),
+            // Para el resumen de "Catálogos"
+            'catalogos' => [
+                'categorias' => Categoria::where('activo', true)->count(),
+                'marcas' => Marca::where('activo', true)->count(),
+                'vehiculos' => \App\Models\MarcaVehiculo::where('activo', true)->count(),
+                'modelos' => \App\Models\ModeloVehiculo::where('activo', true)->count(),
+            ],
             'metodosPago' => MetodoPago::activos()->pluck('nombre')->implode(', '),
             'folioVenta' => $folioVenta,
             'siguienteNumero' => $folioVenta
@@ -102,31 +107,23 @@ class ConfiguracionController extends Controller
         return $this->listo('tienda', 'Se guardaron los datos de la tienda.');
     }
 
-    /* 2 · Inventario: stock mínimo, categorías y marcas (separadas con comas) */
+    /*
+        2 · Inventario: el stock mínimo por defecto. Las categorías, marcas y vehículos se manejan
+        en su propia pantalla, "Catálogos" (Administrador\CatalogoController).
+    */
     public function inventario(Request $request): RedirectResponse
     {
         $datos = $request->validateWithBag('inventario', [
             'stockMinimo' => ['required', 'integer', 'min:0', 'max:99999'],
-            'categorias' => ['required', 'string', 'max:3000'],
-            'marcas' => ['required', 'string', 'max:3000'],
         ], [
             'stockMinimo.required' => 'Escribe el stock mínimo por defecto.',
             'stockMinimo.integer' => 'El stock mínimo debe ser un número entero.',
             'stockMinimo.min' => 'El stock mínimo no puede ser negativo.',
-            'categorias.required' => 'Debe haber al menos una categoría.',
-            'marcas.required' => 'Debe haber al menos una marca.',
         ]);
 
-        $categorias = $this->lista($datos['categorias'], 80, 'categorías', 'inventario');
-        $marcas = $this->lista($datos['marcas'], 80, 'marcas', 'inventario');
-
-        DB::transaction(function () use ($request, $datos, $categorias, $marcas) {
+        DB::transaction(function () use ($request, $datos) {
             Configuracion::guardar('stockMinimoDefecto', (string) $datos['stockMinimo'], $request->user());
-            $cambios = [
-                'categorias' => $this->sincronizar(Categoria::class, $categorias),
-                'marcas' => $this->sincronizar(Marca::class, $marcas),
-            ];
-            Bitacora::registrar('EDITAR', 'configuraciones', null, ['seccion' => 'Inventario'] + $cambios);
+            Bitacora::registrar('EDITAR', 'configuraciones', null, ['seccion' => 'Inventario', 'stockMinimo' => $datos['stockMinimo']]);
         });
 
         return $this->listo('inventario', 'Se guardó la configuración de inventario.');

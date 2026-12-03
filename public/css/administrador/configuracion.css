@@ -30,3 +30,15 @@
   .config-nav { position: static; flex-direction: row; flex-wrap: wrap; }
   .config-nav .sidebar-label, .config-nav .field-help { display: none; }
 }
+
+/* ---------- Catálogos: lista de marcas de vehículo ---------- */
+.lista-catalogo { max-height: 640px; overflow-y: auto; }
+.lista-catalogo-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--c-border);
+}
+.lista-catalogo-fila:last-child { border-bottom: 0; }
+.lista-catalogo-fila.is-active { background: var(--c-primary-soft); box-shadow: inset 3px 0 0 var(--c-primary); }

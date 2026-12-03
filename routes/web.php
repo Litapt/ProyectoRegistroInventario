@@ -3,6 +3,7 @@
 use App\Http\Controllers\Administrador\AjusteStockController;
 use App\Http\Controllers\Administrador\AlertaController;
 use App\Http\Controllers\Administrador\ClienteController;
+use App\Http\Controllers\Administrador\CatalogoController;
 use App\Http\Controllers\Administrador\ConfiguracionController;
 use App\Http\Controllers\Administrador\DevolucionVentaController;
 use App\Http\Controllers\Administrador\InicioController as InicioAdministrador;
@@ -26,6 +27,7 @@ use App\Http\Controllers\Cajero\PedidoController as PedidoCajero;
 use App\Http\Controllers\Cajero\ProductoController as ProductoCajero;
 use App\Http\Controllers\Cajero\TurnoController as TurnoCajero;
 use App\Http\Controllers\Login\LoginController;
+use App\Http\Controllers\Ayuda\AyudaController;
 use App\Http\Controllers\Perfil\PerfilController;
 use App\Http\Controllers\Vendedor\ClienteController as ClienteVendedor;
 use App\Http\Controllers\Vendedor\InicioController as InicioVendedor;
@@ -63,6 +65,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/perfil/contrasena', [PerfilController::class, 'contrasena'])->name('perfil.contrasena');
     Route::post('/perfil/foto', [PerfilController::class, 'foto'])->name('perfil.foto');
     Route::delete('/perfil/foto', [PerfilController::class, 'quitarFoto'])->name('perfil.foto.quitar');
+
+    // Ayuda: guías y preguntas frecuentes de cada rol (App\Support\Ayuda)
+    Route::get('/ayuda', [AyudaController::class, 'index'])->name('ayuda');
 });
 
 // ---------- Administrador y Gerente: las MISMAS pantallas con menú lateral ----------
@@ -162,6 +167,12 @@ $pantallasConMenuLateral = function () {
         Route::put('/configuracion/ventas', [ConfiguracionController::class, 'ventas'])->name('configuracion.ventas');
         Route::put('/configuracion/notificaciones', [ConfiguracionController::class, 'notificaciones'])->name('configuracion.notificaciones');
         Route::put('/configuracion/seguridad', [ConfiguracionController::class, 'seguridad'])->name('configuracion.seguridad');
+
+        // Catálogos: categorías, marcas, marcas y modelos de vehículo (se agregan, renombran, desactivan)
+        Route::get('/configuracion/catalogos', [CatalogoController::class, 'index'])->name('configuracion.catalogos');
+        Route::post('/configuracion/catalogos/{catalogo}', [CatalogoController::class, 'store'])->name('configuracion.catalogos.store');
+        Route::put('/configuracion/catalogos/{catalogo}/{id}', [CatalogoController::class, 'update'])->whereNumber('id')->name('configuracion.catalogos.update');
+        Route::patch('/configuracion/catalogos/{catalogo}/{id}/estado', [CatalogoController::class, 'estado'])->whereNumber('id')->name('configuracion.catalogos.estado');
     });
 
     // Clientes
