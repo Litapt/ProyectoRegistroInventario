@@ -52,7 +52,7 @@
         </nav>
     @endif
 
-    <main class="contenido-rol">
+    <main class="contenido-rol @yield('claseContenido')">
         @yield('pagina')
     </main>
 @endsection

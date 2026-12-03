@@ -2,9 +2,16 @@
 
 /* La descripción no estira la tabla: se corta en dos renglones como máximo */
 .tabla-inventario .celda-descripcion {
-  min-width: 180px;
-  max-width: 260px;
+  min-width: 110px;
+  max-width: 200px;
 }
+/* Tabla ancha (12 columnas): un poco más apretada para que se vean las opciones */
+.tabla-inventario th,
+.tabla-inventario td { padding-left: 8px; padding-right: 8px; }
+
+/* El inventario usa más ancho de pantalla (la tabla tiene 12 columnas) */
+.contenido-rol.contenido-ancho { max-width: 1560px; }
+.tabla-inventario .opciones-pieza .btn-app.btn-app-sm { padding-left: 8px; padding-right: 8px; white-space: nowrap; }
 
 /* "Registrar nuevo producto": tarjeta centrada como en el Figma */
 .tarjeta-producto {
@@ -68,8 +75,8 @@
 /* Inventario: botones de cada pieza en dos renglones como en el Figma */
 .opciones-pieza {
   display: grid;
-  grid-template-columns: repeat(2, minmax(84px, auto));
-  gap: 6px;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px;
   justify-content: end;
 }
 
@@ -96,3 +103,6 @@
   color: #fff;
   font-weight: 600;
 }
+
+/* El aviso "Edición pendiente" ocupa los dos lugares de Editar y Eliminar */
+.opciones-pieza-completo { grid-column: 1 / -1; }

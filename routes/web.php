@@ -11,6 +11,8 @@ use App\Http\Controllers\Administrador\SolicitudInventarioController;
 use App\Http\Controllers\Administrador\SolicitudVentaController;
 use App\Http\Controllers\Administrador\UsuarioController;
 use App\Http\Controllers\Administrador\VentaController;
+use App\Http\Controllers\Almacenista\AjusteStockController as AjusteAlmacenista;
+use App\Http\Controllers\Almacenista\IncidenciaController as IncidenciaAlmacenista;
 use App\Http\Controllers\Almacenista\InicioController as InicioAlmacenista;
 use App\Http\Controllers\Almacenista\PedidoController as PedidoAlmacenista;
 use App\Http\Controllers\Almacenista\ProductoController as ProductoAlmacenista;
@@ -312,6 +314,18 @@ Route::middleware('rol:' . Trabajador::ROL_ALMACENISTA)
         Route::get('/productos/{producto}/editar', [ProductoAlmacenista::class, 'edit'])->name('productos.edit');
         Route::put('/productos/{producto}', [ProductoAlmacenista::class, 'cambiar'])->name('productos.update');
         Route::patch('/productos/{producto}/eliminar', [ProductoAlmacenista::class, 'eliminar'])->name('productos.eliminar');
+
+        // Ajuste de stock: la pantalla del administrador; los egresos piden autorización
+        Route::get('/ajustes', [AjusteAlmacenista::class, 'elegir'])->name('ajustes.index');
+        Route::get('/productos/{producto}/ajuste', [AjusteAlmacenista::class, 'create'])->name('productos.ajuste');
+        Route::post('/productos/{producto}/ajuste', [AjusteAlmacenista::class, 'store'])->name('productos.ajuste.store');
+
+        // Incidencias: desde el inventario (con autorización o como solicitud) y la lista de Alertas (sólo ver)
+        Route::post('/productos/{producto}/incidencia', [IncidenciaAlmacenista::class, 'store'])->name('productos.incidencia');
+        Route::get('/incidencias', [AlertaController::class, 'incidencias'])->name('alertas.incidencias');
+        Route::post('/incidencias', [AlertaController::class, 'registrar'])->name('alertas.incidencias.store');
+        Route::patch('/incidencias/{incidencia}/resolver', [IncidenciaAlmacenista::class, 'resolver'])->name('alertas.incidencias.resolver');
+        Route::get('/buscar-productos', [VentaController::class, 'buscarProductos'])->name('ventas.buscarProductos');
 
         // Pedidos pendientes de surtir: vendedor → almacén (aquí) → caja
         Route::get('/pedidos', [PedidoAlmacenista::class, 'index'])->name('pedidos.index');

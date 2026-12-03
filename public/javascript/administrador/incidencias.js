@@ -31,9 +31,10 @@
         : '';
       $('formResolver').classList.toggle('d-none', resuelta);
       $('incBotonResolver').classList.toggle('d-none', resuelta);
-      $('formRevision').classList.toggle('d-none', d.estado !== 'PENDIENTE');
+      // El almacenista no tiene "Marcar en revisión"
+      if ($('formRevision')) { $('formRevision').classList.toggle('d-none', d.estado !== 'PENDIENTE'); }
 
-      $('formRevision').action = urlRevision;
+      if ($('formRevision')) { $('formRevision').action = urlRevision; }
       $('formResolver').action = urlResolver;
       $('incBaja').max = d.existencia;
       $('incBajaAyuda').textContent = 'Pon 0 si las piezas siguen sirviendo. Hay ' + d.existencia + ' en inventario.';
@@ -57,6 +58,14 @@
         e.preventDefault();
         $('incComentario').classList.add('is-invalid');
         $('incComentario').focus();
+        return;
+      }
+      // Almacenista: también el correo y la contraseña del gerente o administrador
+      const vacio = Array.from(this.querySelectorAll('[name="correo_autoriza"], [name="contrasena_autoriza"]')).find(function (c) { return c.value.trim() === ''; });
+      if (vacio) {
+        e.preventDefault();
+        vacio.classList.add('is-invalid');
+        vacio.focus();
         return;
       }
       $('incBotonResolver').disabled = true;

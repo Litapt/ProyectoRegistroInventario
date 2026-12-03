@@ -29,15 +29,17 @@
         });
         cuerpo.appendChild(fila);
       });
-      const esEdicion = (datos.cambios || []).length > 0 || datos.tipo === 'Edición';
+      const esEdicion = !datos.aviso;
       detalle.querySelector('#detalleCambios').classList.toggle('d-none', !esEdicion);
-      detalle.querySelector('#detalleEliminar').classList.toggle('d-none', esEdicion);
+      const aviso = detalle.querySelector('#detalleEliminar');
+      aviso.textContent = datos.aviso || '';
+      aviso.classList.toggle('d-none', esEdicion);
       detalle.querySelector('#detalleResuelta').classList.toggle('d-none', !datos.responsable);
     });
   }
 
   // Ventanas con formulario: el botón trae data-url, data-folio y data-producto
-  ['modalAutorizarSolicitud', 'modalRechazarSolicitud'].forEach(function (id) {
+  ['modalAutorizarSolicitud', 'modalRechazarSolicitud', 'modalResolverIncidencia'].forEach(function (id) {
     const modal = document.getElementById(id);
     if (!modal) {
       return;
@@ -53,8 +55,23 @@
       modal.querySelectorAll('[data-folio]').forEach(function (e) { e.textContent = boton.dataset.folio; });
       modal.querySelectorAll('[data-producto]').forEach(function (e) { e.textContent = boton.dataset.producto; });
       modal.querySelectorAll('[data-tipo]').forEach(function (e) { e.textContent = boton.dataset.tipo; });
+      // Resolver incidencia: de entrada, las piezas reportadas (sin pasar de las que hay)
+      const baja = modal.querySelector('[name="piezasDeBaja"]');
+      if (baja && boton.dataset.piezas !== undefined) {
+        const hay = +boton.dataset.existencia;
+        baja.max = hay;
+        baja.value = Math.min(+boton.dataset.piezas, hay);
+        modal.querySelector('#resolverBajaAyuda').textContent = 'Pon 0 si las piezas siguen sirviendo. Hay ' + hay + ' en inventario.';
+      }
     });
     modal.querySelector('form').addEventListener('submit', function (event) {
+      const comentario = this.querySelector('[name="comentario"][required]');
+      if (comentario && comentario.value.trim().length < 5) {
+        event.preventDefault();
+        comentario.classList.add('is-invalid');
+        comentario.focus();
+        return;
+      }
       const vacio = Array.from(this.querySelectorAll('[name="correo_autoriza"], [name="contrasena_autoriza"]')).find(function (c) { return c.value.trim() === ''; });
       if (vacio) {
         event.preventDefault();

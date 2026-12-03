@@ -6,6 +6,7 @@
 @extends('layouts.barraSuperior')
 
 @section('titulo', 'Inventario')
+@section('claseContenido', 'contenido-ancho')
 
 @section('navegacion')
     @include('almacenista.menu', ['activo' => 'inventario'])
@@ -46,6 +47,8 @@
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{{ route('almacenista.pedidos.index') }}" class="btn-app btn-app-outline">Pedidos pendientes ({{ $pedidosPorSurtir }})</a>
                     <a href="{{ route('almacenista.productos.create') }}" class="btn-app btn-app-primary">Registrar nuevo producto</a>
+                    <a href="{{ route('almacenista.ajustes.index') }}" class="btn-app btn-app-outline">Registrar ajuste de stock</a>
+                    <a href="{{ route('almacenista.alertas.incidencias') }}" class="btn-app btn-app-outline">Administración de incidencias ({{ $incidenciasAbiertas }})</a>
                 </div>
             </div>
 
@@ -180,14 +183,16 @@
                             <td class="text-nowrap">{{ $producto->ubicacion?->anaquel ?? '—' }}</td>
                             <td class="text-nowrap">{{ $producto->ubicacion?->rack ?? '—' }}</td>
                             <td>
-                                @if ($espera = $pendientes[$producto->idProducto] ?? null)
-                                    {{-- Mientras espera autorización no se puede pedir otra cosa del mismo producto --}}
-                                    <a href="{{ route('almacenista.solicitudes.index', ['estado' => 'pendientes']) }}" class="badge-estado badge-warning text-decoration-none text-nowrap">
-                                        {{ $espera->tipoTexto() }} pendiente
-                                    </a>
-                                    <div class="cell-sub text-nowrap">{{ $espera->folio }}</div>
-                                @else
-                                    <div class="opciones-pieza">
+                                @php
+                                    $espera = $pendientes[$producto->idProducto] ?? null;
+                                @endphp
+                                <div class="opciones-pieza">
+                                    @if ($espera)
+                                        {{-- Mientras espera autorización no se puede editar ni eliminar --}}
+                                        <a href="{{ route('almacenista.solicitudes.index', ['estado' => 'pendientes']) }}"
+                                           class="badge-estado badge-warning text-decoration-none text-nowrap text-center opciones-pieza-completo"
+                                           title="Solicitud {{ $espera->folio }}">{{ $espera->tipoTexto() }} pendiente</a>
+                                    @else
                                         <a href="{{ route('almacenista.productos.edit', $producto) }}" class="btn-app btn-app-outline btn-app-sm">Editar</a>
                                         <button type="button" class="btn-app btn-app-danger btn-app-sm"
                                                 data-bs-toggle="modal" data-bs-target="#modalEliminarProducto"
@@ -195,8 +200,16 @@
                                                 data-nombre="{{ $producto->nombre }}" data-codigo="{{ $producto->codigoInterno }}">
                                             Eliminar
                                         </button>
-                                    </div>
-                                @endif
+                                    @endif
+                                    <a href="{{ route('almacenista.productos.ajuste', $producto) }}" class="btn-app btn-app-soft btn-app-sm">Ajustar stock</a>
+                                    <button type="button" class="btn-app btn-app-outline btn-app-sm"
+                                            data-bs-toggle="modal" data-bs-target="#modalIncidenciaPieza"
+                                            data-url="{{ route('almacenista.productos.incidencia', $producto) }}"
+                                            data-nombre="{{ $producto->nombre }}" data-codigo="{{ $producto->codigoInterno }}"
+                                            data-existencia="{{ $producto->existencia }}">
+                                        Incidencia
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -220,6 +233,7 @@
 
 @push('modales')
     @include('almacenista.productos.modalEliminar')
+    @include('almacenista.productos.modalIncidencia')
     @if ($guardada = session('solicitudGuardada'))
         @include('almacenista.modalSolicitudGuardada', ['guardada' => $guardada])
     @endif

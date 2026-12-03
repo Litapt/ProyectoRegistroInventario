@@ -20,9 +20,10 @@ use Illuminate\View\View;
     Ajuste de stock del administrador (Figma: "Registro de ajuste de stock" y
     "Ajuste de stock · Confirmación"). Entrada = suma piezas, egreso = las resta.
 
-    El administrador es quien autoriza, así que su ajuste se aplica de inmediato.
-    (Cuando lo pida un almacenista quedará PENDIENTE hasta que un gerente o
-    administrador lo autorice; eso se hace en la parte del almacenista.)
+    El administrador (y el gerente) son quienes autorizan, así que su ajuste se aplica de inmediato.
+    El almacenista usa esta misma pantalla (Almacenista\AjusteStockController): sus ENTRADAS se
+    aplican igual; sus EGRESOS piden en ese momento el correo y la contraseña de un gerente o
+    administrador (hook autorizacion()).
 */
 class AjusteStockController extends Controller
 {
@@ -68,7 +69,14 @@ class AjusteStockController extends Controller
         $esEntrada = $datos['tipo'] === AjusteInventario::ENTRADA;
         $cantidad = (int) $datos['cantidad'];
 
-        $ajuste = DB::transaction(function () use ($producto, $datos, $esEntrada, $cantidad) {
+        // ¿Quién autoriza? Aquí, quien tiene la sesión; el almacenista lo cambia para los egresos
+        $autorizo = $this->autorizacion($request, $datos['tipo']);
+        if (is_string($autorizo)) {
+            return back()->withErrors(['correo_autoriza' => $autorizo])->withInput($request->except('contrasena_autoriza'));
+        }
+        $idAutoriza = $autorizo?->idTrabajador ?? auth()->id();
+
+        $ajuste = DB::transaction(function () use ($producto, $datos, $esEntrada, $cantidad, $idAutoriza) {
             // Se vuelve a leer el producto BLOQUEADO: si alguien vende o ajusta al mismo tiempo,
             // espera a que termine este ajuste (así el stock nunca se calcula con un número viejo)
             $producto = Producto::whereKey($producto->getKey())->lockForUpdate()->firstOrFail();
@@ -99,7 +107,7 @@ class AjusteStockController extends Controller
                 'fk_idMotivo' => $datos['motivo'],
                 'referencia' => $this->textoONulo($datos['referencia'] ?? null),
                 'observaciones' => $this->textoONulo($datos['especificacion'] ?? null),
-                'fk_idTrabajadorAutoriza' => auth()->id(),
+                'fk_idTrabajadorAutoriza' => $idAutoriza,
                 'fechaAutorizacion' => now(),
             ]);
 
@@ -131,6 +139,15 @@ class AjusteStockController extends Controller
         return redirect()
             ->to(\App\Support\Ruta::a('productos.index'))
             ->with('alerta', ['success', "{$texto} ({$ajuste->folio}): «{$producto->nombre}» pasó de {$ajuste->existenciaSistema} a {$despues}."]);
+    }
+
+    /*
+        null = no hace falta otra persona (quien tiene la sesión autoriza).
+        Trabajador = quien autorizó · string = el error (contraseña mala, no es gerente...).
+    */
+    protected function autorizacion(Request $request, string $tipo): \App\Models\Trabajador|string|null
+    {
+        return null;
     }
 
     private function textoONulo(?string $texto): ?string

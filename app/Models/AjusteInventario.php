@@ -64,4 +64,10 @@ class AjusteInventario extends Model
     {
         return $this->belongsTo(Motivo::class, 'fk_idMotivo', 'idMotivo');
     }
+
+    /* Quién autorizó (en un egreso del almacenista, el gerente o administrador) */
+    public function autoriza(): BelongsTo
+    {
+        return $this->belongsTo(Trabajador::class, 'fk_idTrabajadorAutoriza', 'idTrabajador');
+    }
 }

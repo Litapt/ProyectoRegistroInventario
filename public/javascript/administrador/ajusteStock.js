@@ -104,10 +104,25 @@
     document.getElementById('confirmarAjusteTexto').textContent = esEgreso()
       ? 'Se registrará un egreso de ' + unidades(n) + ': el stock pasará de ' + stock + ' a ' + (stock - n) + '.'
       : 'Se registrará una entrada de ' + unidades(n) + ' al inventario: el stock pasará de ' + stock + ' a ' + (stock + n) + '.';
+    // Almacenista: en un egreso, la ventana pide los datos del gerente
+    const autorizacion = document.getElementById('ajusteAutorizacion');
+    if (autorizacion) {
+      autorizacion.classList.toggle('d-none', !esEgreso());
+    }
     bootstrap.Modal.getOrCreateInstance(modal).show();
   });
 
   document.getElementById('confirmarAjusteSi').addEventListener('click', function () {
+    const autorizacion = document.getElementById('ajusteAutorizacion');
+    if (autorizacion && esEgreso()) {
+      const vacio = ['ajusteCorreo', 'ajusteContrasena'].map(function (id) { return document.getElementById(id); })
+        .find(function (c) { return c.value.trim() === ''; });
+      if (vacio) {
+        vacio.classList.add('is-invalid');
+        vacio.focus();
+        return;
+      }
+    }
     confirmado = true;
     this.disabled = true;
     form.requestSubmit();

@@ -1,11 +1,21 @@
 {{--
     Registrar ajuste de stock de un producto (Figma: "Registro de ajuste de stock"
     y la ventana "Ajuste de stock · Confirmación"). Lo manda Administrador\AjusteStockController@create.
+    El almacenista usa la misma pantalla con su barra superior; en un EGRESO la ventana de
+    confirmación le pide el correo y la contraseña de un gerente o administrador.
 --}}
-@extends('layouts.panel')
+@php
+    $esAlmacenista = \App\Support\Ruta::carpeta() === 'almacenista';
+@endphp
+@extends($esAlmacenista ? 'layouts.barraSuperior' : 'layouts.panel')
 
 @section('titulo', 'Ajuste de stock')
 @section('menu', 'productos')
+@section('navegacion')
+    @if ($esAlmacenista)
+        @include('almacenista.menu', ['activo' => 'inventario'])
+    @endif
+@endsection
 
 @push('estilos')
     <link rel="stylesheet" href="{{ asset('css/administrador/ajusteStock.css') }}">
@@ -26,7 +36,7 @@
 
     <a href="{{ \App\Support\Ruta::a('productos.index') }}" class="btn-text d-inline-flex align-items-center gap-2 mb-3">
         <img src="{{ asset('imagenes/icon-adjust-back.svg') }}" width="18" height="18" alt="">
-        Volver a Productos
+        {{ $esAlmacenista ? 'Volver al inventario' : 'Volver a Productos' }}
     </a>
 
     <div class="mb-4">
@@ -38,7 +48,8 @@
 
     <form id="formAjuste" method="post" action="{{ \App\Support\Ruta::a('productos.ajuste.store', $producto) }}" class="d-flex flex-column gap-4"
           data-stock="{{ $producto->existencia }}" data-minimo="{{ $producto->stockMinimoEfectivo() }}"
-          data-producto="{{ $producto->nombre }}" data-detalle="{{ $producto->codigoInterno }} · {{ $producto->marca?->nombre }}">
+          data-producto="{{ $producto->nombre }}" data-detalle="{{ $producto->codigoInterno }} · {{ $producto->marca?->nombre }}"
+          @if ($esAlmacenista) data-egreso-pide-autorizacion="1" @endif>
         @csrf
 
         {{-- 1) Movimiento de stock --}}
@@ -227,6 +238,24 @@
                         <div class="fw-semibold text-dark">{{ $producto->nombre }}</div>
                         <div class="small text-muted">{{ $producto->codigoInterno }} · {{ $producto->marca?->nombre }}</div>
                     </div>
+                    @if ($esAlmacenista)
+                        {{-- Sólo en un egreso: los campos van con form="formAjuste" porque la ventana está fuera del formulario --}}
+                        <div class="d-flex flex-column gap-2 d-none" id="ajusteAutorizacion">
+                            <p class="text-danger m-0">Para retirar piezas se requiere la autorización de un gerente o administrador.</p>
+                            <div class="row g-2">
+                                <div class="col-sm-6">
+                                    <label for="ajusteCorreo" class="field-label-app">Correo del gerente/administrador</label>
+                                    <input type="email" id="ajusteCorreo" name="correo_autoriza" form="formAjuste" maxlength="150" autocomplete="off"
+                                           value="{{ old('correo_autoriza') }}" class="form-control input-app @error('correo_autoriza') is-invalid @enderror" placeholder="gerente@correo.com">
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="ajusteContrasena" class="field-label-app">Contraseña</label>
+                                    <input type="password" id="ajusteContrasena" name="contrasena_autoriza" form="formAjuste" maxlength="100" autocomplete="new-password"
+                                           class="form-control input-app" placeholder="Ingresa la contraseña">
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                 </div>
                 <div class="modal-footer gap-3">
                     <button type="button" class="btn-app btn-app-outline flex-grow-1" data-bs-dismiss="modal">Cancelar</button>

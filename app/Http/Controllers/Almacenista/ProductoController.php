@@ -149,7 +149,7 @@ class ProductoController extends ProductoAdministrador
     {
         // Si venía del inventario regresa ahí mismo (con sus filtros); si no, al inventario
         $anterior = url()->previous();
-        $inventario = preg_match('#/almacenista(/inventario)?/?(\?.*)?$#', (string) parse_url($anterior, PHP_URL_PATH) . (parse_url($anterior, PHP_URL_QUERY) ? '?' . parse_url($anterior, PHP_URL_QUERY) : ''));
+        $inventario = preg_match('#/almacenista(/inventario)?/?$#', (string) parse_url($anterior, PHP_URL_PATH));
 
         return redirect()->to($inventario ? $anterior : route('almacenista.inicio'))->with('alerta', [$tipo, $texto]);
     }

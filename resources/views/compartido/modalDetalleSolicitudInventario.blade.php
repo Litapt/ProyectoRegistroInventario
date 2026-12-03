@@ -31,7 +31,7 @@
                         </table>
                     </div>
                 </div>
-                <p class="notice notice-danger m-0 d-none" id="detalleEliminar">Se pide eliminar (desactivar) este producto del inventario.</p>
+                <p class="notice notice-danger m-0 d-none" id="detalleEliminar"></p>
                 <div class="small d-none" id="detalleResuelta">
                     <div class="field-help">Resolvió</div>
                     <div class="text-dark"><span data-detalle="responsable"></span> · <span data-detalle="fechaResolucion"></span></div>

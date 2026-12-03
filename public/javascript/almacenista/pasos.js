@@ -10,7 +10,8 @@
     let actual = 1;
 
     function campoMotivo() {
-      return contenedor.querySelector('[name="motivo"]');
+      // El texto que se repite en el último paso ("Motivo confirmado")
+      return contenedor.querySelector('[data-motivo]') || contenedor.querySelector('[name="motivo"]');
     }
 
     function ir(paso) {

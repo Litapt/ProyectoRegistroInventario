@@ -2,12 +2,17 @@
     Ventana "Detalle de la incidencia". La llena incidencias.js con los datos del botón "Ver detalle".
     Abierta → "Marcar en revisión" o "Resolver". En revisión → "Resolver". Resuelta → sólo se ve.
     Al resolver se pueden dar de baja del inventario las piezas que ya no sirven.
+    Con $soloConsulta (almacenista): sin "Marcar en revisión"; "Resolver" pide además el correo y la
+    contraseña del gerente o administrador que está con él (Almacenista\IncidenciaController@resolver).
 --}}
+@php
+    $soloConsulta = $soloConsulta ?? false;
+@endphp
 <div class="modal fade modal-app" id="modalIncidencia" tabindex="-1" aria-labelledby="incidenciaTitulo" aria-hidden="true"
      @if ($incidenciaReabierta)
          data-reabrir="{{ json_encode([
              'datos' => $incidenciaReabierta->datosIncidencia(),
-             'revision' => \App\Support\Ruta::a('alertas.incidencias.revision', $incidenciaReabierta),
+             'revision' => $soloConsulta ? null : \App\Support\Ruta::a('alertas.incidencias.revision', $incidenciaReabierta),
              'resolver' => \App\Support\Ruta::a('alertas.incidencias.resolver', $incidenciaReabierta),
          ]) }}"
      @endif>
@@ -60,16 +65,21 @@
                                value="{{ $incidenciaReabierta ? old('piezasDeBaja', 0) : 0 }}">
                         <p class="field-help m-0 mt-1" id="incBajaAyuda">Pon 0 si las piezas siguen sirviendo.</p>
                     </div>
+                    @if ($soloConsulta)
+                        @include('cajero.autorizacion', ['prefijo' => 'incidenciaResolver', 'reabrir' => false, 'titulo' => 'Correo y contraseña del gerente o administrador'])
+                    @endif
                 </form>
             </div>
 
             <div class="modal-footer justify-content-end gap-2 flex-wrap">
                 <button type="button" class="btn-app btn-app-outline" data-bs-dismiss="modal">Cerrar</button>
+                @unless ($soloConsulta)
                 <form method="post" action="" id="formRevision" class="m-0">
                     @csrf
                     @method('PATCH')
                     <button type="submit" class="btn-app btn-app-soft" id="incBotonRevision">Marcar en revisión</button>
                 </form>
+                @endunless
                 <button type="submit" form="formResolver" class="btn-app btn-app-primary" id="incBotonResolver">Resolver</button>
             </div>
         </div>

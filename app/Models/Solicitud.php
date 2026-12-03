@@ -106,7 +106,14 @@ class Solicitud extends Model
             'estado' => $this->estado,
             'responsable' => $this->responsable?->nombreCompleto(),
             'fechaResolucion' => $this->fechaResolucion?->format('d/m/Y h:i a'),
-            'respuesta' => $this->respuesta(),
+            'respuesta' => $this->respuesta() ?? ($this->tipoSolicitud === self::INCIDENCIA ? $this->comentario : null),
+            // Lo que se hará al autorizar (eliminación e incidencia; la edición muestra sus cambios)
+            'aviso' => match ($this->tipoSolicitud) {
+                self::INCIDENCIA => 'Incidencia «' . ($this->motivoDe?->nombre ?? 'sin tipo') . '» · ' . $this->cantidad . ' ' . ((int) $this->cantidad === 1 ? 'pieza' : 'piezas')
+                    . ' · prioridad ' . mb_strtolower(self::PRIORIDADES[$this->prioridad] ?? '') . '. Al resolverla, el gerente o administrador decide cuántas piezas se dan de baja.',
+                self::ELIMINAR_PRODUCTO => 'Se pide eliminar (desactivar) este producto del inventario.',
+                default => null,
+            },
         ];
     }
 

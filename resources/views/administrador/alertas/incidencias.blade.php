@@ -2,11 +2,22 @@
     Alertas · pestaña "Incidencias" (Figma Page 2: "Alertas · Incidencias" y "Alertas de incidencias").
     Abiertas (pendientes y en revisión) y, aparte, las resueltas.
     Ventanas: "Registrar incidencia" y "Detalle de la incidencia" (en revisión / resolver).
+    El ALMACENISTA ve esta misma lista ("Administración de incidencias") con su barra superior:
+    crea alertas nuevas, ve el detalle y, si el gerente o el administrador está con él, la resuelve
+    ahí mismo con el correo y la contraseña de ellos (no tiene "Marcar en revisión").
 --}}
-@extends('layouts.panel')
+@php
+    $soloConsulta = \App\Support\Ruta::carpeta() === 'almacenista';
+@endphp
+@extends($soloConsulta ? 'layouts.barraSuperior' : 'layouts.panel')
 
 @section('titulo', 'Incidencias')
 @section('menu', 'alertas')
+@section('navegacion')
+    @if ($soloConsulta)
+        @include('almacenista.menu', ['activo' => 'inventario'])
+    @endif
+@endsection
 
 @push('estilos')
     <link rel="stylesheet" href="{{ asset('css/administrador/alertas.css') }}">
@@ -24,7 +35,15 @@
         $puedeRegistrar = auth()->user()->puede('incidencias.reportar');
     @endphp
 
-    @include('administrador.alertas.encabezado', ['activa' => 'incidencias'])
+    @if ($soloConsulta)
+        <a href="{{ route('almacenista.inicio') }}" class="btn-text d-inline-block mb-2">← Volver a la pantalla principal</a>
+        <div class="mb-4">
+            <h1 class="page-heading m-0">Alertas de incidencias</h1>
+            <p class="page-description m-0 mt-1">Consulta las incidencias de los productos y su seguimiento. Puedes crear alertas nuevas y, si el gerente o el administrador está contigo, resolverlas aquí con su correo y contraseña.</p>
+        </div>
+    @else
+        @include('administrador.alertas.encabezado', ['activa' => 'incidencias'])
+    @endif
 
     <section class="panel mb-4">
         <form method="get" action="{{ \App\Support\Ruta::a('alertas.incidencias') }}" class="panel-body d-flex flex-wrap align-items-end gap-3">
@@ -51,7 +70,7 @@
             @endif
             @if ($puedeRegistrar)
                 <button type="button" class="btn-app btn-app-soft ms-auto" data-bs-toggle="modal" data-bs-target="#modalRegistrarIncidencia">
-                    Registrar incidencia
+                    {{ $soloConsulta ? 'Crear alerta nueva' : 'Registrar incidencia' }}
                 </button>
             @endif
         </form>
@@ -116,7 +135,9 @@
                                 <button type="button" class="btn-app btn-app-outline btn-app-sm text-nowrap"
                                         data-bs-toggle="modal" data-bs-target="#modalIncidencia"
                                         data-incidencia="{{ json_encode($incidencia->datosIncidencia()) }}"
-                                        data-revision="{{ \App\Support\Ruta::a('alertas.incidencias.revision', $incidencia) }}"
+                                        @unless ($soloConsulta)
+                                            data-revision="{{ \App\Support\Ruta::a('alertas.incidencias.revision', $incidencia) }}"
+                                        @endunless
                                         data-resolver="{{ \App\Support\Ruta::a('alertas.incidencias.resolver', $incidencia) }}">
                                     Ver detalle
                                 </button>
@@ -142,7 +163,7 @@
 @endsection
 
 @push('modales')
-    @include('administrador.alertas.modalIncidencia')
+    @include('administrador.alertas.modalIncidencia', ['soloConsulta' => $soloConsulta])
     @if ($puedeRegistrar)
         @include('administrador.alertas.modalRegistrarIncidencia')
     @endif

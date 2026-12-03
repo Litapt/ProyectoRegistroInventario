@@ -1,7 +1,7 @@
 {{--
     "Consultar solicitudes" del almacenista (Figma: "Solicitudes pendientes").
-    Lo manda Almacenista\SolicitudController@index. Sus ediciones y eliminaciones que no se
-    autorizaron en el momento. "Autorizar": un gerente o administrador pone aquí su correo y
+    Lo manda Almacenista\SolicitudController@index. Sus ediciones, eliminaciones e incidencias que
+    no se autorizaron en el momento. "Autorizar": un gerente o administrador pone aquí su correo y
     contraseña y el cambio se hace. También pueden resolverlas desde su panel.
 --}}
 @extends('layouts.barraSuperior')
@@ -21,25 +21,28 @@
     @php
         $insignias = [
             \App\Models\Solicitud::PENDIENTE => ['badge-warning', 'Pendiente'],
+            \App\Models\Solicitud::EN_REVISION => ['badge-primary', 'En revisión'],
             \App\Models\Solicitud::APROBADA => ['badge-ok', 'Autorizada'],
+            \App\Models\Solicitud::RESUELTA => ['badge-ok', 'Resuelta'],
             \App\Models\Solicitud::RECHAZADA => ['badge-danger', 'Rechazada'],
         ];
         $tarjetas = [
             ['P', 'Pendientes', $totales['pendientes'], ['estado' => 'pendientes']],
             ['E', 'Ediciones', $totales['ediciones'], ['estado' => 'pendientes', 'tipo' => 'edicion']],
             ['B', 'Eliminaciones', $totales['eliminaciones'], ['estado' => 'pendientes', 'tipo' => 'eliminacion']],
+            ['I', 'Incidencias', $totales['incidencias'], ['estado' => 'pendientes', 'tipo' => 'incidencia']],
         ];
     @endphp
 
     <a href="{{ route('almacenista.inicio') }}" class="btn-text d-inline-block mb-2">← Volver a la pantalla principal</a>
     <div class="mb-4">
         <h1 class="page-heading m-0">Solicitudes pendientes</h1>
-        <p class="page-description m-0 mt-1">Ediciones y eliminaciones que no se autorizaron en el momento porque no había un gerente o administrador disponible.</p>
+        <p class="page-description m-0 mt-1">Ediciones, eliminaciones e incidencias que no se autorizaron en el momento porque no había un gerente o administrador disponible. Cuando esté contigo, puede autorizarlas aquí.</p>
     </div>
 
     <div class="row g-3 mb-4">
         @foreach ($tarjetas as [$letra, $texto, $cuantas, $enlace])
-            <div class="col-md-4">
+            <div class="col-6 col-lg-3">
                 <a href="{{ route('almacenista.solicitudes.index', $enlace) }}" class="panel panel-body d-flex align-items-center gap-3 text-decoration-none h-100">
                     <span class="icono-letra">{{ $letra }}</span>
                     <span>
@@ -64,6 +67,7 @@
                         <option value="">Todas</option>
                         <option value="edicion" @selected($filtros['tipo'] === 'edicion')>Edición</option>
                         <option value="eliminacion" @selected($filtros['tipo'] === 'eliminacion')>Eliminación</option>
+                        <option value="incidencia" @selected($filtros['tipo'] === 'incidencia')>Incidencia</option>
                     </select>
                 </div>
                 <div class="col-md-4 col-xl-3">
@@ -117,7 +121,12 @@
                                 <div class="cell-main">{{ $solicitud->producto?->nombre }}</div>
                                 <div class="cell-sub">{{ $solicitud->producto?->codigoInterno }}</div>
                             </td>
-                            <td class="text-nowrap">{{ $solicitud->tipoTexto() }}</td>
+                            <td class="text-nowrap">
+                                {{ $solicitud->tipoTexto() }}
+                                @if ($solicitud->tipoSolicitud === \App\Models\Solicitud::INCIDENCIA)
+                                    <div class="cell-sub">{{ $solicitud->motivoDe?->nombre }} · {{ $solicitud->cantidad }} {{ (int) $solicitud->cantidad === 1 ? 'pieza' : 'piezas' }}</div>
+                                @endif
+                            </td>
                             <td class="small" style="max-width: 260px">{{ \Illuminate\Support\Str::limit($solicitud->motivo, 80) }}</td>
                             <td class="text-nowrap">
                                 <div>{{ $solicitud->fechaSolicitud->format('d/m/Y') }}</div>
@@ -137,7 +146,15 @@
                                     <button type="button" class="btn-app btn-app-outline btn-app-sm"
                                             data-bs-toggle="modal" data-bs-target="#modalDetalleSolicitud"
                                             data-solicitud="{{ json_encode($solicitud->datosDetalleInventario()) }}">Ver</button>
-                                    @if ($solicitud->estado === \App\Models\Solicitud::PENDIENTE)
+                                    @if ($solicitud->tipoSolicitud === \App\Models\Solicitud::INCIDENCIA && in_array($solicitud->estado, [\App\Models\Solicitud::PENDIENTE, \App\Models\Solicitud::EN_REVISION], true))
+                                        {{-- Incidencia: el gerente la resuelve aquí mismo (cómo y cuántas piezas dar de baja) --}}
+                                        <button type="button" class="btn-app btn-app-soft btn-app-sm"
+                                                data-bs-toggle="modal" data-bs-target="#modalResolverIncidencia"
+                                                data-url="{{ route('almacenista.solicitudes.autorizar', $solicitud) }}"
+                                                data-folio="{{ $solicitud->folio }}" data-producto="{{ $solicitud->producto?->nombre }}"
+                                                data-tipo="{{ $solicitud->motivoDe?->nombre }} · {{ $solicitud->cantidad }} {{ (int) $solicitud->cantidad === 1 ? 'pieza reportada' : 'piezas reportadas' }}"
+                                                data-piezas="{{ $solicitud->cantidad }}" data-existencia="{{ $solicitud->producto?->existencia ?? 0 }}">Resolver</button>
+                                    @elseif (in_array($solicitud->estado, [\App\Models\Solicitud::PENDIENTE, \App\Models\Solicitud::EN_REVISION], true))
                                         <button type="button" class="btn-app btn-app-soft btn-app-sm"
                                                 data-bs-toggle="modal" data-bs-target="#modalAutorizarSolicitud"
                                                 data-url="{{ route('almacenista.solicitudes.autorizar', $solicitud) }}"
@@ -150,7 +167,7 @@
                     @empty
                         <tr>
                             <td colspan="7" class="text-center py-5 text-muted">
-                                {{ $hayFiltros ? 'Ninguna solicitud coincide con estos filtros.' : 'No tienes solicitudes. Se guardan desde Editar o Eliminar cuando no hay un gerente disponible.' }}
+                                {{ $hayFiltros ? 'Ninguna solicitud coincide con estos filtros.' : 'No tienes solicitudes. Se guardan desde Editar, Eliminar o Incidencia cuando no hay un gerente disponible.' }}
                             </td>
                         </tr>
                     @endforelse
@@ -187,6 +204,44 @@
                 <div class="modal-footer justify-content-end gap-3">
                     <button type="button" class="btn-app btn-app-outline" data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" class="btn-app btn-app-primary">Autorizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endpush
+
+@push('modales')
+    {{-- "Resolver incidencia": como en Alertas del gerente, pero con su correo y contraseña --}}
+    <div class="modal fade modal-app" id="modalResolverIncidencia" tabindex="-1" aria-labelledby="resolverIncidenciaTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" action="" class="modal-content" autocomplete="off" novalidate>
+                @csrf
+                @method('PATCH')
+                <div class="modal-body d-flex flex-column gap-3">
+                    <div class="d-flex align-items-start justify-content-between">
+                        <h2 class="modal-app-title m-0" id="resolverIncidenciaTitulo">Resolver incidencia <span data-folio></span></h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="tarjeta-gris">
+                        <div class="fw-semibold text-dark" data-producto></div>
+                        <div class="small text-muted" data-tipo></div>
+                    </div>
+                    <div>
+                        <label for="resolverComentario" class="field-label-app">¿Cómo se resolvió? *</label>
+                        <textarea id="resolverComentario" name="comentario" rows="2" maxlength="500" required class="form-control input-app"
+                                  placeholder="Ej. se mandaron a garantía con el proveedor y se sacaron del estante"></textarea>
+                    </div>
+                    <div style="max-width: 320px">
+                        <label for="resolverBaja" class="field-label-app">Piezas a dar de baja del inventario</label>
+                        <input type="number" id="resolverBaja" name="piezasDeBaja" min="0" step="1" value="0" class="form-control input-app">
+                        <p class="field-help m-0 mt-1" id="resolverBajaAyuda">Pon 0 si las piezas siguen sirviendo.</p>
+                    </div>
+                    @include('cajero.autorizacion', ['prefijo' => 'resolver', 'reabrir' => false, 'titulo' => 'Correo y contraseña del gerente o administrador'])
+                    <p class="field-help m-0">Queda resuelta a nombre de quien autoriza, igual que si lo hiciera desde sus Alertas.</p>
+                </div>
+                <div class="modal-footer justify-content-end gap-3">
+                    <button type="button" class="btn-app btn-app-outline" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-app btn-app-primary">Resolver incidencia</button>
                 </div>
             </form>
         </div>
