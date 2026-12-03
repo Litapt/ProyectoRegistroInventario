@@ -85,6 +85,15 @@ class Ayuda
                         'Ahí también se cambia el IVA, el stock mínimo general, el fondo de caja y los minutos para cerrar la sesión sola.',
                     ],
                 ],
+                [
+                    'titulo' => 'Categorías, marcas, vehículos y motivos',
+                    'resumen' => 'Configuración → Inventario → Administrar catálogos.',
+                    'pasos' => [
+                        'Agrega o cambia el nombre de las categorías, las marcas de refacciones y las marcas y modelos de vehículo.',
+                        'En «Motivos» están las listas de devolución, cancelación, ajuste de stock e incidencia.',
+                        'Nada se borra: si desactivas algo, ya no sale en las listas, pero lo que ya lo usa lo conserva.',
+                    ],
+                ],
             ],
             'preguntas' => [
                 ['pregunta' => '¿Puedo borrar un producto o un usuario?', 'respuesta' => 'No se borran: se desactivan. Así no se pierde el historial de ventas y movimientos, y se pueden volver a activar.'],

@@ -10,6 +10,7 @@ use App\Models\Categoria;
 use App\Models\Marca;
 use App\Models\MarcaVehiculo;
 use App\Models\ModeloVehiculo;
+use App\Models\Motivo;
 use App\Models\Producto;
 use App\Models\Trabajador;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -102,4 +103,33 @@ test('sólo el administrador entra a los catálogos', function () {
 
     $this->actingAs(Trabajador::factory()->conRol(Trabajador::ROL_ALMACENISTA)->create());
     $this->get('/administrador/configuracion/catalogos')->assertRedirect();
+});
+
+test('motivos: cada tipo con su lista; agregar, editar, desactivar y dejar al menos uno', function () {
+    $this->get(route('administrador.configuracion.catalogos', ['ver' => 'motivos']))->assertOk()
+        ->assertSee('Motivos (')->assertSee('Devolución')->assertSee('Agregar motivo de devolución');
+    $this->get(route('administrador.configuracion.catalogos', ['ver' => 'motivos', 'tipo' => 'INCIDENCIA']))->assertSee('Agregar motivo de incidencia');
+
+    $this->post(route('administrador.configuracion.catalogos.store', 'motivos'), ['tipo' => 'DEVOLUCION', 'nombre' => 'Pieza equivocada'])
+        ->assertSessionHasNoErrors()->assertRedirect(route('administrador.configuracion.catalogos', ['ver' => 'motivos', 'tipo' => 'DEVOLUCION']));
+    $nuevo = Motivo::where('categoriaMotivo', 'DEVOLUCION')->firstWhere('nombre', 'Pieza equivocada');
+    expect(Motivo::de(Motivo::DEVOLUCION)->pluck('nombre'))->toContain('Pieza equivocada');
+
+    // Repetido en la misma lista no; en otra lista sí
+    $this->post(route('administrador.configuracion.catalogos.store', 'motivos'), ['tipo' => 'DEVOLUCION', 'nombre' => 'Pieza equivocada'])->assertSessionHasErrorsIn('catalogo', 'nombre');
+    $this->post(route('administrador.configuracion.catalogos.store', 'motivos'), ['tipo' => 'AJUSTE', 'nombre' => 'Pieza equivocada'])->assertSessionHasNoErrors();
+    // Un tipo que no existe
+    $this->post(route('administrador.configuracion.catalogos.store', 'motivos'), ['tipo' => 'INVENTADO', 'nombre' => 'X'])->assertNotFound();
+
+    $this->put(route('administrador.configuracion.catalogos.update', ['motivos', $nuevo->idMotivo]), ['nombre' => 'Pieza que no era'])->assertSessionHasNoErrors();
+    expect($nuevo->refresh()->nombre)->toBe('Pieza que no era');
+
+    $this->patch(route('administrador.configuracion.catalogos.estado', ['motivos', $nuevo->idMotivo]));
+    expect(Motivo::de(Motivo::DEVOLUCION)->pluck('nombre'))->not->toContain('Pieza que no era');
+
+    // Debe quedar al menos uno activo de cada tipo
+    Motivo::where('categoriaMotivo', 'INCIDENCIA')->where('idMotivo', '!=', Motivo::de(Motivo::INCIDENCIA)->value('idMotivo'))->update(['activo' => false]);
+    $ultimo = Motivo::de(Motivo::INCIDENCIA)->first();
+    $this->patch(route('administrador.configuracion.catalogos.estado', ['motivos', $ultimo->idMotivo]))->assertSessionHas('alerta', fn ($a) => $a[0] === 'warning');
+    expect($ultimo->refresh()->activo)->toBeTrue();
 });

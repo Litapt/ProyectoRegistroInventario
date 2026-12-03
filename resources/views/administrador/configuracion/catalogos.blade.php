@@ -1,6 +1,7 @@
 {{--
     Configuración → "Catálogos" (administrador). Lo manda Administrador\CatalogoController@index.
-    Pestañas: Categorías · Marcas de refacciones · Vehículos (marcas y sus modelos).
+    Pestañas: Categorías · Marcas de refacciones · Vehículos (marcas y sus modelos) ·
+    Motivos (de devolución, cancelación, ajuste de stock e incidencia).
     Cada lista es su propia tabla en la base de datos. Se agregan, se renombran y se
     desactivan/reactivan; nunca se borran (los productos que ya las usan las conservan).
 --}}
@@ -21,6 +22,7 @@
             'categorias' => 'Categorías (' . $totales['categorias'] . ')',
             'marcas' => 'Marcas de refacciones (' . $totales['marcas'] . ')',
             'vehiculos' => 'Vehículos (' . $totales['vehiculos'] . ' marcas)',
+            'motivos' => 'Motivos (' . $totales['motivos'] . ')',
         ];
         $textos = [
             'categorias' => ['singular' => 'categoría', 'ejemplo' => 'Ej. Baterías', 'ejemploDesc' => 'Ej. Acumuladores y accesorios'],
@@ -31,7 +33,7 @@
     <a href="{{ \App\Support\Ruta::a('configuracion.index') }}#inventario" class="btn-text d-inline-block mb-2">← Volver a Configuración</a>
     <div class="mb-4">
         <h1 class="page-heading m-0">Catálogos</h1>
-        <p class="page-description m-0 mt-1">Las listas que se usan al registrar productos. Si desactivas una, ya no sale para productos nuevos, pero los que ya la usan la conservan.</p>
+        <p class="page-description m-0 mt-1">Las listas que se usan al registrar productos y al hacer devoluciones, cancelaciones, ajustes e incidencias. Si desactivas una, ya no sale en la lista, pero lo que ya la usa la conserva.</p>
     </div>
 
     <nav class="vista-ventas mb-4" aria-label="Catálogo">
@@ -48,7 +50,87 @@
         </div>
     @endif
 
-    @if ($vista !== 'vehiculos')
+    @if ($vista === 'motivos')
+        @php
+            $tiposMotivo = \App\Http\Controllers\Administrador\CatalogoController::TIPOS_MOTIVO;
+            $paraQue = [
+                'DEVOLUCION' => 'Salen al registrar una devolución (en caja y en Ventas).',
+                'CANCELACION' => 'Salen al cancelar una venta o un pedido.',
+                'AJUSTE' => 'Salen al registrar un ajuste de stock (entrada o egreso).',
+                'INCIDENCIA' => 'Son los tipos de incidencia (producto dañado, defectuoso…).',
+            ];
+        @endphp
+        <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Tipo de motivo">
+            @foreach ($tiposMotivo as $clave => $texto)
+                <a href="{{ $ruta(['ver' => 'motivos', 'tipo' => $clave]) }}"
+                   class="btn-app btn-app-sm {{ $tipoMotivo === $clave ? 'btn-app-primary' : 'btn-app-outline' }}"
+                   @if ($tipoMotivo === $clave) aria-current="page" @endif>{{ $texto }} ({{ $porTipo[$clave] ?? 0 }})</a>
+            @endforeach
+        </nav>
+
+        <section class="panel mb-4">
+            <form method="post" action="{{ \App\Support\Ruta::a('configuracion.catalogos.store', 'motivos') }}" class="panel-body">
+                @csrf
+                <input type="hidden" name="tipo" value="{{ $tipoMotivo }}">
+                <h2 class="panel-title m-0">Agregar motivo de {{ mb_strtolower($tiposMotivo[$tipoMotivo]) }}</h2>
+                <p class="panel-text m-0 mt-1 mb-3">{{ $paraQue[$tipoMotivo] }}</p>
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label for="nuevoNombre" class="field-label-app">Motivo</label>
+                        <input type="text" id="nuevoNombre" name="nombre" value="{{ old('nombre') }}" maxlength="80" required class="form-control input-app" placeholder="Ej. Pieza equivocada">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="nuevaDescripcion" class="field-label-app">Descripción <span class="field-help">(opcional)</span></label>
+                        <input type="text" id="nuevaDescripcion" name="descripcion" value="{{ old('descripcion') }}" maxlength="255" class="form-control input-app" placeholder="Para qué casos es">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn-app btn-app-primary w-100">Agregar</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Motivo</th>
+                            <th>Descripción</th>
+                            <th class="text-end">Veces usado</th>
+                            <th>Estado</th>
+                            <th class="text-end">Opciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($elementos as $elemento)
+                            <tr class="{{ $elemento->activo ? '' : 'text-muted' }}">
+                                <td class="cell-main">{{ $elemento->nombre }}</td>
+                                <td class="small">{{ $elemento->descripcion ?: '—' }}</td>
+                                <td class="text-end">{{ $elemento->usos }}</td>
+                                <td><span class="badge-estado {{ $elemento->activo ? 'badge-ok' : 'badge-danger' }}">{{ $elemento->activo ? 'Activo' : 'Desactivado' }}</span></td>
+                                <td>
+                                    <div class="d-flex justify-content-end flex-wrap gap-2">
+                                        <button type="button" class="btn-app btn-app-outline btn-app-sm"
+                                                data-bs-toggle="modal" data-bs-target="#modalEditarCatalogo"
+                                                data-url="{{ \App\Support\Ruta::a('configuracion.catalogos.update', ['motivos', $elemento->idMotivo]) }}"
+                                                data-nombre="{{ $elemento->nombre }}" data-descripcion="{{ $elemento->descripcion }}" data-con-descripcion="1">Editar</button>
+                                        <form method="post" action="{{ \App\Support\Ruta::a('configuracion.catalogos.estado', ['motivos', $elemento->idMotivo]) }}" class="m-0">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn-app btn-app-sm {{ $elemento->activo ? 'btn-app-outline text-danger' : 'btn-app-soft' }}">{{ $elemento->activo ? 'Desactivar' : 'Reactivar' }}</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="text-center py-5 text-muted">Todavía no hay motivos de este tipo.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @elseif ($vista !== 'vehiculos')
         @php $t = $textos[$vista]; @endphp
         {{-- ---------- Agregar ---------- --}}
         <section class="panel mb-4">
@@ -239,7 +321,7 @@
                     <div>
                         <label for="editarNombre" class="field-label-app">Nombre</label>
                         <input type="text" id="editarNombre" name="nombre" maxlength="80" required class="form-control input-app">
-                        <p class="field-help m-0 mt-1">Los productos que ya la usan mostrarán el nombre nuevo.</p>
+                        <p class="field-help m-0 mt-1">Lo que ya la usa mostrará el nombre nuevo.</p>
                     </div>
                     <div id="editarDescripcionCampo">
                         <label for="editarDescripcion" class="field-label-app">Descripción <span class="field-help">(opcional)</span></label>
