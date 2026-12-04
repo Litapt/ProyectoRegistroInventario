@@ -37,7 +37,7 @@ class InicioController extends Controller
         ];
         $stockBajo = $request->query('ver') === 'stock-bajo';
 
-        $consulta = Producto::with(['marca', 'ubicacion'])->activos();
+        $consulta = Producto::with(['marca', 'ubicacion', 'unidad'])->activos();
 
         if ($filtros['buscar'] !== '') {
             $buscar = $filtros['buscar'];

@@ -41,7 +41,7 @@ class ProductoController extends Controller
         $estado = (string) $request->query('estado', '');
         $verDesactivados = $request->query('ver') === 'desactivados';
 
-        $consulta = Producto::with(['categoria', 'marca', 'ubicacion', 'compatibilidades'])
+        $consulta = Producto::with(['categoria', 'marca', 'ubicacion', 'compatibilidades', 'unidad'])
             ->where('activo', !$verDesactivados);
 
         if ($buscar !== '') {
@@ -73,6 +73,7 @@ class ProductoController extends Controller
         return view('administrador.productos.index', [
             'productos' => $productos,
             'categorias' => Categoria::activas()->get(),
+            'unidades' => \App\Models\UnidadMedida::activas()->get(),
             'marcas' => Marca::activas()->get(),
             // Marcas de vehículo con sus modelos: para el filtro y para la ventana
             'marcasVehiculo' => MarcaVehiculo::activas()

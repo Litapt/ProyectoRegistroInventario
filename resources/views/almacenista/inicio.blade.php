@@ -168,9 +168,9 @@
                             <td class="text-end text-nowrap text-dark">{{ $precio($producto->precioVentaActual) }}</td>
                             <td class="text-end">
                                 @if ($bajo)
-                                    <span class="badge-estado {{ $producto->existencia === 0 ? 'badge-danger' : 'badge-warning' }}">{{ $producto->existencia }}</span>
+                                    <span class="badge-estado {{ $producto->existencia === 0 ? 'badge-danger' : 'badge-warning' }}">{{ $producto->existencia }} {{ $producto->abreviaturaUnidad() }}</span>
                                 @else
-                                    {{ $producto->existencia }}
+                                    {{ $producto->existencia }} <span class="text-muted small">{{ $producto->abreviaturaUnidad() }}</span>
                                 @endif
                             </td>
                             <td class="text-end">

@@ -21,12 +21,14 @@
         $pestanas = [
             'categorias' => 'Categorías (' . $totales['categorias'] . ')',
             'marcas' => 'Marcas de refacciones (' . $totales['marcas'] . ')',
+            'unidades' => 'Unidades de medida (' . $totales['unidades'] . ')',
             'vehiculos' => 'Vehículos (' . $totales['vehiculos'] . ' marcas)',
             'motivos' => 'Motivos (' . $totales['motivos'] . ')',
         ];
         $textos = [
             'categorias' => ['singular' => 'categoría', 'ejemplo' => 'Ej. Baterías', 'ejemploDesc' => 'Ej. Acumuladores y accesorios'],
             'marcas' => ['singular' => 'marca', 'ejemplo' => 'Ej. Optima', 'ejemploDesc' => 'Ej. Baterías de alto rendimiento'],
+            'unidades' => ['singular' => 'unidad de medida', 'ejemplo' => 'Ej. Rollo', 'ejemploDesc' => 'Ej. rollo'],
         ];
     @endphp
 
@@ -131,7 +133,10 @@
             </div>
         </section>
     @elseif ($vista !== 'vehiculos')
-        @php $t = $textos[$vista]; @endphp
+        @php
+            $t = $textos[$vista];
+            $esUnidad = $vista === 'unidades';   // las unidades llevan abreviatura en vez de descripción
+        @endphp
         {{-- ---------- Agregar ---------- --}}
         <section class="panel mb-4">
             <form method="post" action="{{ \App\Support\Ruta::a('configuracion.catalogos.store', $vista) }}" class="panel-body">
@@ -144,9 +149,15 @@
                                class="form-control input-app" placeholder="{{ $t['ejemplo'] }}">
                     </div>
                     <div class="col-md-6">
-                        <label for="nuevaDescripcion" class="field-label-app">Descripción <span class="field-help">(opcional)</span></label>
-                        <input type="text" id="nuevaDescripcion" name="descripcion" value="{{ old('descripcion') }}" maxlength="255"
-                               class="form-control input-app" placeholder="{{ $t['ejemploDesc'] }}">
+                        @if ($esUnidad)
+                            <label for="nuevaAbreviatura" class="field-label-app">Abreviatura</label>
+                            <input type="text" id="nuevaAbreviatura" name="abreviatura" value="{{ old('abreviatura') }}" maxlength="10" required
+                                   class="form-control input-app" placeholder="{{ $t['ejemploDesc'] }}" style="max-width: 200px">
+                        @else
+                            <label for="nuevaDescripcion" class="field-label-app">Descripción <span class="field-help">(opcional)</span></label>
+                            <input type="text" id="nuevaDescripcion" name="descripcion" value="{{ old('descripcion') }}" maxlength="255"
+                                   class="form-control input-app" placeholder="{{ $t['ejemploDesc'] }}">
+                        @endif
                     </div>
                     <div class="col-md-2">
                         <button type="submit" class="btn-app btn-app-primary w-100">Agregar</button>
@@ -173,7 +184,7 @@
                     <thead>
                         <tr>
                             <th>Nombre</th>
-                            <th>Descripción</th>
+                            <th>{{ $esUnidad ? 'Abreviatura' : 'Descripción' }}</th>
                             <th class="text-end">Productos</th>
                             <th>Estado</th>
                             <th class="text-end">Opciones</th>
@@ -183,7 +194,7 @@
                         @forelse ($elementos as $elemento)
                             <tr class="{{ $elemento->activo ? '' : 'text-muted' }}">
                                 <td class="cell-main">{{ $elemento->nombre }}</td>
-                                <td class="small">{{ $elemento->descripcion ?: '—' }}</td>
+                                <td class="small">{{ ($esUnidad ? $elemento->abreviatura : $elemento->descripcion) ?: '—' }}</td>
                                 <td class="text-end">{{ $elemento->usos }}</td>
                                 <td><span class="badge-estado {{ $elemento->activo ? 'badge-ok' : 'badge-danger' }}">{{ $elemento->activo ? 'Activa' : 'Desactivada' }}</span></td>
                                 <td>
@@ -191,7 +202,9 @@
                                         <button type="button" class="btn-app btn-app-outline btn-app-sm"
                                                 data-bs-toggle="modal" data-bs-target="#modalEditarCatalogo"
                                                 data-url="{{ \App\Support\Ruta::a('configuracion.catalogos.update', [$vista, $elemento->getKey()]) }}"
-                                                data-nombre="{{ $elemento->nombre }}" data-descripcion="{{ $elemento->descripcion }}" data-con-descripcion="1">Editar</button>
+                                                data-nombre="{{ $elemento->nombre }}"
+                                                @if ($esUnidad) data-abreviatura="{{ $elemento->abreviatura }}"
+                                                @else data-descripcion="{{ $elemento->descripcion }}" data-con-descripcion="1" @endif>Editar</button>
                                         <form method="post" action="{{ \App\Support\Ruta::a('configuracion.catalogos.estado', [$vista, $elemento->getKey()]) }}" class="m-0">
                                             @csrf
                                             @method('PATCH')
@@ -322,6 +335,10 @@
                         <label for="editarNombre" class="field-label-app">Nombre</label>
                         <input type="text" id="editarNombre" name="nombre" maxlength="80" required class="form-control input-app">
                         <p class="field-help m-0 mt-1">Lo que ya la usa mostrará el nombre nuevo.</p>
+                    </div>
+                    <div id="editarAbreviaturaCampo" class="d-none">
+                        <label for="editarAbreviatura" class="field-label-app">Abreviatura</label>
+                        <input type="text" id="editarAbreviatura" name="abreviatura" maxlength="10" class="form-control input-app" style="max-width: 200px" disabled>
                     </div>
                     <div id="editarDescripcionCampo">
                         <label for="editarDescripcion" class="field-label-app">Descripción <span class="field-help">(opcional)</span></label>

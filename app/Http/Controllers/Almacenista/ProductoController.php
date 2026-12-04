@@ -158,6 +158,7 @@ class ProductoController extends ProductoAdministrador
     {
         return [
             'categorias' => Categoria::activas()->get(),
+            'unidades' => \App\Models\UnidadMedida::activas()->get(),
             'marcas' => Marca::activas()->get(),
             'marcasVehiculo' => MarcaVehiculo::activas()
                 ->with(['modelos' => fn ($q) => $q->where('activo', true)])->get(),

@@ -34,7 +34,7 @@ class Producto extends Model
     */
     protected $fillable = [
         'codigoInterno', 'codigoBarras', 'nombre', 'descripcion',
-        'fk_idCategoria', 'fk_idMarca', 'fk_idUbicacion',
+        'fk_idCategoria', 'fk_idMarca', 'fk_idUbicacion', 'fk_idUnidadMedida',
         'numeroParteFabricante', 'precioCompraActual', 'precioVentaActual',
         'tasaIVA', 'stockMinimo', 'stockMaximo', 'imagen',
     ];
@@ -76,6 +76,18 @@ class Producto extends Model
     public function marca(): BelongsTo
     {
         return $this->belongsTo(Marca::class, 'fk_idMarca', 'idMarca');
+    }
+
+    /* En qué se cuenta: Pieza, Juego, Litro... (tabla unidadesMedida) */
+    public function unidad(): BelongsTo
+    {
+        return $this->belongsTo(UnidadMedida::class, 'fk_idUnidadMedida', 'idUnidadMedida');
+    }
+
+    /* "pza", "jgo", "L"... (si no tiene, pieza) */
+    public function abreviaturaUnidad(): string
+    {
+        return $this->unidad?->abreviatura ?? 'pza';
     }
 
     public function ubicacion(): BelongsTo
@@ -174,6 +186,7 @@ class Producto extends Model
             'precioVenta' => $this->precioVentaActual,
             'existencia' => $this->existencia,
             'stockMinimo' => $this->stockMinimo,
+            'unidad' => $this->fk_idUnidadMedida,
             'ubicacion' => $this->ubicacion?->texto() ?? '',
             'imagen' => $this->urlImagen(),
             'vehiculos' => $this->compatibilidades->map(fn ($c) => [

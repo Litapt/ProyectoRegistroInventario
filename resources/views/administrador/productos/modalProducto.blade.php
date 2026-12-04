@@ -116,6 +116,15 @@
                         <input type="text" id="productoUbicacion" name="ubicacion" value="{{ old('ubicacion') }}" maxlength="40"
                                class="form-control input-app mayusculas @error('ubicacion') is-invalid @enderror" placeholder="Pasillo, estante y nivel (ej. A-01-03)">
                     </div>
+                    <div class="col-md-4">
+                        <label for="productoUnidad" class="field-label-app">Unidad de medida</label>
+                        @php $pieza = $unidades->firstWhere('nombre', \App\Models\UnidadMedida::PIEZA); @endphp
+                        <select id="productoUnidad" name="unidad" class="form-select input-app @error('unidad') is-invalid @enderror" data-pieza="{{ $pieza?->idUnidadMedida }}">
+                            @foreach ($unidades as $unidad)
+                                <option value="{{ $unidad->idUnidadMedida }}" @selected((string) old('unidad', $pieza?->idUnidadMedida) === (string) $unidad->idUnidadMedida)>{{ $unidad->nombre }} ({{ $unidad->abreviatura }})</option>
+                            @endforeach
+                        </select>
+                    </div>
 
                     {{-- Vehículos compatibles: cada uno se agrega como "chip" con sus campos ocultos --}}
                     <div class="col-lg-8">

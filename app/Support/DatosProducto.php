@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Producto;
 use App\Models\Ubicacion;
+use App\Models\UnidadMedida;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -30,6 +31,7 @@ class DatosProducto
         'precioVenta' => 'precio de venta',
         'stockInicial' => 'stock inicial',
         'stockMinimo' => 'stock mínimo',
+        'unidad' => 'unidad de medida',
         'ubicacion' => 'ubicación en almacén',
         'vehiculos' => 'vehículos compatibles',
         'vehiculos.*.modelo' => 'modelo del vehículo',
@@ -63,6 +65,7 @@ class DatosProducto
             'precioCompra' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999.99'],
             'precioVenta' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999.99'],
             'stockMinimo' => ['nullable', 'integer', 'min:0', 'max:999999'],
+            'unidad' => ['nullable', 'integer', Rule::exists('unidadesMedida', 'idUnidadMedida')->where('activo', true)],
             'vehiculos' => ['nullable', 'array', 'max:30'],
             'vehiculos.*.modelo' => ['required', 'integer', Rule::exists('modelosVehiculo', 'idModeloVehiculo')->where('activo', true)],
             'vehiculos.*.desde' => ['required', 'integer', 'min:1950', "max:{$anioMaximo}"],
@@ -94,6 +97,7 @@ class DatosProducto
             'imagen.max' => 'La imagen no puede pesar más de 5 MB.',
             'anaquel.regex' => 'El anaquel sólo puede llevar letras, números y guiones (ej. A-01).',
             'rack.regex' => 'El rack sólo puede llevar letras, números y guiones (ej. R-01).',
+            'unidad.exists' => 'Elige una unidad de medida de la lista.',
         ];
 
         return Validator::make($entrada, $reglas, $mensajes, self::CAMPOS);
@@ -110,6 +114,8 @@ class DatosProducto
             'precioCompraActual' => $datos['precioCompra'],
             'precioVentaActual' => $datos['precioVenta'],
             'stockMinimo' => isset($datos['stockMinimo']) && $datos['stockMinimo'] !== '' ? (int) $datos['stockMinimo'] : null,
+            // Si no eligieron unidad, pieza
+            'fk_idUnidadMedida' => !empty($datos['unidad']) ? (int) $datos['unidad'] : UnidadMedida::pieza()?->idUnidadMedida,
         ];
 
         if ($enPartes) {

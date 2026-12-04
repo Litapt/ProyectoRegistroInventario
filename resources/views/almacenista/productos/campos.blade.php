@@ -93,6 +93,15 @@
         @endif
     </div>
     <div class="col-md-4">
+        @php $pieza = $unidades->firstWhere('nombre', \App\Models\UnidadMedida::PIEZA); @endphp
+        <label for="productoUnidad" class="field-label-app">Unidad de medida</label>
+        <select id="productoUnidad" name="unidad" class="form-select input-app @error('unidad') is-invalid @enderror">
+            @foreach ($unidades as $unidad)
+                <option value="{{ $unidad->idUnidadMedida }}" @selected((string) $valor('unidad', $producto?->fk_idUnidadMedida ?? $pieza?->idUnidadMedida) === (string) $unidad->idUnidadMedida)>{{ $unidad->nombre }} ({{ $unidad->abreviatura }})</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-md-4">
         <label for="productoStockMinimo" class="field-label-app">Stock mínimo</label>
         <div class="input-group">
             <input type="number" id="productoStockMinimo" name="stockMinimo" value="{{ $valor('stockMinimo', $producto?->stockMinimo) }}" min="0" max="999999" step="1"

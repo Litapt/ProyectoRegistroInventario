@@ -17,6 +17,11 @@
     // Las marcas y modelos de vehículo no llevan descripción
     document.getElementById('editarDescripcionCampo').classList.toggle('d-none', !conDescripcion);
     document.getElementById('editarDescripcion').disabled = !conDescripcion;
+    // Las unidades de medida llevan abreviatura
+    const conAbreviatura = boton.dataset.abreviatura !== undefined;
+    document.getElementById('editarAbreviaturaCampo').classList.toggle('d-none', !conAbreviatura);
+    document.getElementById('editarAbreviatura').disabled = !conAbreviatura;
+    document.getElementById('editarAbreviatura').value = boton.dataset.abreviatura || '';
   });
   modal.addEventListener('shown.bs.modal', function () {
     document.getElementById('editarNombre').focus();

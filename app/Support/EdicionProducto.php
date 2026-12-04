@@ -207,7 +207,7 @@ class EdicionProducto
     */
     public static function cambios(Producto $producto, array $datos, bool $imagenNueva): array
     {
-        $producto->loadMissing(['categoria', 'marca', 'ubicacion', 'compatibilidades']);
+        $producto->loadMissing(['categoria', 'marca', 'ubicacion', 'compatibilidades', 'unidad']);
         $dinero = fn ($n) => Producto::formatoPrecio((float) $n);
         $minimo = fn ($n) => $n === null || $n === '' ? 'General (' . Producto::stockMinimoPorDefecto() . ')' : (string) (int) $n;
         $ubicacionNueva = implode(' · ', array_filter([trim((string) ($datos['zona'] ?? '')), mb_strtoupper(trim((string) ($datos['anaquel'] ?? ''))), mb_strtoupper(trim((string) ($datos['rack'] ?? '')))]));
@@ -220,6 +220,7 @@ class EdicionProducto
             'Precio de compra' => [$dinero($producto->precioCompraActual), $dinero($datos['precioCompra'] ?? 0)],
             'Precio de venta' => [$dinero($producto->precioVentaActual), $dinero($datos['precioVenta'] ?? 0)],
             'Stock mínimo' => [$minimo($producto->stockMinimo), $minimo($datos['stockMinimo'] ?? null)],
+            'Unidad de medida' => [$producto->unidad?->nombre ?? 'Pieza', \App\Models\UnidadMedida::find($datos['unidad'] ?? 0)?->nombre ?? 'Pieza'],
             'Ubicación' => [self::textoUbicacion($producto->ubicacion), $ubicacionNueva ?: 'Sin asignar'],
             'Descripción' => [(string) $producto->descripcion ?: '—', trim((string) ($datos['descripcion'] ?? '')) ?: '—'],
             'Vehículos compatibles' => [self::textoVehiculos($producto->compatibilidades->map(fn ($c) => ['modelo' => $c->fk_idModeloVehiculo, 'desde' => $c->anioDesde, 'hasta' => $c->anioHasta])->all()),

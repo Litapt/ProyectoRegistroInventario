@@ -96,10 +96,10 @@ test('buscar por nombre o código y filtrar por estado de stock', function () {
         ->assertSee('Bujía iridium')->assertDontSee('Amortiguador')->assertDontSee('Filtro de aceite');
 
     $this->actingAs($this->admin)->get($ruta(['estado' => 'agotado']))
-        ->assertSee('Filtro de aceite')->assertSee('0 · Agotado')->assertDontSee('Bujía iridium');
+        ->assertSee('Filtro de aceite')->assertSee('0 pza · Agotado')->assertDontSee('Bujía iridium');
 
     $this->actingAs($this->admin)->get($ruta(['estado' => 'disponible']))
-        ->assertSee('Amortiguador')->assertSee('24 · Disponible')->assertDontSee('Bujía iridium');
+        ->assertSee('Amortiguador')->assertSee('24 pza · Disponible')->assertDontSee('Bujía iridium');
 });
 
 test('filtrar por modelo de vehículo', function () {

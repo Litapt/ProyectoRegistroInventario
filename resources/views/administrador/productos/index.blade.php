@@ -164,7 +164,7 @@
                                     <div class="cell-sub">Multimarca</div>
                                 @endif
                             </td>
-                            <td><span class="badge-estado {{ $claseInsignia }}">{{ $producto->existencia }} · {{ $textoInsignia }}</span></td>
+                            <td><span class="badge-estado {{ $claseInsignia }}">{{ $producto->existencia }} {{ $producto->abreviaturaUnidad() }} · {{ $textoInsignia }}</span></td>
                             <td class="text-dark">{{ $precio($producto->precioVentaActual) }}</td>
                             <td>
                                 <div class="d-flex justify-content-end gap-2">

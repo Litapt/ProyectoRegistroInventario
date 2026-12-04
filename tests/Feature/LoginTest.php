@@ -20,14 +20,15 @@ function datosLogin(Trabajador $trabajador, string $contrasena = 'password'): ar
 
 // ---------- La base de datos ----------
 
-test('la migración crea las 24 tablas y los catálogos', function () {
+test('la migración crea las 25 tablas y los catálogos', function () {
     foreach (['roles', 'permisos', 'rolPermisos', 'trabajadores', 'configuraciones', 'folios', 'categorias',
         'marcas', 'ubicaciones', 'productos', 'productosCompatibilidades', 'motivos', 'movimientosInventario',
         'ajustesInventario', 'clientes', 'metodosPago', 'ventas', 'detalleVentas', 'pedidos', 'detallePedidos',
-        'pagosVenta', 'solicitudes', 'bitacora', 'turnosCaja'] as $tabla) {
+        'pagosVenta', 'solicitudes', 'bitacora', 'turnosCaja', 'unidadesMedida'] as $tabla) {
         expect(Schema::hasTable($tabla))->toBeTrue("Falta la tabla {$tabla}");
     }
 
+    expect(DB::table('unidadesMedida')->pluck('nombre')->all())->toContain('Pieza', 'Juego', 'Litro');
     expect(DB::table('roles')->count())->toBe(5)
         ->and(DB::table('permisos')->count())->toBe(17)
         ->and(DB::table('rolPermisos')->count())->toBe(46)   // 17 del administrador + 15 del gerente + 7 del cajero + 3 del vendedor + 4 del almacenista

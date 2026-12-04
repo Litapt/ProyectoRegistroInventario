@@ -9,6 +9,7 @@ use App\Models\Marca;
 use App\Models\MarcaVehiculo;
 use App\Models\ModeloVehiculo;
 use App\Models\Motivo;
+use App\Models\UnidadMedida;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,7 @@ use Illuminate\View\View;
       - marcas            (Bosch, NGK...)              → productos.fk_idMarca
       - marcasVehiculo    (Nissan, Chevrolet...)
       - modelosVehiculo   (Versa, Aveo...) de cada marca → productosCompatibilidades
+      - unidadesMedida    (Pieza "pza", Juego "jgo"...) → productos.fk_idUnidadMedida
       - motivos           de devolución, cancelación, ajuste de stock e incidencia (las listas
                           que salen al hacer cada cosa)
     Se agregan, se les cambia el nombre (y la descripción) y se desactivan o reactivan.
@@ -41,6 +43,7 @@ class CatalogoController extends Controller
         'vehiculos' => [MarcaVehiculo::class, 'idMarcaVehiculo', 'marca de vehículo', 60, false, null],
         'modelos' => [ModeloVehiculo::class, 'idModeloVehiculo', 'modelo', 60, false, ['productosCompatibilidades', 'fk_idModeloVehiculo']],
         'motivos' => [Motivo::class, 'idMotivo', 'motivo', 80, true, null],
+        'unidades' => [UnidadMedida::class, 'idUnidadMedida', 'unidad de medida', 40, false, ['productos', 'fk_idUnidadMedida']],
     ];
 
     // Las listas de motivos que se usan en la tienda (DESACTIVACION no sale en ninguna pantalla)
@@ -53,7 +56,7 @@ class CatalogoController extends Controller
 
     public function index(Request $request): View
     {
-        $vista = in_array($request->query('ver'), ['categorias', 'marcas', 'vehiculos', 'motivos'], true) ? $request->query('ver') : 'categorias';
+        $vista = in_array($request->query('ver'), ['categorias', 'marcas', 'unidades', 'vehiculos', 'motivos'], true) ? $request->query('ver') : 'categorias';
         $buscar = mb_substr(trim((string) $request->query('buscar', '')), 0, 60);
 
         $datos = [
@@ -63,6 +66,7 @@ class CatalogoController extends Controller
                 'categorias' => Categoria::count(),
                 'marcas' => Marca::count(),
                 'vehiculos' => MarcaVehiculo::count(),
+                'unidades' => UnidadMedida::count(),
                 'motivos' => Motivo::whereIn('categoriaMotivo', array_keys(self::TIPOS_MOTIVO))->count(),
             ],
         ];
@@ -135,6 +139,9 @@ class CatalogoController extends Controller
         if ($idMarca) {
             $nuevo->fk_idMarcaVehiculo = $idMarca;
         }
+        if ($catalogo === 'unidades') {
+            $nuevo->abreviatura = $datos['abreviatura'];
+        }
         if ($tipoMotivo) {
             $nuevo->categoriaMotivo = $tipoMotivo;
         }
@@ -160,6 +167,9 @@ class CatalogoController extends Controller
         if ($conDescripcion) {
             $fila->descripcion = $datos['descripcion'];
         }
+        if ($catalogo === 'unidades') {
+            $fila->abreviatura = $datos['abreviatura'];
+        }
         $fila->save();
 
         Bitacora::registrar('EDITAR', $fila->getTable(), $fila->getKey(), ['antes' => $antes, 'nombre' => $fila->nombre]);
@@ -175,9 +185,9 @@ class CatalogoController extends Controller
         $idMarca = $catalogo === 'modelos' ? (int) $fila->fk_idMarcaVehiculo : ($catalogo === 'vehiculos' ? $fila->getKey() : null);
         $tipoMotivo = $catalogo === 'motivos' ? $fila->categoriaMotivo : null;
 
-        // Debe quedar al menos una categoría y una marca activas (sin ellas no se registran productos)
-        if ($fila->activo && in_array($catalogo, ['categorias', 'marcas'], true) && $modelo::where('activo', true)->count() <= 1) {
-            return $this->volver($catalogo, $idMarca)->with('alerta', ['warning', 'Debe quedar al menos una ' . ($catalogo === 'categorias' ? 'categoría' : 'marca') . ' activa.']);
+        // Debe quedar al menos una categoría, una marca y una unidad activas (sin ellas no se registran productos)
+        if ($fila->activo && in_array($catalogo, ['categorias', 'marcas', 'unidades'], true) && $modelo::where('activo', true)->count() <= 1) {
+            return $this->volver($catalogo, $idMarca)->with('alerta', ['warning', 'Debe quedar al menos una ' . self::CATALOGOS[$catalogo][2] . ' activa.']);
         }
         // Y al menos un motivo activo de cada tipo (sin él no se puede devolver, cancelar...)
         if ($fila->activo && $tipoMotivo && Motivo::where('categoriaMotivo', $tipoMotivo)->where('activo', true)->count() <= 1) {
@@ -216,6 +226,9 @@ class CatalogoController extends Controller
     {
         [$modelo, $llave, $nombre, $maximo, $conDescripcion] = self::CATALOGOS[$catalogo];
         $request->merge(['nombre' => preg_replace('/\s+/u', ' ', trim((string) $request->input('nombre')))]);
+        if ($catalogo === 'unidades') {
+            $request->merge(['abreviatura' => trim((string) $request->input('abreviatura'))]);
+        }
         $tabla = (new $modelo())->getTable();
 
         $unico = Rule::unique($tabla, 'nombre')->ignore($fila?->getKey(), $llave);
@@ -230,6 +243,9 @@ class CatalogoController extends Controller
         if ($conDescripcion) {
             $reglas['descripcion'] = ['nullable', 'string', 'max:255'];
         }
+        if ($catalogo === 'unidades') {
+            $reglas['abreviatura'] = ['required', 'string', 'max:10'];
+        }
         if ($catalogo === 'modelos' && $fila === null) {
             $reglas['marcaVehiculo'] = ['required', 'integer', Rule::exists('marcasVehiculo', 'idMarcaVehiculo')];
         }
@@ -243,6 +259,8 @@ class CatalogoController extends Controller
                 default => 'Ya existe una ' . $nombre . ' con ese nombre (puede estar desactivada: reactívala).',
             },
             'descripcion.max' => 'La descripción puede tener hasta 255 letras.',
+            'abreviatura.required' => 'Escribe la abreviatura (ej. pza, jgo, L).',
+            'abreviatura.max' => 'La abreviatura puede tener hasta 10 letras.',
             'marcaVehiculo.required' => 'Primero elige la marca del vehículo.',
             'marcaVehiculo.exists' => 'Primero elige la marca del vehículo.',
         ]);

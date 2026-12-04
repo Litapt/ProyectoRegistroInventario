@@ -192,6 +192,8 @@
       e.value = '';
     });
     avisoImagen('');
+    // La unidad de medida empieza en "Pieza"
+    campo('productoUnidad').value = campo('productoUnidad').dataset.pieza || '';
     lista.innerHTML = '';
     siguiente = 0;
     actualizarVacio();
@@ -237,6 +239,7 @@
     campo('productoPrecioCompra').value = datos.precioCompra;
     campo('productoPrecioVenta').value = datos.precioVenta;
     campo('productoStockMinimo').value = datos.stockMinimo === null ? '' : datos.stockMinimo;
+    campo('productoUnidad').value = datos.unidad || campo('productoUnidad').dataset.pieza || '';
     campo('productoUbicacion').value = datos.ubicacion;
     stock.value = datos.existencia;
     stock.disabled = true; // no se envía: el stock cambia con "Ajuste stock"
