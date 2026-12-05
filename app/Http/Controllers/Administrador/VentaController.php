@@ -375,7 +375,7 @@ class VentaController extends Controller
             return response()->json([]);
         }
 
-        $productos = Producto::with(['marca', 'compatibilidades.modelo.marca'])
+        $productos = Producto::with(['marca', 'unidad', 'compatibilidades.modelo.marca'])
             ->activos()
             ->where(function ($q) use ($texto) {
                 $q->where('nombre', 'like', "%{$texto}%")

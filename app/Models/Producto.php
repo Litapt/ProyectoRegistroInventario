@@ -90,6 +90,12 @@ class Producto extends Model
         return $this->unidad?->abreviatura ?? 'pza';
     }
 
+    /* Una cantidad con su unidad: 2 → "2 jgo" (para tickets y detalles) */
+    public function conUnidad(int|string|null $cantidad): string
+    {
+        return trim(((string) $cantidad) . ' ' . $this->abreviaturaUnidad());
+    }
+
     public function ubicacion(): BelongsTo
     {
         return $this->belongsTo(Ubicacion::class, 'fk_idUbicacion', 'idUbicacion');

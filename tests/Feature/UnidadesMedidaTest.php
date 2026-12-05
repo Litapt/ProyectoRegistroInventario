@@ -83,3 +83,25 @@ test('catálogo: agregar una unidad con su abreviatura y no dejar ninguna activa
     $this->patch(route('administrador.configuracion.catalogos.estado', ['unidades', $rollo->idUnidadMedida]))->assertSessionHas('alerta', fn ($a) => $a[0] === 'warning');
     expect($rollo->refresh()->activo)->toBeTrue();
 });
+
+test('la unidad sale al buscar el producto, en el ticket y en el detalle del pedido', function () {
+    $admin = Trabajador::factory()->administrador()->create();
+    $this->actingAs($admin);
+    $balatas = Producto::factory()->create(['codigoInterno' => 'BAL-JGO', 'nombre' => 'Balatas delanteras', 'existencia' => 5,
+        'precioVentaActual' => 900, 'fk_idUnidadMedida' => $this->juego->idUnidadMedida]);
+
+    $r = $this->getJson(route('administrador.ventas.buscarProductos', ['q' => 'BAL-JGO']))->json();
+    expect($r[0]['unidad'])->toBe('jgo');
+
+    // Pedido: el detalle dice "2 jgo"
+    $pedido = \App\Support\RegistroVenta::guardarPedido(['cliente' => null, 'pedidos' => [$balatas->idProducto => 2], 'descuento' => 0, 'totalEsperado' => null], $admin);
+    expect($pedido->load('detalles.producto.unidad')->datosParaDetalle()['productos'][0]['cantidad'])->toBe('2 jgo');
+
+    // Venta: el ticket dice "2 jgo"
+    $this->post(route('administrador.ventas.store'), [
+        'productos' => [['id' => $balatas->idProducto, 'cantidad' => 2]],
+        'metodoPago' => \App\Models\MetodoPago::where('activo', true)->value('idMetodoPago'),
+    ])->assertSessionHasNoErrors();
+    $venta = \App\Models\Venta::latest('idVenta')->first();
+    $this->get(route('administrador.ventas.ticket', $venta))->assertOk()->assertSee('2 jgo');
+});

@@ -133,7 +133,7 @@ class Pedido extends Model
             'productos' => $this->detalles->map(fn ($d) => [
                 'codigo' => $d->producto?->codigoInterno,
                 'nombre' => $d->producto?->nombre,
-                'cantidad' => $d->cantidad,
+                'cantidad' => $d->producto ? $d->producto->conUnidad($d->cantidad) : $d->cantidad,
                 'precio' => Producto::formatoPrecio($d->precioUnitario),
                 'subtotal' => Producto::formatoPrecio($d->subtotal),
             ])->values()->all(),

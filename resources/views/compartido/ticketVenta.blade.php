@@ -57,7 +57,7 @@
                         {{ $detalle->producto?->nombre }}
                         <div class="tenue">{{ $detalle->producto?->codigoInterno }} · {{ $dinero($detalle->precioUnitarioVenta) }} c/u</div>
                     </td>
-                    <td class="derecha">{{ $detalle->cantidad }}</td>
+                    <td class="derecha">{{ $detalle->producto ? $detalle->producto->conUnidad($detalle->cantidad) : $detalle->cantidad }}</td>
                     <td class="derecha">{{ $dinero($detalle->subtotal) }}</td>
                 </tr>
             @endforeach

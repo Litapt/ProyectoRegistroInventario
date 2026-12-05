@@ -25,8 +25,9 @@
     (p.productos || []).forEach(function (r) {
       const fila = document.createElement('tr');
       const falta = r.cantidad > r.hay;
-      [[r.codigo || '', 'text-muted small text-nowrap'], [r.nombre, 'cell-main'], [r.cantidad, 'text-end fw-semibold text-dark'],
-       [r.hay, 'text-end' + (falta ? ' text-danger fw-semibold' : '')], [r.lugar || 'Sin asignar', 'text-nowrap']].forEach(function (par) {
+      const u = ' ' + (r.unidad || 'pza');
+      [[r.codigo || '', 'text-muted small text-nowrap'], [r.nombre, 'cell-main'], [r.cantidad + u, 'text-end fw-semibold text-dark text-nowrap'],
+       [r.hay + u, 'text-end text-nowrap' + (falta ? ' text-danger fw-semibold' : '')], [r.lugar || 'Sin asignar', 'text-nowrap']].forEach(function (par) {
         const celda = document.createElement('td');
         celda.textContent = par[0];
         celda.className = par[1];

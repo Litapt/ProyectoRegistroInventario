@@ -212,7 +212,7 @@ class Venta extends Model
             'renglones' => $this->detalles->map(fn ($d) => [
                 'codigo' => $d->producto?->codigoInterno,
                 'nombre' => $d->producto?->nombre,
-                'cantidad' => $d->cantidad,
+                'cantidad' => $d->producto ? $d->producto->conUnidad($d->cantidad) : $d->cantidad,
                 'precio' => Producto::formatoPrecio($d->precioUnitarioVenta),
                 'importe' => Producto::formatoPrecio($d->subtotal),
             ])->all(),

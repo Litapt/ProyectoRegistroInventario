@@ -74,7 +74,7 @@
       tdNombre.appendChild(elemento('div', 'cell-main', p.nombre));
       if (p.detalle) { tdNombre.appendChild(elemento('div', 'cell-sub', p.detalle)); }
       if (p.cantidad >= p.existencia) {
-        tdNombre.appendChild(elemento('div', 'aviso-stock', 'Es todo lo que hay (' + p.existencia + ')'));
+        tdNombre.appendChild(elemento('div', 'aviso-stock', 'Es todo lo que hay (' + p.existencia + ' ' + (p.unidad || 'pza') + ')'));
       }
       tr.appendChild(tdNombre);
 
@@ -100,6 +100,8 @@
       mas.addEventListener('click', function () { cambiarCantidad(p.id, p.cantidad + 1); });
       control.append(menos, entrada, mas);
       tdCantidad.appendChild(control);
+      // En qué se cuenta: pza, jgo, L...
+      tdCantidad.appendChild(elemento('span', 'unidad-carrito', p.unidad || 'pza'));
       tr.appendChild(tdCantidad);
 
       tr.appendChild(elemento('td', 'text-end text-nowrap', dinero(Math.round(p.precio * 100))));
@@ -369,7 +371,7 @@
     faltaTexto: 'Escribe al menos 2 letras o números del nombre, código o marca.',
     nombre: function (p) { return p.codigo + ' · ' + p.nombre; },
     detalle: function (p) {
-      return (p.detalle ? p.detalle + ' · ' : '') + (p.existencia > 0 ? p.existencia + ' en existencia' : 'Agotado');
+      return (p.detalle ? p.detalle + ' · ' : '') + (p.existencia > 0 ? p.existencia + ' ' + (p.unidad || 'pza') + ' en existencia' : 'Agotado');
     },
     derecha: function (p) { return dinero(Math.round(p.precio * 100)); },
     deshabilitado: function (p) { return p.existencia < 1; },

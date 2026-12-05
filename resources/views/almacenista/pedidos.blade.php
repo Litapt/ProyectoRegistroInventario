@@ -112,6 +112,7 @@
                                     'nombre' => $d->producto?->nombre ?? 'Producto eliminado',
                                     'cantidad' => $d->cantidad,
                                     'hay' => $d->producto?->existencia ?? 0,
+                                    'unidad' => $d->producto?->abreviaturaUnidad() ?? 'pza',
                                     'lugar' => $d->producto?->ubicacion ? implode(' · ', array_filter([$d->producto->ubicacion->zona(), $d->producto->ubicacion->anaquel, $d->producto->ubicacion->rack])) : '',
                                 ])->values()->all(),
                                 'surtir' => $vista === 'pendientes' && $faltan === 0 ? route('almacenista.pedidos.surtir', $pedido) : null,

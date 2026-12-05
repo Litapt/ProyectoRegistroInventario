@@ -60,7 +60,7 @@
                 <tr>
                     <td class="tenue">{{ $renglon['producto']?->codigoInterno }}</td>
                     <td>{{ $renglon['producto']?->nombre }}</td>
-                    <td class="derecha">{{ $renglon['cantidad'] }}</td>
+                    <td class="derecha">{{ $renglon['producto'] ? $renglon['producto']->conUnidad($renglon['cantidad']) : $renglon['cantidad'] }}</td>
                     <td class="derecha">{{ $dinero($renglon['precio']) }}</td>
                     <td class="derecha">{{ $dinero($renglon['subtotal']) }}</td>
                 </tr>

@@ -510,6 +510,7 @@ class RegistroVenta
             'precio' => (float) $producto->precioVentaActual,
             'tasa' => $producto->tasaIVA !== null ? (float) $producto->tasaIVA : $ivaGeneral,
             'existencia' => $producto->existencia,
+            'unidad' => $producto->abreviaturaUnidad(),
         ];
     }
 

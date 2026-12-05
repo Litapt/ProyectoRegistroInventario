@@ -565,6 +565,13 @@ body.admin-body {
   border-radius: 8px;
 }
 
+/* Unidad de medida junto a la cantidad (pza, jgo, L...) */
+.unidad-carrito {
+  margin-left: 6px;
+  font-size: 0.8rem;
+  color: var(--c-muted);
+}
+
 .qty-control button {
   width: 30px;
   height: 30px;
