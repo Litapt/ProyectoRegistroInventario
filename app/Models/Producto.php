@@ -87,7 +87,12 @@ class Producto extends Model
     /* "pza", "jgo", "L"... (si no tiene, pieza) */
     public function abreviaturaUnidad(): string
     {
-        return $this->unidad?->abreviatura ?? 'pza';
+        if ($this->relationLoaded('unidad')) {
+            return $this->unidad?->abreviatura ?? 'pza';
+        }
+
+        // Sin cargar la relación: de la lista de unidades (se lee una vez por página)
+        return UnidadMedida::abreviaturaDe($this->fk_idUnidadMedida !== null ? (int) $this->fk_idUnidadMedida : null) ?? 'pza';
     }
 
     /* Una cantidad con su unidad: 2 → "2 jgo" (para tickets y detalles) */

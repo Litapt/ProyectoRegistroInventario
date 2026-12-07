@@ -58,11 +58,6 @@ class Tienda
         return self::datos()['logo'] ?? asset('imagenes/logo.svg');
     }
 
-    public static function tieneLogo(): bool
-    {
-        return self::datos()['logo'] !== null;
-    }
-
     /* Después de guardar cambios, para que la misma página ya los vea */
     public static function olvidar(): void
     {

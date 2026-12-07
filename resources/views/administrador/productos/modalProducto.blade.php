@@ -186,7 +186,7 @@
                             @php
                                 $imagenActual = $editando ? $productoReabierto->urlImagen() : null;
                             @endphp
-                            <img src="{{ $imagenActual ?? '' }}" alt="" id="imagenVista" class="imagen-vista {{ $imagenActual ? '' : 'd-none' }}">
+                            <img @if ($imagenActual) src="{{ $imagenActual }}" @endif alt="" id="imagenVista" class="imagen-vista {{ $imagenActual ? '' : 'd-none' }}">
                             <span id="imagenIndicaciones" class="{{ $imagenActual ? 'd-none' : '' }}">
                                 <span class="icono icono-lg d-block mx-auto mb-2" style="--icono: url('{{ asset('imagenes/icon-download.svg') }}'); transform: rotate(180deg)"></span>
                                 <span class="d-block text-muted small">Arrastra una imagen aquí</span>

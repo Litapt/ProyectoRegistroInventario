@@ -8,6 +8,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Illuminate\Support\Facades\Auth;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -54,5 +56,27 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->dontFlash([
             'contrasena', 'contrasena_confirmation', 'contrasena_autoriza',
             'contrasenaActual', 'contrasenaNueva', 'contrasenaNueva_confirmation', 'contrasenaConfirmar',
+            'codigo',
         ]);
+
+        /*
+            Error 419 "la página caducó": pasa cuando la página estuvo abierta mucho tiempo (o se cerró
+            la sesión) y luego mandan el formulario. En vez de una pantalla de error, se regresa a la
+            misma página con un aviso y con lo que habían escrito (menos las contraseñas).
+        */
+        // (Laravel ya lo convirtió en un HttpException 419 cuando llega aquí)
+        $exceptions->render(function (HttpException $e, Request $request) {
+            if (!$e->getPrevious() instanceof TokenMismatchException || $request->expectsJson()) {
+                return null;   // otros errores, y las consultas de JavaScript, siguen normal
+            }
+
+            $anterior = url()->previous();
+            $destino = $anterior && $anterior !== $request->fullUrl() ? $anterior : route('login');
+
+            return redirect()->to($destino)
+                ->withInput($request->except(['_token', '_method', 'contrasena', 'contrasena_confirmation',
+                    'contrasena_autoriza', 'contrasenaActual', 'contrasenaNueva', 'contrasenaNueva_confirmation',
+                    'contrasenaConfirmar', 'codigo']))
+                ->with('alerta', ['warning', 'La página estuvo abierta mucho tiempo y no se guardó nada. Revisa los datos y vuelve a intentarlo.']);
+        });
     })->create();

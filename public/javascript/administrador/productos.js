@@ -138,7 +138,12 @@
 
   // ---------- Imagen: vista previa, arrastrar y soltar ----------
   function mostrarImagen(url) {
-    vista.src = url || '';
+    // Sin foto se quita el src (un src vacío hace que el navegador vuelva a pedir la página)
+    if (url) {
+      vista.src = url;
+    } else {
+      vista.removeAttribute('src');
+    }
     vista.classList.toggle('d-none', !url);
     indicaciones.classList.toggle('d-none', !!url);
     cambiar.classList.toggle('d-none', !url);

@@ -31,7 +31,7 @@ class InicioController extends Controller
             'fecha' => $this->fecha($request->query('fecha')),
         ];
 
-        $pedidos = Pedido::with(['cliente', 'detalles', 'venta.pagos', 'venta.detalles.producto', 'venta.devoluciones'])
+        $pedidos = Pedido::with(['cliente', 'trabajador', 'detalles.producto', 'venta.cliente', 'venta.pagos', 'venta.detalles.producto', 'venta.devoluciones'])
             ->where('tipoPedido', Pedido::PEDIDO)
             ->where('fk_idTrabajador', $request->user()->idTrabajador)
             ->when($filtros['folio'] !== '', fn ($q) => $q->where('folio', 'like', '%' . $filtros['folio'] . '%'))

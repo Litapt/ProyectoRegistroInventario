@@ -445,7 +445,7 @@ class RegistroVenta
             $faltan = $pedido->detalles->filter(fn ($d) => !$d->producto || !$d->producto->activo || $d->cantidad > $d->producto->existencia);
             if ($faltan->isNotEmpty()) {
                 throw ValidationException::withMessages(['surtir' => 'No alcanzan las piezas: ' . $faltan->map(fn ($d) => $d->producto
-                    ? "{$d->producto->nombre} (pide {$d->cantidad}, hay {$d->producto->existencia})"
+                    ? "{$d->producto->nombre} (pide {$d->producto->conUnidad($d->cantidad)}, hay {$d->producto->conUnidad($d->producto->existencia)})"
                     : 'un producto que ya no existe')->implode(', ') . '. Avísale al vendedor o cancela el pedido.']);
             }
 
@@ -486,7 +486,7 @@ class RegistroVenta
             return [];
         }
 
-        $encontrados = Producto::with(['marca', 'compatibilidades.modelo.marca'])
+        $encontrados = Producto::with(['marca', 'unidad', 'compatibilidades.modelo.marca'])
             ->whereKey($cantidades->keys())->where('activo', true)->get()->keyBy('idProducto');
 
         return $cantidades
@@ -531,7 +531,7 @@ class RegistroVenta
             if ($revisarStock && $cantidad > $producto->existencia) {
                 $errores[] = $producto->existencia === 0
                     ? "«{$producto->nombre}» ya no tiene existencias."
-                    : "De «{$producto->nombre}» sólo hay {$producto->existencia} " . ($producto->existencia === 1 ? 'pieza' : 'piezas') . '.';
+                    : "De «{$producto->nombre}» sólo hay {$producto->conUnidad($producto->existencia)}.";
                 continue;
             }
 

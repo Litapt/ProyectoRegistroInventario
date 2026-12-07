@@ -45,7 +45,7 @@ class Ayuda
     private static function administrador(): array
     {
         return [
-            'intro' => 'Tienes acceso a todo: productos, ventas, inventario, alertas, usuarios, reportes y configuración.',
+            'intro' => 'Tienes acceso a todo: ventas, clientes, productos e inventario, alertas, usuarios y configuración.',
             'guias' => [
                 [
                     'titulo' => 'Dar de alta a un trabajador',
@@ -61,9 +61,18 @@ class Ayuda
                     'titulo' => 'Registrar o editar un producto',
                     'resumen' => 'Productos → Registrar nuevo / Editar.',
                     'pasos' => [
-                        'En Productos, «Registrar nuevo» pide código, nombre, categoría, marca, precios, stock inicial y ubicación.',
+                        'En Productos, «Registrar nuevo» pide código, nombre, categoría, marca, precios, stock inicial, unidad de medida y ubicación.',
+                        'La unidad dice en qué se cuenta: pieza (pza), juego (jgo), par, litro (L)… Si no eliges, queda como pieza.',
                         'Agrega los vehículos compatibles (si no tiene, se muestra como «Universal») y la foto.',
                         'Para cambiar el stock no edites el producto: usa «Ajuste de stock» (entrada o egreso con motivo).',
+                    ],
+                ],
+                [
+                    'titulo' => 'Buscar un producto',
+                    'resumen' => 'Productos o Ventas → Registrar venta.',
+                    'pasos' => [
+                        'En Productos busca por nombre o código y filtra por categoría, marca, vehículo o estado del stock.',
+                        'Para venderlo, en Ventas → Registrar venta escribe en «Buscar producto» y agrégalo al carrito.',
                     ],
                 ],
                 [
@@ -86,10 +95,10 @@ class Ayuda
                     ],
                 ],
                 [
-                    'titulo' => 'Categorías, marcas, vehículos y motivos',
+                    'titulo' => 'Categorías, marcas, unidades, vehículos y motivos',
                     'resumen' => 'Configuración → Inventario → Administrar catálogos.',
                     'pasos' => [
-                        'Agrega o cambia el nombre de las categorías, las marcas de refacciones y las marcas y modelos de vehículo.',
+                        'Agrega o cambia el nombre de las categorías, las marcas de refacciones, las unidades de medida y las marcas y modelos de vehículo.',
                         'En «Motivos» están las listas de devolución, cancelación, ajuste de stock e incidencia.',
                         'Nada se borra: si desactivas algo, ya no sale en las listas, pero lo que ya lo usa lo conserva.',
                     ],
@@ -98,6 +107,8 @@ class Ayuda
             'preguntas' => [
                 ['pregunta' => '¿Puedo borrar un producto o un usuario?', 'respuesta' => 'No se borran: se desactivan. Así no se pierde el historial de ventas y movimientos, y se pueden volver a activar.'],
                 ['pregunta' => '¿Dónde veo quién hizo un cambio?', 'respuesta' => 'Cada movimiento guarda quién lo hizo y, si hizo falta, quién lo autorizó. Lo ves en el detalle de la venta, del ajuste o de la solicitud.'],
+                ['pregunta' => '¿Cómo imprimo lo que vendí en el día?', 'respuesta' => 'En Ventas → Consultar ventas usa «Imprimir mis ventas del día». Lo autoriza un gerente o administrador con su correo y contraseña.'],
+                ['pregunta' => 'Un trabajador olvidó su contraseña', 'respuesta' => 'Él mismo la puede cambiar con «¿Olvidaste tu contraseña?» en el inicio de sesión (le llega un código a su correo). Si no le llega, en Usuarios edítalo y escríbele una contraseña nueva.'],
             ],
         ];
     }
@@ -105,11 +116,12 @@ class Ayuda
     private static function gerente(): array
     {
         $guias = self::administrador()['guias'];
-        // El gerente no da de alta usuarios ni cambia la configuración
-        $guias = array_values(array_filter($guias, fn ($g) => !in_array($g['titulo'], ['Dar de alta a un trabajador', 'Datos de la tienda y del ticket'], true)));
+        // El gerente no da de alta usuarios ni entra a Configuración (ahí están también los catálogos)
+        $guias = array_values(array_filter($guias, fn ($g) => !in_array($g['titulo'],
+            ['Dar de alta a un trabajador', 'Datos de la tienda y del ticket', 'Categorías, marcas, unidades, vehículos y motivos'], true)));
 
         return [
-            'intro' => 'Ves y autorizas lo que pasa en la tienda: ventas, pedidos, inventario, alertas y reportes.',
+            'intro' => 'Ves y autorizas lo que pasa en la tienda: ventas, clientes, pedidos, inventario y alertas.',
             'guias' => array_merge($guias, [[
                 'titulo' => 'Autorizar en la pantalla de otro trabajador',
                 'resumen' => 'Tu correo y tu contraseña, en el momento.',
@@ -120,7 +132,7 @@ class Ayuda
                 ],
             ]]),
             'preguntas' => [
-                ['pregunta' => '¿Por qué no veo Usuarios o Configuración?', 'respuesta' => 'Esas secciones son sólo del administrador.'],
+                ['pregunta' => '¿Por qué no veo Usuarios o Configuración?', 'respuesta' => 'Esas secciones son sólo del administrador (en Configuración también están las categorías, marcas, unidades, vehículos y motivos).'],
             ],
         ];
     }
@@ -135,7 +147,8 @@ class Ayuda
                     'resumen' => 'Al empezar el día.',
                     'pasos' => [
                         'Al entrar te pide contar el fondo: escribe cuántos billetes y monedas hay.',
-                        'Si no coincide con el fondo autorizado, avisa a tu gerente antes de empezar.',
+                        'Si no coincide con el fondo autorizado, el gerente o administrador pone su correo y contraseña, y tú escribes en «Observaciones» qué pasó.',
+                        'Sin turno abierto no puedes cobrar ni hacer el corte.',
                     ],
                 ],
                 [
@@ -158,10 +171,19 @@ class Ayuda
                     ],
                 ],
                 [
+                    'titulo' => 'Consultar un producto',
+                    'resumen' => 'Botón «Consultar productos» de la barra de arriba.',
+                    'pasos' => [
+                        'Abre una ventana sin salir de la pantalla en la que estás (por ejemplo, a media venta).',
+                        'Busca por nombre o código y filtra por categoría, marca, vehículo o stock: ves precio, existencia con su unidad y vehículos.',
+                        'Con «Anterior» y «Siguiente» pasas de página. Al cerrarla sigues donde estabas.',
+                    ],
+                ],
+                [
                     'titulo' => 'Lo que necesita permiso',
                     'resumen' => 'Correo y contraseña del gerente o administrador.',
                     'pasos' => [
-                        'Descuentos, ventas a crédito o con saldo, abonos, devoluciones, cancelaciones e imprimir tus ventas del día.',
+                        'Descuentos (también en cotizaciones), dejar saldo pendiente, abonos, devoluciones, cancelar ventas o pedidos e imprimir tus ventas del día.',
                         'El gerente o el administrador escribe su correo y su contraseña en tu pantalla.',
                     ],
                 ],
@@ -197,6 +219,15 @@ class Ayuda
                         'Busca los productos (puedes consultar precio, existencia y vehículos compatibles).',
                         'Elige al cliente o déjalo como «Público en general».',
                         'Presiona «Mandar al almacén». Dile al cliente que pase a caja con el folio.',
+                    ],
+                ],
+                [
+                    'titulo' => 'Consultar un producto',
+                    'resumen' => 'Botón «Consultar productos» de la barra de arriba.',
+                    'pasos' => [
+                        'Abre una ventana sin salir de la pantalla: busca por nombre o código y filtra por categoría, marca, vehículo o stock.',
+                        'Ves precio, existencia con su unidad (pza, jgo…) y para qué vehículos sirve.',
+                        'Para agregarlo al pedido usa la caja «Buscar producto» de «Registrar pedido».',
                     ],
                 ],
                 [
@@ -250,7 +281,7 @@ class Ayuda
                     'titulo' => 'Registrar un producto nuevo',
                     'resumen' => 'Registrar nuevo producto.',
                     'pasos' => [
-                        'Escribe código, nombre, categoría, marca, precios, stock inicial y stock mínimo.',
+                        'Escribe código, nombre, categoría, marca, precios, stock inicial, stock mínimo y unidad de medida (pieza, juego…).',
                         'La ubicación va en tres partes: zona, anaquel y rack.',
                         'Agrega los vehículos compatibles y la foto.',
                     ],
@@ -298,6 +329,7 @@ class Ayuda
         return [
             ['pregunta' => '¿Cómo cambio mi contraseña o mi foto?', 'respuesta' => 'En el menú con tu nombre (arriba a la derecha) → «Mi perfil».'],
             ['pregunta' => 'Olvidé mi contraseña, ¿cómo entro?', 'respuesta' => 'En la pantalla de inicio de sesión aprieta «¿Olvidaste tu contraseña?», escribe tu correo y te llegará un código de 7 números (dura 10 minutos). Con él creas una contraseña nueva. Si no te llega, el administrador te la puede restablecer desde «Usuarios».'],
+            ['pregunta' => '¿Qué quieren decir «pza», «jgo», «L»…?', 'respuesta' => 'Es la unidad en la que se cuenta cada producto: pieza, juego, litro, par, kit… «4 jgo» son 4 juegos. La elige quien registra el producto.'],
             ['pregunta' => '¿Por qué se cerró mi sesión?', 'respuesta' => 'Por seguridad se cierra sola después de un rato sin usar el sistema. Vuelve a entrar con tu correo y tu contraseña.'],
             ['pregunta' => 'No se imprime el ticket, ¿qué hago?', 'respuesta' => 'Revisa que la impresora esté prendida y elegida en la ventana de imprimir del navegador. El ticket se puede volver a imprimir desde la venta.'],
             ['pregunta' => 'La pantalla se ve rara o no hace caso un botón', 'respuesta' => 'Presiona Ctrl + F5 para recargar la página completa. Si sigue igual, avisa al administrador.'],

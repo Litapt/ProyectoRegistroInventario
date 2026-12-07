@@ -34,7 +34,7 @@ class ProductoController extends Controller
     /* Lista con el "Menú consulta" (buscar + filtros) */
     public function index(Request $request): View
     {
-        $buscar = trim((string) $request->query('buscar', ''));
+        $buscar = mb_substr(trim((string) $request->query('buscar', '')), 0, 60);
         $categoria = (int) $request->query('categoria', 0);
         $marca = (int) $request->query('marca', 0);
         $vehiculo = (int) $request->query('vehiculo', 0);

@@ -182,7 +182,7 @@ $pantallasConMenuLateral = function () {
         Route::put('/configuracion/notificaciones', [ConfiguracionController::class, 'notificaciones'])->name('configuracion.notificaciones');
         Route::put('/configuracion/seguridad', [ConfiguracionController::class, 'seguridad'])->name('configuracion.seguridad');
 
-        // Catálogos: categorías, marcas, marcas y modelos de vehículo (se agregan, renombran, desactivan)
+        // Catálogos: categorías, marcas, unidades de medida, vehículos y motivos (se agregan, renombran, desactivan)
         Route::get('/configuracion/catalogos', [CatalogoController::class, 'index'])->name('configuracion.catalogos');
         Route::post('/configuracion/catalogos/{catalogo}', [CatalogoController::class, 'store'])->name('configuracion.catalogos.store');
         Route::put('/configuracion/catalogos/{catalogo}/{id}', [CatalogoController::class, 'update'])->whereNumber('id')->name('configuracion.catalogos.update');
@@ -323,8 +323,9 @@ Route::middleware('rol:' . Trabajador::ROL_VENDEDOR)
 // ---------- Almacenista ----------
 /*
     Su menú principal es el inventario. Registra productos nuevos (el mismo código del
-    administrador guarda). Editar y eliminar piden motivo y autorización, o quedan como solicitud. "productos.index" es el mismo inventario: así el código compartido
-    regresa aquí con App\Support\Ruta::a('productos.index').
+    administrador guarda). Editar y eliminar piden motivo y autorización, o quedan como solicitud.
+    "productos.index" es el mismo inventario: así el código compartido regresa aquí con
+    App\Support\Ruta::a('productos.index').
 */
 Route::middleware('rol:' . Trabajador::ROL_ALMACENISTA)
     ->prefix('almacenista')->name('almacenista.')

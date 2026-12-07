@@ -158,7 +158,7 @@ class EdicionVenta
 
             $extra = $cantidad - ($anterior?->cantidad ?? 0);
             if ($extra > $producto->existencia) {
-                $errores[] = "De «{$producto->nombre}» sólo hay {$producto->existencia} más en inventario.";
+                $errores[] = "De «{$producto->nombre}» sólo hay {$producto->conUnidad($producto->existencia)} más en inventario.";
                 continue;
             }
 

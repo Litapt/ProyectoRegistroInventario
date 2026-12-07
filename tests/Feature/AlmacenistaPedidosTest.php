@@ -62,7 +62,7 @@ test('si no alcanzan las piezas no se entrega', function () {
     $this->get(route('almacenista.pedidos.index'))->assertSee('No alcanzan las piezas')
         ->assertDontSee(route('almacenista.pedidos.surtir', $this->pedido));
     $this->patch(route('almacenista.pedidos.surtir', $this->pedido))
-        ->assertSessionHas('alerta', fn ($a) => $a[0] === 'danger' && str_contains($a[1], 'pide 2, hay 1'));
+        ->assertSessionHas('alerta', fn ($a) => $a[0] === 'danger' && str_contains($a[1], 'pide 2 pza, hay 1 pza'));
     expect($this->pedido->refresh()->estadoPedido)->toBe(Pedido::PENDIENTE);
 });
 

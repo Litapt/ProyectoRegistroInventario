@@ -136,7 +136,7 @@ class PedidoController extends Controller
             // Que haya piezas para todo (el inventario se descuenta al cobrar)
             foreach ($cuentas['renglones'] as $r) {
                 if ($r['cantidad'] > $r['producto']->existencia) {
-                    $problema = "De «{$r['producto']->nombre}» sólo hay {$r['producto']->existencia} en existencia. Edita el pedido para poder cobrarlo.";
+                    $problema = "De «{$r['producto']->nombre}» sólo hay {$r['producto']->conUnidad($r['producto']->existencia)} en existencia. Edita el pedido para poder cobrarlo.";
                 }
             }
         } catch (ValidationException $e) {
@@ -352,6 +352,6 @@ class PedidoController extends Controller
 
     private function idEfectivo($metodos): ?int
     {
-        return $metodos->first(fn ($m) => mb_strtolower(trim($m->nombre)) === 'efectivo')?->idMetodoPago;
+        return self::idEfectivoDe($metodos);
     }
 }

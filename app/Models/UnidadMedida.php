@@ -29,6 +29,21 @@ class UnidadMedida extends Model
         return $query->where('activo', true)->orderBy('idUnidadMedida');
     }
 
+    /* "jgo" de la unidad con ese id (todas se leen una sola vez por página: son pocas) */
+    public static function abreviaturaDe(?int $id): ?string
+    {
+        if ($id === null) {
+            return null;
+        }
+
+        $peticion = request();
+        if (!$peticion->attributes->has('abreviaturasUnidad')) {
+            $peticion->attributes->set('abreviaturasUnidad', static::pluck('abreviatura', 'idUnidadMedida'));
+        }
+
+        return $peticion->attributes->get('abreviaturasUnidad')->get($id);
+    }
+
     /* La que se pone si no eligen otra */
     public static function pieza(): ?self
     {

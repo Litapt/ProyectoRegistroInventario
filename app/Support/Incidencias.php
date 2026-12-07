@@ -71,7 +71,7 @@ class Incidencias
             if ($piezasDeBaja > 0) {
                 $producto = Producto::whereKey($incidencia->fk_idProducto)->lockForUpdate()->firstOrFail();
                 if ($piezasDeBaja > $producto->existencia) {
-                    throw ValidationException::withMessages(['incidencia' => "Sólo hay {$producto->existencia} piezas de «{$producto->nombre}» en inventario."]);
+                    throw ValidationException::withMessages(['incidencia' => "Sólo hay {$producto->conUnidad($producto->existencia)} de «{$producto->nombre}» en inventario."]);
                 }
 
                 $antes = $producto->existencia;

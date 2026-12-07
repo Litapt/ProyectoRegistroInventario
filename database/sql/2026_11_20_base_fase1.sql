@@ -1,5 +1,10 @@
 -- =====================================================================
 --  Refaccionaria · Base de datos FASE 1 (23 tablas)
+--
+--  NOTA (dic 2026): este script es la base INICIAL. Lo que se agregó después
+--  (turnosCaja, unidadesMedida, marcas y modelos de vehículo, permisos de cada rol...)
+--  lo pone `php artisan migrate`, que se corre DESPUÉS de este archivo.
+--  Por eso abajo dice "todo se cuenta por pieza": hoy cada producto tiene su unidad.
 --  Plan del equipo + lo que pide el Figma (Page 2) · 20/11/2026 · MySQL 8
 --
 --  Versión reducida (de 30 a 23 tablas):

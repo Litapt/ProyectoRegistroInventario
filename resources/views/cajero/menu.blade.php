@@ -1,6 +1,6 @@
 {{--
-    Enlaces del cajero en la barra superior (Figma: "Pedidos", "Hacer corte de caja"...).
-    Las siguientes (corte de caja, consultar productos, ventas) se agregan aquí.
+    Enlaces del cajero en la barra superior (Figma: "Nueva venta", "Pedidos", "Hacer corte de caja"...).
+    "Consultar productos" es un botón: abre una ventana sin salir de la pantalla.
     Cada pantalla dice cuál está activa: @section('navegacion') @include('cajero.menu', ['activo' => 'pedidos']) @endsection
 --}}
 @php

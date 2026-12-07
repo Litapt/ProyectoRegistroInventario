@@ -45,7 +45,7 @@ class UsuarioController extends Controller
 
     public function index(Request $request): View
     {
-        $buscar = trim((string) $request->query('buscar', ''));
+        $buscar = mb_substr(trim((string) $request->query('buscar', '')), 0, 60);
         $verInactivos = $request->query('ver') === 'inactivos';
 
         $usuarios = Trabajador::with('rol')
@@ -285,11 +285,16 @@ class UsuarioController extends Controller
             ->whereKeyNot($usuario->idTrabajador)->doesntExist();
     }
 
-    /* Saca al usuario de todas sus sesiones abiertas (sesiones guardadas en la base de datos) */
+    /*
+        Saca al usuario de sus sesiones abiertas (sesiones guardadas en la base de datos).
+        Si el administrador se cambió su propia contraseña, la sesión en la que está se queda.
+    */
     private function cerrarSesiones(Trabajador $usuario): void
     {
         if (config('session.driver') === 'database') {
-            DB::table(config('session.table', 'sessions'))->where('user_id', $usuario->idTrabajador)->delete();
+            DB::table(config('session.table', 'sessions'))->where('user_id', $usuario->idTrabajador)
+                ->where('id', '!=', request()->session()->getId())
+                ->delete();
         }
     }
 

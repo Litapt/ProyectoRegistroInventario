@@ -35,7 +35,7 @@ class ClienteController extends Controller
     /* Lista con el buscador */
     public function index(Request $request): View
     {
-        $buscar = trim((string) $request->query('buscar', ''));
+        $buscar = mb_substr(trim((string) $request->query('buscar', '')), 0, 60);
         $verDesactivados = $request->query('ver') === 'desactivados';
 
         $clientes = Cliente::where('activo', !$verDesactivados)

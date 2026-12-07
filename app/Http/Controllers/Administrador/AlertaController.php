@@ -76,14 +76,14 @@ class AlertaController extends Controller
     public function registrar(Request $request): RedirectResponse
     {
         $datos = $request->validateWithBag('registrar', [
-            'producto' => ['required', 'integer', Rule::exists('productos', 'idProducto')],
+            'producto' => ['required', 'integer', Rule::exists('productos', 'idProducto')->where('activo', true)],
             'tipo' => ['required', 'integer', Rule::exists('motivos', 'idMotivo')->where('categoriaMotivo', Motivo::INCIDENCIA)->where('activo', true)],
             'cantidad' => ['required', 'integer', 'min:1', 'max:9999'],
             'prioridad' => ['required', Rule::in(array_keys(Solicitud::PRIORIDADES))],
             'descripcion' => ['required', 'string', 'min:5', 'max:500'],
         ], [
             'producto.required' => 'Busca y elige el producto.',
-            'producto.exists' => 'Ese producto no existe.',
+            'producto.exists' => 'Ese producto no existe o está desactivado.',
             'tipo.required' => 'Elige el tipo de incidencia.',
             'tipo.exists' => 'Elige un tipo de la lista.',
             'cantidad.required' => 'Escribe cuántas piezas tienen el problema.',

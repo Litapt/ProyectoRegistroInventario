@@ -26,7 +26,7 @@
                             <img src="{{ $yo->urlFoto() }}" alt="Tu foto de perfil" class="perfil-avatar perfil-avatar-foto" id="vistaFoto">
                         @else
                             <span class="perfil-avatar" id="vistaIniciales">{{ $yo->iniciales() }}</span>
-                            <img src="" alt="Tu foto de perfil" class="perfil-avatar perfil-avatar-foto d-none" id="vistaFoto">
+                            <img alt="Tu foto de perfil" class="perfil-avatar perfil-avatar-foto d-none" id="vistaFoto">
                         @endif
 
                         {{-- Foto de perfil --}}
