@@ -297,6 +297,7 @@ class Ayuda
     {
         return [
             ['pregunta' => '¿Cómo cambio mi contraseña o mi foto?', 'respuesta' => 'En el menú con tu nombre (arriba a la derecha) → «Mi perfil».'],
+            ['pregunta' => 'Olvidé mi contraseña, ¿cómo entro?', 'respuesta' => 'En la pantalla de inicio de sesión aprieta «¿Olvidaste tu contraseña?», escribe tu correo y te llegará un código de 7 números (dura 10 minutos). Con él creas una contraseña nueva. Si no te llega, el administrador te la puede restablecer desde «Usuarios».'],
             ['pregunta' => '¿Por qué se cerró mi sesión?', 'respuesta' => 'Por seguridad se cierra sola después de un rato sin usar el sistema. Vuelve a entrar con tu correo y tu contraseña.'],
             ['pregunta' => 'No se imprime el ticket, ¿qué hago?', 'respuesta' => 'Revisa que la impresora esté prendida y elegida en la ventana de imprimir del navegador. El ticket se puede volver a imprimir desde la venta.'],
             ['pregunta' => 'La pantalla se ve rara o no hace caso un botón', 'respuesta' => 'Presiona Ctrl + F5 para recargar la página completa. Si sigue igual, avisa al administrador.'],

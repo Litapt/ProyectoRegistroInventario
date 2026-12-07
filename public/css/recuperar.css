@@ -1,0 +1,58 @@
+/* Pantallas de "¿Olvidaste tu contraseña?" (resources/views/recuperar). Lo demás viene de index.css */
+
+/* "Paso 1 de 3" */
+.paso-recuperar {
+  padding: 4px 12px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  background-color: #EEF2FF;
+  border-radius: 999px;
+}
+
+/* El código se ve grande y separado, fácil de copiar */
+.input-codigo {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.5em;
+  text-align: center;
+}
+
+.input-codigo::placeholder {
+  letter-spacing: 0.5em;
+}
+
+.volver-login {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.volver-login:hover {
+  color: var(--color-dark);
+}
+
+/* Las reglas de la contraseña: gris mientras no se cumplen, verde con palomita al cumplirse */
+.reglas-contrasena li {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.reglas-contrasena .palomita {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.reglas-contrasena li.cumple {
+  color: #15803D;
+}
+
+.reglas-contrasena li.cumple .palomita {
+  background: #16A34A center / 12px no-repeat;
+  border-color: #16A34A;
+  /* Palomita blanca */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}

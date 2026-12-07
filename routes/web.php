@@ -27,6 +27,7 @@ use App\Http\Controllers\Cajero\PedidoController as PedidoCajero;
 use App\Http\Controllers\Cajero\ProductoController as ProductoCajero;
 use App\Http\Controllers\Cajero\TurnoController as TurnoCajero;
 use App\Http\Controllers\Login\LoginController;
+use App\Http\Controllers\Login\RecuperarContrasenaController;
 use App\Http\Controllers\Ayuda\AyudaController;
 use App\Http\Controllers\Perfil\PerfilController;
 use App\Http\Controllers\Vendedor\ClienteController as ClienteVendedor;
@@ -53,6 +54,19 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login'])
         ->middleware('throttle:10,1')
         ->name('login.entrar');
+
+    // ¿Olvidaste tu contraseña? (3 pasos: correo → código → nueva contraseña)
+    // El tercer dato de throttle separa la cuenta de intentos de cada paso
+    Route::controller(RecuperarContrasenaController::class)->prefix('recuperar')->name('recuperar.')->group(function () {
+        Route::get('/', 'correo')->name('correo');
+        Route::post('/', 'enviar')->middleware('throttle:5,1,recuperar-envio')->name('enviar');
+        Route::get('/codigo', 'codigo')->name('codigo');
+        Route::post('/codigo', 'verificar')->middleware('throttle:10,1,recuperar-codigo')->name('verificar');
+        Route::post('/reenviar', 'reenviar')->middleware('throttle:5,1,recuperar-reenvio')->name('reenviar');
+        Route::get('/nueva', 'nueva')->name('nueva');
+        Route::put('/nueva', 'guardar')->middleware('throttle:10,1,recuperar-nueva')->name('guardar');
+        Route::get('/listo', 'listo')->name('listo');
+    });
 });
 
 // Cerrar sesión: es POST (formulario con @csrf) para que otra página no pueda cerrarla a escondidas
