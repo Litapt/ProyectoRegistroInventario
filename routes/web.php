@@ -54,6 +54,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login'])
         ->middleware('throttle:10,1')
         ->name('login.entrar');
+    Route::view('/ayuda-acceso', 'ayuda.acceso')->name('ayuda.acceso');
 
     // ¿Olvidaste tu contraseña? (3 pasos: correo → código → nueva contraseña)
     // El tercer dato de throttle separa la cuenta de intentos de cada paso
