@@ -1,0 +1,53 @@
+/* "Ayuda para entrar" (resources/views/ayuda/acceso.blade.php). Lo demás viene de index.css y recuperar.css */
+
+.acceso-preguntas {
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.acceso-pregunta {
+  padding: 14px 16px;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.acceso-pregunta:last-child {
+  border-bottom: 0;
+}
+
+.acceso-pregunta summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-dark);
+  list-style: none;
+}
+
+.acceso-pregunta summary::-webkit-details-marker {
+  display: none;
+}
+
+.acceso-pregunta summary::after {
+  content: "+";
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.acceso-pregunta[open] summary::after {
+  content: "−";
+}
+
+.acceso-pregunta p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.acceso-pregunta a {
+  color: var(--color-primary);
+  font-weight: 500;
+}

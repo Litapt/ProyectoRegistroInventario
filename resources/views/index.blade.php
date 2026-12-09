@@ -21,7 +21,7 @@
             </span>
             <span class="brand-name fw-bold">{{ \App\Support\Tienda::nombre() }}</span>
         </a>
-        <a href="#" class="header-link fw-medium text-decoration-none">Ayuda</a>
+        <a href="{{ route('ayuda.acceso') }}" class="header-link fw-medium text-decoration-none">Ayuda</a>
     </header>
 
     <main class="login-main flex-grow-1 d-flex align-items-center justify-content-center">
