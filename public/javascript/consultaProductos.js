@@ -30,7 +30,7 @@
   function mensaje(texto) {
     const fila = document.createElement('tr');
     const td = document.createElement('td');
-    td.colSpan = 7;
+    td.colSpan = 8;
     td.className = 'text-center py-5 text-muted';
     td.textContent = texto;
     fila.appendChild(td);
@@ -53,7 +53,8 @@
     const filas = datos.productos.map(function (p) {
       const fila = document.createElement('tr');
       fila.appendChild(celda(p.codigo, 'text-muted small text-nowrap'));
-      fila.appendChild(FotoProducto.alLado(celda(p.nombre, 'cell-main', p.ubicacion ? 'Ubicación: ' + p.ubicacion : ''), p.imagen, p.nombre));
+      fila.appendChild(FotoProducto.celda(p.imagen, p.nombre));
+      fila.appendChild(celda(p.nombre, 'cell-main', p.ubicacion ? 'Ubicación: ' + p.ubicacion : ''));
       fila.appendChild(celda(p.categoria, 'text-muted'));
       fila.appendChild(celda(p.marca, 'text-muted'));
       fila.appendChild(celda(p.vehiculo, 'small text-dark', p.anios));

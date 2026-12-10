@@ -26,7 +26,7 @@
                     <div class="table-responsive">
                         <table class="data-table">
                             <thead>
-                                <tr><th>Código</th><th>Producto</th><th class="text-end">Cantidad</th><th class="text-end">Hay</th><th>Dónde está</th></tr>
+                                <tr><th>Código</th><th>Imagen</th><th>Producto</th><th class="text-end">Cantidad</th><th class="text-end">Hay</th><th>Dónde está</th></tr>
                             </thead>
                             <tbody id="surtirRenglones"></tbody>
                         </table>

@@ -19,17 +19,19 @@ beforeEach(function () {
     $this->urlFoto = asset('imagenes/productos/foto-prueba.jpg');
 });
 
-test('la lista de productos del administrador muestra la miniatura y la cajita "Sin foto"', function () {
+test('la lista de productos del administrador tiene la columna Imagen con la miniatura y la cajita "Sin foto"', function () {
     $this->actingAs(Trabajador::factory()->conRol(Trabajador::ROL_ADMINISTRADOR)->create())
         ->get(route('administrador.productos.index'))->assertOk()
+        ->assertSeeInOrder(['<th>Código</th>', '<th>Imagen</th>', '<th>Nombre</th>'], false)
         ->assertSee('data-foto-grande="' . $this->urlFoto . '"', false)
         ->assertSee('foto-vacia', false)
         ->assertSee('javascript/fotoProducto.js', false);
 });
 
-test('el inventario del almacenista muestra la miniatura', function () {
+test('el inventario del almacenista tiene la columna Imagen', function () {
     $this->actingAs(Trabajador::factory()->conRol(Trabajador::ROL_ALMACENISTA)->create())
         ->get(route('almacenista.inicio'))->assertOk()
+        ->assertSee('<th>Imagen</th>', false)
         ->assertSee('data-foto-grande="' . $this->urlFoto . '"', false);
 });
 

@@ -78,6 +78,7 @@
                         <thead>
                             <tr>
                                 <th>Código</th>
+                                <th>Imagen</th>
                                 <th>Nombre</th>
                                 <th>Categoría</th>
                                 <th>Marca</th>
@@ -87,7 +88,7 @@
                             </tr>
                         </thead>
                         <tbody id="consultaResultados">
-                            <tr><td colspan="7" class="text-center py-5 text-muted">Cargando…</td></tr>
+                            <tr><td colspan="8" class="text-center py-5 text-muted">Cargando…</td></tr>
                         </tbody>
                     </table>
                 </div>

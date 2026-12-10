@@ -1,6 +1,7 @@
 // Fotos de los productos (todas las pantallas). Se carga en layouts/base, antes que los demás scripts.
 //
-// · FotoProducto.miniatura(url, nombre, opciones) arma el cuadrito con la foto para las tablas que llena JavaScript.
+// · FotoProducto.celda(url, nombre) arma la celda de la columna "Imagen" en las tablas que llena JavaScript.
+//   FotoProducto.miniatura() es sólo el cuadrito (lo usa el buscador de ventas, que no tiene columnas).
 //   Las tablas hechas en Blade usan resources/views/compartido/fotoProducto.blade.php (mismo resultado).
 // · Al picarle a una miniatura (cualquier elemento con data-foto-grande) se abre la foto en grande.
 //   Se cierra con la X, con Esc o picando fuera de la foto.
@@ -37,6 +38,14 @@
     img.loading = 'lazy';
     marco.appendChild(img);
     return marco;
+  }
+
+  // Celda <td> de la columna "Imagen" de una tabla
+  function celda(url, nombre) {
+    const td = document.createElement('td');
+    td.className = 'celda-foto';
+    td.appendChild(miniatura(url, nombre));
+    return td;
   }
 
   // Pone la miniatura a la izquierda de lo que ya tiene el contenedor (nombre, detalle...)
@@ -137,5 +146,5 @@
     abrir(boton.dataset.fotoGrande, boton.dataset.fotoNombre);
   });
 
-  window.FotoProducto = { miniatura: miniatura, alLado: alLado, abrir: abrir, cerrar: cerrar };
+  window.FotoProducto = { miniatura: miniatura, celda: celda, alLado: alLado, abrir: abrir, cerrar: cerrar };
 })();

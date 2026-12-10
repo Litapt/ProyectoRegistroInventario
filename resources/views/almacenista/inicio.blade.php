@@ -141,6 +141,7 @@
                 <thead>
                     <tr>
                         <th>ID de pieza</th>
+                        <th>Imagen</th>
                         <th>Nombre de la pieza</th>
                         <th>Marca</th>
                         <th>Descripción</th>
@@ -161,12 +162,8 @@
                         @endphp
                         <tr>
                             <td class="text-muted small text-nowrap">{{ $producto->codigoInterno }}</td>
-                            <td class="cell-main">
-                                <div class="producto-con-foto">
-                                    @include('compartido.fotoProducto', ['producto' => $producto])
-                                    <span>{{ $producto->nombre }}</span>
-                                </div>
-                            </td>
+                            <td class="celda-foto">@include('compartido.fotoProducto', ['producto' => $producto])</td>
+                            <td class="cell-main">{{ $producto->nombre }}</td>
                             <td>{{ $producto->marca?->nombre }}</td>
                             <td class="text-muted small celda-descripcion">{{ \Illuminate\Support\Str::limit($producto->descripcion, 80) ?: '—' }}</td>
                             <td class="text-end text-nowrap">{{ $precio($producto->precioCompraActual) }}</td>
@@ -219,7 +216,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="12" class="text-center py-5 text-muted">
+                            <td colspan="13" class="text-center py-5 text-muted">
                                 @if ($hayFiltros || $stockBajo)
                                     Ninguna pieza coincide con estos filtros.
                                 @else

@@ -13,6 +13,13 @@
   min-width: 0;
 }
 
+/* Columna "Imagen" de las tablas: angosta, sólo lo que mide la foto */
+.celda-foto {
+  width: 1%;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
 /* El cuadrito de la foto: 72 px en tablas, 56 px en el buscador */
 .foto-producto {
   position: relative;

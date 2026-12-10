@@ -134,6 +134,7 @@
                 <thead>
                     <tr>
                         <th>Código</th>
+                        <th>Imagen</th>
                         <th>Nombre</th>
                         <th>Categoría</th>
                         <th>Marca</th>
@@ -152,12 +153,8 @@
                         @endphp
                         <tr>
                             <td class="text-muted small text-nowrap">{{ $producto->codigoInterno }}</td>
-                            <td class="cell-main">
-                                <div class="producto-con-foto">
-                                    @include('compartido.fotoProducto', ['producto' => $producto])
-                                    <span>{{ $producto->nombre }}</span>
-                                </div>
-                            </td>
+                            <td class="celda-foto">@include('compartido.fotoProducto', ['producto' => $producto])</td>
+                            <td class="cell-main">{{ $producto->nombre }}</td>
                             <td class="text-muted">{{ $producto->categoria?->nombre }}</td>
                             <td class="text-muted">{{ $producto->marca?->nombre }}</td>
                             <td>
@@ -208,7 +205,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-5 text-muted">
+                            <td colspan="9" class="text-center py-5 text-muted">
                                 @if ($hayFiltros)
                                     Ningún producto coincide con la búsqueda.
                                 @elseif ($verDesactivados)

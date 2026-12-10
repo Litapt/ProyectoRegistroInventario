@@ -27,12 +27,13 @@
       const falta = r.cantidad > r.hay;
       const u = ' ' + (r.unidad || 'pza');
       [[r.codigo || '', 'text-muted small text-nowrap'], [r.nombre, 'cell-main'], [r.cantidad + u, 'text-end fw-semibold text-dark text-nowrap'],
-       [r.hay + u, 'text-end text-nowrap' + (falta ? ' text-danger fw-semibold' : '')], [r.lugar || 'Sin asignar', 'text-nowrap']].forEach(function (par) {
+       [r.hay + u, 'text-end text-nowrap' + (falta ? ' text-danger fw-semibold' : '')], [r.lugar || 'Sin asignar', 'text-nowrap']].forEach(function (par, i) {
         const celda = document.createElement('td');
         celda.textContent = par[0];
         celda.className = par[1];
-        // La foto va junto al nombre, para saber qué pieza buscar en el estante
-        fila.appendChild(par[1] === 'cell-main' ? FotoProducto.alLado(celda, r.imagen, r.nombre) : celda);
+        fila.appendChild(celda);
+        // Después del código (columna 0) va la foto, para saber qué pieza buscar en el estante
+        if (i === 0) { fila.appendChild(FotoProducto.celda(r.imagen, r.nombre)); }
       });
       cuerpo.appendChild(fila);
     });

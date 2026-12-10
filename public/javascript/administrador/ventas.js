@@ -69,6 +69,7 @@
       tr.dataset.id = p.id;
 
       tr.appendChild(elemento('td', 'celda-codigo', p.codigo));
+      tr.appendChild(FotoProducto.celda(p.imagen, p.nombre));
 
       const tdNombre = elemento('td');
       tdNombre.appendChild(elemento('div', 'cell-main', p.nombre));
@@ -76,7 +77,7 @@
       if (p.cantidad >= p.existencia) {
         tdNombre.appendChild(elemento('div', 'aviso-stock', 'Es todo lo que hay (' + p.existencia + ' ' + (p.unidad || 'pza') + ')'));
       }
-      tr.appendChild(FotoProducto.alLado(tdNombre, p.imagen, p.nombre));
+      tr.appendChild(tdNombre);
 
       const tdCantidad = elemento('td');
       const control = elemento('div', 'qty-control d-inline-flex align-items-center');

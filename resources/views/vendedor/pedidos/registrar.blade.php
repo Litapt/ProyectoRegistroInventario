@@ -135,6 +135,7 @@
                             <thead>
                                 <tr>
                                     <th>Código</th>
+                                    <th>Imagen</th>
                                     <th>Producto</th>
                                     <th>Cantidad</th>
                                     <th class="text-end">Precio unitario</th>
@@ -144,7 +145,7 @@
                             </thead>
                             <tbody id="carrito">
                                 <tr id="carritoVacio">
-                                    <td colspan="6" class="text-center py-5 text-muted">
+                                    <td colspan="7" class="text-center py-5 text-muted">
                                         Busca una refacción y haz clic en ella para agregarla.
                                     </td>
                                 </tr>
