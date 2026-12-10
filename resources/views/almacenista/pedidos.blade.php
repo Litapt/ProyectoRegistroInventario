@@ -110,6 +110,7 @@
                                 'productos' => $pedido->detalles->map(fn ($d) => [
                                     'codigo' => $d->producto?->codigoInterno,
                                     'nombre' => $d->producto?->nombre ?? 'Producto eliminado',
+                                    'imagen' => $d->producto?->urlImagen(),
                                     'cantidad' => $d->cantidad,
                                     'hay' => $d->producto?->existencia ?? 0,
                                     'unidad' => $d->producto?->abreviaturaUnidad() ?? 'pza',

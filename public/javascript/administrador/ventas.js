@@ -76,7 +76,7 @@
       if (p.cantidad >= p.existencia) {
         tdNombre.appendChild(elemento('div', 'aviso-stock', 'Es todo lo que hay (' + p.existencia + ' ' + (p.unidad || 'pza') + ')'));
       }
-      tr.appendChild(tdNombre);
+      tr.appendChild(FotoProducto.alLado(tdNombre, p.imagen, p.nombre));
 
       const tdCantidad = elemento('td');
       const control = elemento('div', 'qty-control d-inline-flex align-items-center');
@@ -278,7 +278,7 @@
         const textos = elemento('div');
         textos.appendChild(elemento('div', 'result-name', opciones.nombre(item)));
         textos.appendChild(elemento('div', 'result-detail', opciones.detalle(item)));
-        boton.appendChild(textos);
+        boton.appendChild(opciones.foto ? FotoProducto.alLado(textos, opciones.foto(item), item.nombre, { chica: true, sinZoom: true }) : textos);
         if (opciones.derecha) { boton.appendChild(elemento('div', 'result-precio', opciones.derecha(item))); }
         boton.disabled = opciones.deshabilitado ? opciones.deshabilitado(item) : false;
         boton.addEventListener('click', function () { opciones.elegir(item); cerrar(); opciones.entrada.value = ''; opciones.entrada.focus(); });
@@ -374,6 +374,7 @@
       return (p.detalle ? p.detalle + ' · ' : '') + (p.existencia > 0 ? p.existencia + ' ' + (p.unidad || 'pza') + ' en existencia' : 'Agotado');
     },
     derecha: function (p) { return dinero(Math.round(p.precio * 100)); },
+    foto: function (p) { return p.imagen; },
     deshabilitado: function (p) { return p.existencia < 1; },
     elegir: agregarProducto
   });

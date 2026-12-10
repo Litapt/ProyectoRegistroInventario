@@ -56,6 +56,7 @@ class ProductoController extends Controller
                 return [
                     'codigo' => $p->codigoInterno,
                     'nombre' => $p->nombre,
+                    'imagen' => $p->urlImagen(),
                     'categoria' => $p->categoria?->nombre,
                     'marca' => $p->marca?->nombre,
                     'vehiculo' => $primero ? $primero->vehiculo() : 'Universal',

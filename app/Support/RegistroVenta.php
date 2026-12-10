@@ -511,6 +511,7 @@ class RegistroVenta
             'tasa' => $producto->tasaIVA !== null ? (float) $producto->tasaIVA : $ivaGeneral,
             'existencia' => $producto->existencia,
             'unidad' => $producto->abreviaturaUnidad(),
+            'imagen' => $producto->urlImagen(), // la miniatura del buscador y del carrito
         ];
     }
 

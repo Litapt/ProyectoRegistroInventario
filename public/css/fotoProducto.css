@@ -1,0 +1,145 @@
+/* Fotos de los productos (todas las pantallas): miniatura junto al nombre y la foto en grande.
+   Lo usan resources/views/compartido/fotoProducto.blade.php y public/javascript/fotoProducto.js */
+
+/* Nombre con su foto a la izquierda */
+.producto-con-foto {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.producto-con-foto > :last-child {
+  min-width: 0;
+}
+
+/* El cuadrito de la foto: 72 px en tablas, 56 px en el buscador */
+.foto-producto {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  overflow: hidden;
+  background-color: #FFFFFF;
+  border: 1px solid var(--color-border, #D1D5DB);
+  border-radius: 10px;
+}
+
+.foto-producto-sm {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+}
+
+/* "contain": se ve la pieza completa, sin recortarla */
+.foto-producto-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+button.foto-producto {
+  cursor: zoom-in;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+button.foto-producto:hover,
+button.foto-producto:focus-visible {
+  border-color: var(--color-primary, #4F46E5);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, .18);
+  outline: none;
+}
+
+/* Sin foto: cajita gris punteada con el ícono de paquete */
+.foto-vacia {
+  background-color: var(--color-soft, #F3F4F6);
+  border-style: dashed;
+}
+
+.foto-vacia::before {
+  content: "";
+  width: 40%;
+  height: 40%;
+  background: url('../imagenes/icon-package.svg') center / contain no-repeat;
+  opacity: .35;
+}
+
+/* ---------- Foto en grande ---------- */
+
+.foto-visor {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: rgba(17, 24, 39, .82);
+  cursor: zoom-out;
+}
+
+.foto-visor-figura {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: min(900px, 100%);
+  padding: 16px;
+  background-color: #FFFFFF;
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
+  cursor: default;
+}
+
+.foto-visor-img {
+  display: block;
+  max-width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.foto-visor-pie {
+  color: var(--color-dark, #111827);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.foto-visor-aviso {
+  padding: 48px 24px;
+  color: var(--color-muted, #6B7280);
+}
+
+.foto-visor-cerrar {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 36px;
+  height: 36px;
+  color: var(--color-dark, #111827);
+  font-size: 22px;
+  line-height: 1;
+  background-color: #FFFFFF;
+  border: 1px solid var(--color-border, #D1D5DB);
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+}
+
+.foto-visor-cerrar:hover,
+.foto-visor-cerrar:focus-visible {
+  color: var(--color-primary, #4F46E5);
+  outline: none;
+}
+
+/* En el celular, un poco más chicas para que quepa la tabla */
+@media (max-width: 575.98px) {
+  .foto-producto { width: 56px; height: 56px; }
+  .foto-producto-sm { width: 48px; height: 48px; }
+  .foto-visor-cerrar { top: 6px; right: 6px; }
+}

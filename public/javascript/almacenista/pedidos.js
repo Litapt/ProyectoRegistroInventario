@@ -31,7 +31,8 @@
         const celda = document.createElement('td');
         celda.textContent = par[0];
         celda.className = par[1];
-        fila.appendChild(celda);
+        // La foto va junto al nombre, para saber qué pieza buscar en el estante
+        fila.appendChild(par[1] === 'cell-main' ? FotoProducto.alLado(celda, r.imagen, r.nombre) : celda);
       });
       cuerpo.appendChild(fila);
     });

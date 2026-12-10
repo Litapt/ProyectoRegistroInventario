@@ -27,6 +27,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
 
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
+    {{-- Fotos de los productos (miniaturas y foto en grande): se usan en varias pantallas --}}
+    <link rel="stylesheet" href="{{ asset('css/fotoProducto.css') }}">
     @stack('estilos')
 </head>
 <body class="@yield('clase-body')">
@@ -50,6 +52,7 @@
     <img src="{{ asset('imagenes/ImagenEquipoNF-192.png') }}" class="watermark" alt="">
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="{{ asset('javascript/fotoProducto.js') }}"></script>
     @stack('scripts')
 </body>
 </html>
