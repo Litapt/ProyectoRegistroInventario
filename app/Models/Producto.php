@@ -199,6 +199,10 @@ class Producto extends Model
             'stockMinimo' => $this->stockMinimo,
             'unidad' => $this->fk_idUnidadMedida,
             'ubicacion' => $this->ubicacion?->texto() ?? '',
+            // En partes, para la ventana. Si se escribió de corrido (ej. "D-01-01-01"), va toda en la zona
+            'zona' => $this->ubicacion?->zona() ?? '',
+            'anaquel' => $this->ubicacion?->anaquel ?? '',
+            'rack' => $this->ubicacion?->rack ?? '',
             'imagen' => $this->urlImagen(),
             'vehiculos' => $this->compatibilidades->map(fn ($c) => [
                 'modelo' => $c->fk_idModeloVehiculo,

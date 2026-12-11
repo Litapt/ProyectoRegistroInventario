@@ -54,7 +54,9 @@ function datosProducto(array $cambios = []): array
         'precioVenta' => '850.50',
         'stockInicial' => '4',
         'stockMinimo' => '10',
-        'ubicacion' => ' a-01-03 ',
+        'zona' => ' Zona A ',
+        'anaquel' => 'a-01',
+        'rack' => 'r-03',
         'vehiculos' => [
             ['modelo' => modeloId('Nissan', 'Versa'), 'desde' => '2012', 'hasta' => '2019'],
         ],
@@ -131,7 +133,9 @@ test('registrar un producto guarda todo, su vehículo y el stock inicial en el h
         ->and($producto->existencia)->toBe(4)
         ->and((string) $producto->precioVentaActual)->toBe('850.50')
         ->and($producto->stockMinimo)->toBe(10)
-        ->and($producto->ubicacion->codigoUbicacion)->toBe('A-01-03')
+        ->and($producto->ubicacion->pasillo)->toBe('Zona A')
+        ->and($producto->ubicacion->anaquel)->toBe('A-01')
+        ->and($producto->ubicacion->rack)->toBe('R-03')
         ->and($producto->compatibilidades)->toHaveCount(1)
         ->and($producto->compatibilidades->first()->anios())->toBe('2012–2019')
         ->and($producto->estadoStock())->toBe(Producto::ESTADO_BAJO);
@@ -146,7 +150,7 @@ test('registrar un producto guarda todo, su vehículo y el stock inicial en el h
 
 test('sin ubicación ni stock mínimo usa "sin asignar" y el mínimo de Configuración', function () {
     $this->actingAs($this->admin)->post(route('administrador.productos.store'), datosProducto([
-        'ubicacion' => '', 'stockMinimo' => '', 'stockInicial' => '0', 'vehiculos' => [],
+        'zona' => '', 'anaquel' => '', 'rack' => '', 'stockMinimo' => '', 'stockInicial' => '0', 'vehiculos' => [],
     ]));
 
     $producto = Producto::firstWhere('codigoInterno', 'FR-BOS-001');

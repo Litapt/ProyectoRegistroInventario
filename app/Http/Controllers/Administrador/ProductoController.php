@@ -28,8 +28,8 @@ use Throwable;
 class ProductoController extends Controller
 {
     private const POR_PAGINA = 10;
-    // false: la ubicación va de corrido ("A-01-03"). El almacenista la escribe en partes (zona, anaquel, rack).
-    protected const UBICACION_EN_PARTES = false;
+    // true: la ubicación va en partes (zona, anaquel y rack), igual que en las pantallas del almacenista
+    protected const UBICACION_EN_PARTES = true;
 
     /* Lista con el "Menú consulta" (buscar + filtros) */
     public function index(Request $request): View
@@ -81,6 +81,8 @@ class ProductoController extends Controller
             'totalActivos' => Producto::activos()->count(),
             'totalDesactivados' => Producto::where('activo', false)->count(),
             'filtros' => compact('buscar', 'categoria', 'marca', 'vehiculo', 'estado'),
+            // Zonas que ya existen: la ventana las sugiere al escribir
+            'zonas' => \App\Models\Ubicacion::whereNotNull('pasillo')->distinct()->orderBy('pasillo')->pluck('pasillo'),
             'verDesactivados' => $verDesactivados,
             // Si "Editar" regresó con errores, el producto que se estaba editando
             'productoReabierto' => session('modalProducto') === 'editar'

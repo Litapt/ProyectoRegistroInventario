@@ -12,9 +12,9 @@ use Illuminate\Validation\Rule;
 
 /*
     Los datos de un producto: cómo se revisan y cómo se guardan. Lo usan:
-      - Productos del administrador (ventana Registrar / Editar): la ubicación va de corrido ("A-01-03");
-      - el almacenista (pantallas Registrar / Editar): la ubicación va en partes (zona, anaquel y rack)
-        y lleva descripción; sus ediciones pueden quedar como solicitud y aplicarse después
+      - Productos del administrador y del gerente (ventana Registrar / Editar): la ubicación va en partes
+        (zona, anaquel y rack), igual que con el almacenista;
+      - el almacenista (pantallas Registrar / Editar), que además lleva descripción; sus ediciones pueden quedar como solicitud y aplicarse después
         (App\Support\EdicionProducto).
 */
 class DatosProducto
@@ -119,8 +119,11 @@ class DatosProducto
         ];
 
         if ($enPartes) {
-            $descripcion = trim((string) ($datos['descripcion'] ?? ''));
-            $columnas['descripcion'] = $descripcion === '' ? null : $descripcion;
+            // La ventana del administrador no tiene descripción: si no vino, se deja la que ya tenía
+            if (array_key_exists('descripcion', $datos)) {
+                $descripcion = trim((string) $datos['descripcion']);
+                $columnas['descripcion'] = $descripcion === '' ? null : $descripcion;
+            }
             $columnas['fk_idUbicacion'] = Ubicacion::desdePartes($datos['zona'] ?? '', $datos['anaquel'] ?? '', $datos['rack'] ?? '')->idUbicacion;
         } else {
             $columnas['fk_idUbicacion'] = Ubicacion::desdeTexto($datos['ubicacion'] ?? '')->idUbicacion;

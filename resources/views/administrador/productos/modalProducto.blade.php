@@ -112,9 +112,30 @@
                         <p class="field-help m-0 mt-1">Vacío = {{ \App\Models\Producto::stockMinimoPorDefecto() }} (el de Configuración).</p>
                     </div>
                     <div class="col-md-4">
-                        <label for="productoUbicacion" class="field-label-app">Ubicación en almacén</label>
-                        <input type="text" id="productoUbicacion" name="ubicacion" value="{{ old('ubicacion') }}" maxlength="40"
-                               class="form-control input-app mayusculas @error('ubicacion') is-invalid @enderror" placeholder="Pasillo, estante y nivel (ej. A-01-03)">
+                        {{-- Igual que en las pantallas del almacenista: zona, anaquel y rack por separado --}}
+                        <span class="field-label-app d-block">Ubicación en almacén</span>
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <label for="productoZona" class="visually-hidden">Zona</label>
+                                <input type="text" id="productoZona" name="zona" value="{{ old('zona') }}" maxlength="16" list="zonasExistentes" autocomplete="off"
+                                       class="form-control input-app @error('zona') is-invalid @enderror" placeholder="Zona (ej. Zona A · Frenos)">
+                                <datalist id="zonasExistentes">
+                                    @foreach ($zonas as $zona)
+                                        <option value="{{ $zona }}"></option>
+                                    @endforeach
+                                </datalist>
+                            </div>
+                            <div class="col-6">
+                                <label for="productoAnaquel" class="visually-hidden">Anaquel</label>
+                                <input type="text" id="productoAnaquel" name="anaquel" value="{{ old('anaquel') }}" maxlength="9" data-permitir="A-Z0-9-" data-mensaje="Sólo letras, números y guiones (sin espacios, ñ ni acentos)."
+                                       class="form-control input-app mayusculas @error('anaquel') is-invalid @enderror" placeholder="Anaquel A-02">
+                            </div>
+                            <div class="col-6">
+                                <label for="productoRack" class="visually-hidden">Rack</label>
+                                <input type="text" id="productoRack" name="rack" value="{{ old('rack') }}" maxlength="9" data-permitir="A-Z0-9-" data-mensaje="Sólo letras, números y guiones (sin espacios, ñ ni acentos)."
+                                       class="form-control input-app mayusculas @error('rack') is-invalid @enderror" placeholder="Rack R-01">
+                            </div>
+                        </div>
                     </div>
                     <div class="col-md-4">
                         <label for="productoUnidad" class="field-label-app">Unidad de medida</label>

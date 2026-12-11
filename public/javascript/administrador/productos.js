@@ -245,7 +245,9 @@
     campo('productoPrecioVenta').value = datos.precioVenta;
     campo('productoStockMinimo').value = datos.stockMinimo === null ? '' : datos.stockMinimo;
     campo('productoUnidad').value = datos.unidad || campo('productoUnidad').dataset.pieza || '';
-    campo('productoUbicacion').value = datos.ubicacion;
+    campo('productoZona').value = datos.zona;
+    campo('productoAnaquel').value = datos.anaquel;
+    campo('productoRack').value = datos.rack;
     stock.value = datos.existencia;
     stock.disabled = true; // no se envía: el stock cambia con "Ajuste stock"
     datos.vehiculos.forEach(agregarChip);

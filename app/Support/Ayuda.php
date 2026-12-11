@@ -61,7 +61,7 @@ class Ayuda
                     'titulo' => 'Registrar o editar un producto',
                     'resumen' => 'Productos → Registrar nuevo / Editar.',
                     'pasos' => [
-                        'En Productos, «Registrar nuevo» pide código, nombre, categoría, marca, precios, stock inicial, unidad de medida y ubicación.',
+                        'En Productos, «Registrar nuevo» pide código, nombre, categoría, marca, precios, stock inicial, unidad de medida y ubicación (en tres partes: zona, anaquel y rack).',
                         'La unidad dice en qué se cuenta: pieza (pza), juego (jgo), par, litro (L)… Si no eliges, queda como pieza.',
                         'Agrega los vehículos compatibles (si no tiene, se muestra como «Universal») y la foto.',
                         'Para cambiar el stock no edites el producto: usa «Ajuste de stock» (entrada o egreso con motivo).',

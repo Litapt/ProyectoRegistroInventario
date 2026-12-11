@@ -52,3 +52,42 @@ test('los formularios cargan los filtros de escritura', function () {
         ->assertSee('data-permitir="A-Z0-9-"', false)
         ->assertSee('id="formProducto" data-validar', false);
 });
+
+// ---------- Parte 24: la ventana del administrador pide zona, anaquel y rack por separado ----------
+
+test('la ventana del administrador tiene zona, anaquel y rack', function () {
+    Ubicacion::desdePartes('Zona D', 'D-01', 'R-01');
+
+    $this->actingAs(Trabajador::factory()->conRol(Trabajador::ROL_ADMINISTRADOR)->create())
+        ->get(route('administrador.productos.index'))->assertOk()
+        ->assertSee('name="zona"', false)
+        ->assertSee('name="anaquel"', false)
+        ->assertSee('name="rack"', false)
+        ->assertSee('<option value="Zona D">', false) // sugiere las zonas que ya existen
+        ->assertDontSee('name="ubicacion"', false);
+});
+
+test('el administrador guarda la ubicación en partes y no borra la descripción del almacenista', function () {
+    $producto = Producto::factory()->create(['codigoInterno' => 'DES-001', 'descripcion' => 'Juego delantero']);
+
+    $this->actingAs(Trabajador::factory()->conRol(Trabajador::ROL_ADMINISTRADOR)->create())
+        ->put(route('administrador.productos.update', $producto), [
+            'codigo' => 'DES-001', 'nombre' => $producto->nombre,
+            'categoria' => $producto->fk_idCategoria, 'marca' => $producto->fk_idMarca,
+            'precioCompra' => '100', 'precioVenta' => '150',
+            'zona' => 'D-01', 'anaquel' => '01', 'rack' => '01',
+        ])->assertSessionHasNoErrors();
+
+    $producto->refresh()->load('ubicacion');
+    expect($producto->descripcion)->toBe('Juego delantero')
+        ->and($producto->ubicacion->pasillo)->toBe('D-01')
+        ->and($producto->ubicacion->anaquel)->toBe('01')
+        ->and($producto->ubicacion->rack)->toBe('01');
+});
+
+test('al editar un producto con la ubicación de corrido, va toda en la zona', function () {
+    $producto = Producto::factory()->create(['fk_idUbicacion' => Ubicacion::desdeTexto('D-01-01-01')->idUbicacion]);
+
+    expect($producto->load('ubicacion')->datosParaEditar())
+        ->toMatchArray(['zona' => 'D-01-01-01', 'anaquel' => '', 'rack' => '']);
+});
