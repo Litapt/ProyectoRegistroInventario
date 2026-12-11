@@ -23,7 +23,7 @@
             <a href="{{ route('almacenista.inicio') }}" class="text-reset">Inventario</a> / Registrar nuevo producto
         </nav>
 
-        <form method="post" action="{{ route('almacenista.productos.store') }}" enctype="multipart/form-data" class="panel" id="formProducto" novalidate>
+        <form method="post" action="{{ route('almacenista.productos.store') }}" enctype="multipart/form-data" class="panel" id="formProducto" data-validar novalidate>
             @csrf
             <div class="panel-body d-flex flex-column gap-4">
                 <div class="pb-3 border-bottom">

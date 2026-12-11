@@ -141,6 +141,9 @@
                         <th>Compatibilidad<br>(vehículo)</th>
                         <th>Stock</th>
                         <th>Precio</th>
+                        <th>Ubicación</th>
+                        <th>Anaquel</th>
+                        <th>Rack</th>
                         <th class="text-end">Acciones</th>
                     </tr>
                 </thead>
@@ -168,6 +171,9 @@
                             </td>
                             <td><span class="badge-estado {{ $claseInsignia }}">{{ $producto->existencia }} {{ $producto->abreviaturaUnidad() }} · {{ $textoInsignia }}</span></td>
                             <td class="text-dark">{{ $precio($producto->precioVentaActual) }}</td>
+                            <td class="text-muted text-nowrap">{{ $producto->ubicacion?->zona() ?: '—' }}</td>
+                            <td class="text-nowrap">{{ $producto->ubicacion?->anaquel ?? '—' }}</td>
+                            <td class="text-nowrap">{{ $producto->ubicacion?->rack ?? '—' }}</td>
                             <td>
                                 <div class="d-flex justify-content-end gap-2">
                                     @if ($verDesactivados)
@@ -205,7 +211,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="text-center py-5 text-muted">
+                            <td colspan="12" class="text-center py-5 text-muted">
                                 @if ($hayFiltros)
                                     Ningún producto coincide con la búsqueda.
                                 @elseif ($verDesactivados)

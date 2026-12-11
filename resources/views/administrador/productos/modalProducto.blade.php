@@ -22,7 +22,7 @@
      data-reabrir="{{ $modo && ($modo === 'registrar' || $editando) ? '1' : '' }}"
      data-url-registrar="{{ \App\Support\Ruta::a('productos.store') }}">
     <div class="modal-dialog modal-dialog-centered modal-xl">
-        <form method="post" enctype="multipart/form-data" class="modal-content" id="formProducto" novalidate
+        <form method="post" enctype="multipart/form-data" class="modal-content" id="formProducto" data-validar novalidate
               action="{{ $editando ? \App\Support\Ruta::a('productos.update', $productoReabierto) : \App\Support\Ruta::a('productos.store') }}">
             @csrf
             <input type="hidden" name="_method" value="{{ $editando ? 'PUT' : 'POST' }}" id="productoMetodo">
@@ -45,7 +45,7 @@
                 <div class="row g-3">
                     <div class="col-md-4">
                         <label for="productoCodigo" class="field-label-app">Código / SKU</label>
-                        <input type="text" id="productoCodigo" name="codigo" value="{{ old('codigo') }}" maxlength="30" required
+                        <input type="text" id="productoCodigo" name="codigo" value="{{ old('codigo') }}" maxlength="30" required data-permitir="A-Z0-9-" data-mensaje="Sólo letras, números y guiones (sin espacios, ñ ni acentos)." autocomplete="off"
                                class="form-control input-app mayusculas @error('codigo') is-invalid @enderror" placeholder="Ej. FR-BOS-001">
                     </div>
                     <div class="col-md-4">

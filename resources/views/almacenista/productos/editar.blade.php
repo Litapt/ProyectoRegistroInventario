@@ -34,7 +34,7 @@
 
         @include('almacenista.pasos', ['pasos' => ['Editar', 'Motivo', 'Autorización']])
 
-        <form method="post" action="{{ route('almacenista.productos.update', $producto) }}" enctype="multipart/form-data" class="panel" id="formProducto" novalidate autocomplete="off">
+        <form method="post" action="{{ route('almacenista.productos.update', $producto) }}" enctype="multipart/form-data" class="panel" id="formProducto" data-validar novalidate autocomplete="off">
             @csrf
             @method('PUT')
 

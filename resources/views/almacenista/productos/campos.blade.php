@@ -30,7 +30,7 @@
 <div class="row g-3">
     <div class="col-md-4">
         <label for="productoCodigo" class="field-label-app">Código / SKU</label>
-        <input type="text" id="productoCodigo" name="codigo" value="{{ $valor('codigo', $producto?->codigoInterno) }}" maxlength="30" required
+        <input type="text" id="productoCodigo" name="codigo" value="{{ $valor('codigo', $producto?->codigoInterno) }}" maxlength="30" required data-permitir="A-Z0-9-" data-mensaje="Sólo letras, números y guiones (sin espacios, ñ ni acentos)." autocomplete="off"
                class="form-control input-app mayusculas @error('codigo') is-invalid @enderror" placeholder="Ej. FR-BOS-045">
     </div>
     <div class="col-md-4">
@@ -127,12 +127,12 @@
             </div>
             <div class="col-6">
                 <label for="productoAnaquel" class="visually-hidden">Anaquel</label>
-                <input type="text" id="productoAnaquel" name="anaquel" value="{{ $valor('anaquel', $ubicacion?->anaquel) }}" maxlength="9"
+                <input type="text" id="productoAnaquel" name="anaquel" value="{{ $valor('anaquel', $ubicacion?->anaquel) }}" maxlength="9" data-permitir="A-Z0-9-" data-mensaje="Sólo letras, números y guiones (sin espacios, ñ ni acentos)."
                        class="form-control input-app mayusculas @error('anaquel') is-invalid @enderror" placeholder="Anaquel A-02">
             </div>
             <div class="col-6">
                 <label for="productoRack" class="visually-hidden">Rack</label>
-                <input type="text" id="productoRack" name="rack" value="{{ $valor('rack', $ubicacion?->rack) }}" maxlength="9"
+                <input type="text" id="productoRack" name="rack" value="{{ $valor('rack', $ubicacion?->rack) }}" maxlength="9" data-permitir="A-Z0-9-" data-mensaje="Sólo letras, números y guiones (sin espacios, ñ ni acentos)."
                        class="form-control input-app mayusculas @error('rack') is-invalid @enderror" placeholder="Rack R-01">
             </div>
         </div>
