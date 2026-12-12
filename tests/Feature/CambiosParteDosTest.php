@@ -149,15 +149,20 @@ test('"Consultar producto" sin texto muestra todos los activos, los agotados al 
 
 test('los datos para transferencia se guardan en Configuración y aparecen en la venta', function () {
     $this->put(route('administrador.configuracion.tienda'), [
-        'nombre' => 'Refaccionaria RADE', 'banco' => 'BBVA', 'titular' => 'Juan Pérez López',
+        'nombre' => 'Refaccionaria RADE', 'banco' => 'BBVA', 'titular' => 'Juan Pérez López', 'cuenta' => '0123 4567 89',
     ])->assertSessionHasNoErrors();
     \App\Support\Tienda::olvidar();
 
     $idTransferencia = MetodoPago::where('nombre', 'Transferencia')->value('idMetodoPago');
     $this->get(route('administrador.ventas.index'))->assertOk()
         ->assertSee('id="avisoTransferencia" data-metodo="' . $idTransferencia . '"', false)
-        ->assertSee('BBVA')->assertSee('Juan Pérez López')
+        ->assertSee('BBVA')->assertSee('Juan Pérez López')->assertSee('0123 4567 89')
         ->assertSee('javascript/datosTransferencia.js', false);
+});
+
+test('el número de cuenta sólo acepta números', function () {
+    $this->put(route('administrador.configuracion.tienda'), ['nombre' => 'RADE', 'cuenta' => 'abc123'])
+        ->assertSessionHasErrors('cuenta', null, 'tienda');
 });
 
 test('sin datos para transferencia, avisa que los escriba el administrador', function () {

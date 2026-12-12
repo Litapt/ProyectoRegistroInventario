@@ -97,3 +97,4 @@
 .datos-transferencia { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 14px; }
 .datos-transferencia dt { color: var(--c-muted); font-weight: 500; }
 .datos-transferencia dd { margin: 0; color: var(--c-dark); font-weight: 600; }
+.datos-transferencia .numero-cuenta { font-variant-numeric: tabular-nums; letter-spacing: .03em; user-select: all; }

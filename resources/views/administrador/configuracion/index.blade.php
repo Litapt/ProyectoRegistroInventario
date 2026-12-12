@@ -124,6 +124,13 @@
                             <input type="text" id="cfgTitular" name="titular" maxlength="120" value="{{ old('titular', $v('tienda.titular')) }}"
                                    class="form-control input-app @error('titular', 'tienda') is-invalid @enderror" placeholder="Nombre como aparece en el banco">
                         </div>
+                        <div class="col-md-6">
+                            <label for="cfgCuenta" class="field-label-app">Número de cuenta</label>
+                            <input type="text" id="cfgCuenta" name="cuenta" maxlength="30" inputmode="numeric" autocomplete="off"
+                                   value="{{ old('cuenta', $v('tienda.cuenta')) }}"
+                                   data-permitir="0-9 \-" data-mensaje="Sólo números (puedes separarlos con espacios o guiones)."
+                                   class="form-control input-app @error('cuenta', 'tienda') is-invalid @enderror" placeholder="Cuenta, CLABE o tarjeta">
+                        </div>
                     </div>
                     <p class="field-help m-0">Estos datos identifican tu negocio ante tus clientes: salen arriba, en el ticket y en las cotizaciones.</p>
 

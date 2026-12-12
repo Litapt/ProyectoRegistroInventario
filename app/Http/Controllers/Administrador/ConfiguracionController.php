@@ -71,6 +71,8 @@ class ConfiguracionController extends Controller
             // Datos para transferencia: se muestran en la venta al elegir "Transferencia"
             'banco' => ['nullable', 'string', 'max:60'],
             'titular' => ['nullable', 'string', 'max:120'],
+            // Número de cuenta, CLABE o tarjeta: sólo números (con espacios o guiones para leerlo mejor)
+            'cuenta' => ['nullable', 'string', 'max:30', 'regex:/^[0-9][0-9 -]{6,28}[0-9]$/'],
             // Sólo imágenes de verdad (se revisa el contenido, no sólo la extensión)
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'mimetypes:image/png,image/jpeg', 'max:2048'],
         ], [
@@ -81,6 +83,8 @@ class ConfiguracionController extends Controller
             'logo.mimetypes' => 'El logo debe ser una imagen PNG o JPG.',
             'logo.max' => 'El logo puede pesar hasta 2 MB.',
             'pie.max' => 'El texto del ticket puede tener hasta 200 caracteres.',
+            'cuenta.regex' => 'El número de cuenta sólo lleva números (de 8 a 30, con espacios o guiones si quieres).',
+            'cuenta.max' => 'El número de cuenta puede tener hasta 30 caracteres.',
         ]);
 
         $quien = $request->user();
@@ -93,6 +97,7 @@ class ConfiguracionController extends Controller
         $guardar('tienda.textoComprobante', $datos['pie'] ?? null);
         $guardar('tienda.banco', $datos['banco'] ?? null);
         $guardar('tienda.titular', $datos['titular'] ?? null);
+        $guardar('tienda.cuenta', $datos['cuenta'] ?? null);
 
         if ($request->hasFile('logo')) {
             $this->borrarLogo();

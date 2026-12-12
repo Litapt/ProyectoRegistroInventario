@@ -13,13 +13,16 @@
 @if ($idTransferencia)
     <div class="notice notice-transferencia mt-2 d-none" id="avisoTransferencia" data-metodo="{{ $idTransferencia }}" role="status" aria-live="polite">
         <div class="notice-title">Datos para la transferencia</div>
-        @if ($tiendaTransferencia['banco'] || $tiendaTransferencia['titular'])
+        @if ($tiendaTransferencia['banco'] || $tiendaTransferencia['titular'] || $tiendaTransferencia['cuenta'])
             <dl class="datos-transferencia m-0 mt-1">
                 @if ($tiendaTransferencia['banco'])
                     <dt>Banco</dt><dd>{{ $tiendaTransferencia['banco'] }}</dd>
                 @endif
                 @if ($tiendaTransferencia['titular'])
                     <dt>Titular</dt><dd>{{ $tiendaTransferencia['titular'] }}</dd>
+                @endif
+                @if ($tiendaTransferencia['cuenta'])
+                    <dt>Cuenta</dt><dd class="numero-cuenta">{{ $tiendaTransferencia['cuenta'] }}</dd>
                 @endif
             </dl>
         @else

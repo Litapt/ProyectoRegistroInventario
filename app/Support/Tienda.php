@@ -12,7 +12,7 @@ use Throwable;
         Tienda::nombre()   "Refaccionaria El Güero"  (si no hay, APP_NAME del .env)
         Tienda::logo()     dirección de la imagen del logo, o la luna del diseño
         Tienda::datos()    todo junto (nombre, rfc, dirección, teléfono, pie del ticket, logo,
-                           y banco y titular para transferencias)
+                           y banco, titular y número de cuenta para transferencias)
 
     Se lee una sola vez por página.
 */
@@ -30,7 +30,7 @@ class Tienda
             $valores = Configuracion::whereIn('clave', [
                 'tienda.nombreComercial', 'tienda.rfc', 'tienda.direccion',
                 'tienda.telefono', 'tienda.textoComprobante', 'tienda.logo',
-                'tienda.banco', 'tienda.titular',
+                'tienda.banco', 'tienda.titular', 'tienda.cuenta',
             ])->pluck('valor', 'clave');
         } catch (Throwable) {
             $valores = collect(); // todavía no existe la tabla (antes de php artisan migrate)
@@ -49,6 +49,7 @@ class Tienda
             // Datos para transferencia (se ven en la venta al elegir "Transferencia")
             'banco' => $texto('tienda.banco'),
             'titular' => $texto('tienda.titular'),
+            'cuenta' => $texto('tienda.cuenta'),
         ];
     }
 
