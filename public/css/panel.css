@@ -783,3 +783,14 @@ body.admin-body {
 @media (max-width: 575.98px) {
   .contenido-rol { padding: 20px 16px 40px; }
 }
+
+/* Casilla de contraseña con el ojo para verla (javascript/contrasenas.js) */
+.campo-contrasena { position: relative; }
+.campo-contrasena .input-app { padding-right: 44px; }
+.campo-contrasena .btn-ver-contrasena {
+  position: absolute; top: 50%; right: 12px; transform: translateY(-50%);
+  padding: 4px; line-height: 0; background: none; border: 0; border-radius: 6px; opacity: .7;
+}
+.campo-contrasena .btn-ver-contrasena:hover,
+.campo-contrasena .btn-ver-contrasena:focus-visible { opacity: 1; outline: none; background: var(--c-primary-soft); }
+.campo-contrasena .btn-ver-contrasena[aria-pressed="true"] { opacity: 1; }

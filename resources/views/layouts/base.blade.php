@@ -56,6 +56,8 @@
     <script src="{{ asset('javascript/fotoProducto.js') }}"></script>
     {{-- Teléfonos, códigos y números: marca en rojo lo que el servidor rechazaría --}}
     <script src="{{ asset('javascript/filtrosEscritura.js') }}"></script>
+    {{-- Ojo para ver la contraseña y botón "Generar contraseña" --}}
+    <script src="{{ asset('javascript/contrasenas.js') }}"></script>
     @auth
         {{-- "Tienes un registro activo, ¿Seguro que desea salir?" (sólo con sesión iniciada) --}}
         <script src="{{ asset('javascript/registroActivo.js') }}"></script>

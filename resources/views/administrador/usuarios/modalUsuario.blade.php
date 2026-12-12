@@ -84,21 +84,38 @@
                         <p class="field-help m-0 mt-1" id="usuarioRolAyuda">{{ $esYo ? 'No puedes cambiar tu propio rol.' : 'Define qué pantallas y acciones puede usar.' }}</p>
                     </div>
 
-                    <div class="col-12">
-                        <p class="fw-semibold text-dark m-0" id="usuarioContrasenaTitulo">{{ $editando ? 'Cambiar contraseña' : 'Contraseña' }}</p>
-                        <p class="field-help m-0" id="usuarioContrasenaAyuda">
-                            {{ $editando ? 'Déjalas vacías para conservar la contraseña actual.' : 'Usa al menos 8 caracteres, con letras y números.' }}
-                        </p>
+                    <div class="col-12 d-flex flex-wrap align-items-end justify-content-between gap-2">
+                        <div>
+                            <p class="fw-semibold text-dark m-0" id="usuarioContrasenaTitulo">{{ $editando ? 'Cambiar contraseña' : 'Contraseña' }}</p>
+                            <p class="field-help m-0" id="usuarioContrasenaAyuda">
+                                {{ $editando ? 'Déjalas vacías para conservar la contraseña actual.' : 'Usa al menos 8 caracteres, con letras y números.' }}
+                            </p>
+                        </div>
+                        {{-- Pone una al azar (mayúsculas, minúsculas, números y signos) en las dos casillas (javascript/contrasenas.js) --}}
+                        <button type="button" class="btn-app btn-app-outline btn-app-sm" id="usuarioGenerarContrasena"
+                                data-generar-contrasena="usuarioContrasena,usuarioContrasenaConfirmar">
+                            Generar contraseña
+                        </button>
                     </div>
                     <div class="col-md-6">
                         <label for="usuarioContrasena" class="field-label-app" id="usuarioContrasenaEtiqueta">{{ $editando ? 'Nueva contraseña' : 'Contraseña' }}</label>
-                        <input type="password" id="usuarioContrasena" name="contrasena" maxlength="255" autocomplete="new-password"
-                               class="form-control input-app @error('contrasena') is-invalid @enderror" placeholder="Mínimo 8 caracteres">
+                        <div class="campo-contrasena">
+                            <input type="password" id="usuarioContrasena" name="contrasena" maxlength="255" autocomplete="new-password" data-contrasena
+                                   class="form-control input-app @error('contrasena') is-invalid @enderror" placeholder="Mínimo 8 caracteres">
+                            <button type="button" class="btn-ver-contrasena" data-ver-contrasena="usuarioContrasena" aria-label="Mostrar contraseña" aria-pressed="false">
+                                <img src="{{ asset('imagenes/eye.svg') }}" width="20" height="20" alt="">
+                            </button>
+                        </div>
                     </div>
                     <div class="col-md-6">
                         <label for="usuarioContrasenaConfirmar" class="field-label-app">Confirmar contraseña</label>
-                        <input type="password" id="usuarioContrasenaConfirmar" name="contrasena_confirmation" maxlength="255" autocomplete="new-password"
-                               class="form-control input-app @error('contrasena') is-invalid @enderror" placeholder="Escríbela otra vez">
+                        <div class="campo-contrasena">
+                            <input type="password" id="usuarioContrasenaConfirmar" name="contrasena_confirmation" maxlength="255" autocomplete="new-password" data-contrasena
+                                   class="form-control input-app @error('contrasena') is-invalid @enderror" placeholder="Escríbela otra vez">
+                            <button type="button" class="btn-ver-contrasena" data-ver-contrasena="usuarioContrasenaConfirmar" aria-label="Mostrar contraseña" aria-pressed="false">
+                                <img src="{{ asset('imagenes/eye.svg') }}" width="20" height="20" alt="">
+                            </button>
+                        </div>
                     </div>
 
                 </div>

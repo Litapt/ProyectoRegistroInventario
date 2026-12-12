@@ -113,6 +113,7 @@ class Ayuda
                 ['pregunta' => '¿Por qué me pregunta «Tienes un registro activo»?', 'respuesta' => 'Porque estabas llenando algo (una venta, un cliente, un producto…) y lo ibas a dejar. Si eliges salir, lo escrito se borra; si no, te quedas donde estabas.'],
                 ['pregunta' => '¿Dónde veo quién hizo un cambio?', 'respuesta' => 'Cada movimiento guarda quién lo hizo y, si hizo falta, quién lo autorizó. Lo ves en el detalle de la venta, del ajuste o de la solicitud.'],
                 ['pregunta' => '¿Cómo imprimo lo que vendí en el día?', 'respuesta' => 'En Ventas → Consultar ventas usa «Imprimir mis ventas del día». Lo autoriza un gerente o administrador con su correo y contraseña.'],
+                ['pregunta' => '¿Qué contraseña le pongo a un usuario nuevo?', 'respuesta' => 'En la ventana de registrar usuario aprieta «Generar contraseña»: pone una al azar (letras, números y signos) en las dos casillas y la deja a la vista para que se la pases. Él la puede cambiar después en «Mi perfil».'],
                 ['pregunta' => 'Un trabajador olvidó su contraseña', 'respuesta' => 'Él mismo la puede cambiar con «¿Olvidaste tu contraseña?» en el inicio de sesión (le llega un código a su correo). Si no le llega, en Usuarios edítalo y escríbele una contraseña nueva.'],
             ],
         ];
@@ -334,6 +335,7 @@ class Ayuda
         return [
             ['pregunta' => '¿Cómo cambio mi contraseña o mi foto?', 'respuesta' => 'En el menú con tu nombre (arriba a la derecha) → «Mi perfil».'],
             ['pregunta' => 'Olvidé mi contraseña, ¿cómo entro?', 'respuesta' => 'En la pantalla de inicio de sesión aprieta «¿Olvidaste tu contraseña?», escribe tu correo y te llegará un código de 7 números (dura 10 minutos). Con él creas una contraseña nueva. Si no te llega, el administrador te la puede restablecer desde «Usuarios».'],
+            ['pregunta' => '¿Cómo veo lo que escribo en la contraseña?', 'respuesta' => 'Pícale al ojo que está a la derecha de la casilla. Otra vez para ocultarla.'],
             ['pregunta' => '¿Por qué se cerró mi sesión y dice «otro dispositivo»?', 'respuesta' => 'Cada cuenta sólo puede estar abierta en un dispositivo a la vez. Si alguien entra con tu cuenta en otra computadora o celular, aquí se cierra. Si no fuiste tú, cambia tu contraseña en «Mi perfil» y avisa al administrador.'],
             ['pregunta' => '¿Dónde veo la foto de un producto?', 'respuesta' => 'Junto al nombre, en la lista de productos, en «Consultar productos», en el buscador de ventas y pedidos y en los detalles del pedido del almacén. Pícale a la foto para verla en grande (se cierra con Esc o con la X). Si sale una cajita gris, ese producto todavía no tiene foto: se la pone quien registra o edita el producto (PNG o JPG de hasta 5 MB).'],
             ['pregunta' => '¿Qué quieren decir «pza», «jgo», «L»…?', 'respuesta' => 'Es la unidad en la que se cuenta cada producto: pieza, juego, litro, par, kit… «4 jgo» son 4 juegos. La elige quien registra el producto.'],

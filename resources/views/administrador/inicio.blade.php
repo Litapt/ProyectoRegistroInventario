@@ -46,41 +46,50 @@
         </div>
     </div>
 
-    {{-- Tarjetas --}}
+    {{-- Tarjetas: cada una lleva a su pantalla (si la persona tiene permiso de verla) --}}
+    @php
+        $usuarioInicio = auth()->user();
+        $diaTexto = $dia->format('Y-m-d');
+        $enlaceVentas = $usuarioInicio->puede('ventas.consultar')
+            ? \App\Support\Ruta::a('ventas.consultar', ['desde' => $diaTexto, 'hasta' => $diaTexto]) : null;
+        $enlaceProductos = $usuarioInicio->puede('productos.consultar') ? \App\Support\Ruta::a('productos.index') : null;
+        $enlaceAgotados = $usuarioInicio->puede('productos.consultar')
+            ? \App\Support\Ruta::a('productos.index', ['estado' => \App\Models\Producto::ESTADO_AGOTADO]) : null;
+    @endphp
     <div class="row g-3 mb-4">
         <div class="col-sm-6 col-xl-3">
-            <div class="panel tarjeta-dato">
+            <{{ $enlaceVentas ? 'a' : 'div' }} @if ($enlaceVentas) href="{{ $enlaceVentas }}" @endif class="panel tarjeta-dato {{ $enlaceVentas ? 'tarjeta-enlace' : '' }}">
                 <div class="d-flex justify-content-between"><span class="dato-titulo">Ventas {{ $esHoy ? 'de hoy' : 'del día' }}</span>
                     <span class="dato-icono"><span class="icono" style="--icono: url('{{ asset('imagenes/icon-cash.svg') }}')"></span></span></div>
                 <div class="dato-valor">{{ $dinero($vendidoHoy) }}</div>
                 <div class="dato-pie"><span class="{{ $claseVendido }}">{{ $textoVendido }}</span> vs. día anterior</div>
-            </div>
+            </{{ $enlaceVentas ? 'a' : 'div' }}>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <div class="panel tarjeta-dato">
+            <{{ $enlaceProductos ? 'a' : 'div' }} @if ($enlaceProductos) href="{{ $enlaceProductos }}" @endif class="panel tarjeta-dato {{ $enlaceProductos ? 'tarjeta-enlace' : '' }}">
                 <div class="d-flex justify-content-between"><span class="dato-titulo">Productos activos</span>
                     <span class="dato-icono"><span class="icono" style="--icono: url('{{ asset('imagenes/icon-box.svg') }}')"></span></span></div>
                 <div class="dato-valor">{{ number_format($productosActivos) }}</div>
                 <div class="dato-pie"><span class="cambio-sube">+{{ $productosNuevosMes }}</span> este mes</div>
-            </div>
+            </{{ $enlaceProductos ? 'a' : 'div' }}>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <div class="panel tarjeta-dato">
+            <{{ $enlaceVentas ? 'a' : 'div' }} @if ($enlaceVentas) href="{{ $enlaceVentas }}" @endif class="panel tarjeta-dato {{ $enlaceVentas ? 'tarjeta-enlace' : '' }}">
                 <div class="d-flex justify-content-between"><span class="dato-titulo">Ventas realizadas</span>
                     <span class="dato-icono"><span class="icono" style="--icono: url('{{ asset('imagenes/icon-cart.svg') }}')"></span></span></div>
                 <div class="dato-valor">{{ number_format($ventasHoy) }}</div>
                 <div class="dato-pie">
                     <span class="{{ $cambioVentas >= 0 ? 'cambio-sube' : 'cambio-baja' }}">{{ $cambioVentas > 0 ? '+' : '' }}{{ $cambioVentas }}</span> vs. día anterior
                 </div>
-            </div>
+            </{{ $enlaceVentas ? 'a' : 'div' }}>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <div class="panel tarjeta-dato">
+            <{{ $enlaceAgotados ? 'a' : 'div' }} @if ($enlaceAgotados) href="{{ $enlaceAgotados }}" @endif class="panel tarjeta-dato {{ $enlaceAgotados ? 'tarjeta-enlace' : '' }}">
                 <div class="d-flex justify-content-between"><span class="dato-titulo">Productos por reponer</span>
                     <span class="dato-icono dato-icono-alerta"><span class="icono" style="--icono: url('{{ asset('imagenes/icon-alert-triangle.svg') }}')"></span></span></div>
                 <div class="dato-valor">{{ number_format($porReponer) }}</div>
                 <div class="dato-pie {{ $porReponer > 0 ? 'texto-alerta' : 'text-muted' }}">{{ $porReponer > 0 ? 'Requieren atención' : 'Todo en orden' }}</div>
-            </div>
+            </{{ $enlaceAgotados ? 'a' : 'div' }}>
         </div>
     </div>
 
