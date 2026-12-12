@@ -61,3 +61,13 @@ test('si se limpió la caché (al actualizar RADE), la sesión sigue abierta', f
     $this->get(route('administrador.inicio'))->assertOk();
     expect(Cache::get('sesion-unica-' . $this->admin->idTrabajador))->toBe(session('sesionUnica'));
 });
+
+test('una sesión vieja sin marca se cierra si la cuenta ya entró en otro dispositivo', function () {
+    // Como una sesión abierta antes de esta parte: con usuario, pero sin marca
+    $this->actingAs($this->admin);
+    Cache::forever('sesion-unica-' . $this->admin->idTrabajador, 'marca-del-celular');
+
+    $this->get(route('administrador.inicio'))
+        ->assertRedirect(route('login'))
+        ->assertSessionHas('alerta', ['warning', SesionUnica::MENSAJE]);
+});

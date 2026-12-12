@@ -20,6 +20,7 @@ use Illuminate\Support\Str;
       - también se borran de la tabla "sessions" las otras sesiones de esa cuenta;
       - y se cambia el "Recordarme" (rememberToken), para que otro dispositivo no vuelva a entrar solo.
     Si la caché se limpia (al actualizar RADE), la primera sesión que se use vuelve a quedar como la buena.
+    Una sesión sin marca (abierta antes de esta parte) sólo sigue si es la primera; las demás se cierran.
 */
 class SesionUnica
 {
@@ -60,16 +61,27 @@ class SesionUnica
         $buena = Cache::get(self::clave($trabajador));
         $mia = $request->session()->get(self::CAMPO_SESION);
 
-        // Se limpió la caché, o entró con "Recordarme" en el mismo dispositivo: ésta queda como la buena
-        if ($buena === null || $mia === null) {
-            $marca = $buena ?? $mia ?? Str::random(40);
+        // Volvió a entrar solo con "Recordarme": ese recordatorio sólo sirve en el último dispositivo
+        // que inició sesión (los demás se invalidan al entrar), así que ésta es la buena
+        if ($mia === null && Auth::guard()->viaRemember()) {
+            $marca = $buena ?? Str::random(40);
             Cache::forever(self::clave($trabajador), $marca);
             $request->session()->put(self::CAMPO_SESION, $marca);
 
             return true;
         }
 
-        return hash_equals($buena, $mia);
+        // Se limpió la caché (al actualizar RADE): la primera sesión que se use queda como la buena
+        if ($buena === null) {
+            $marca = $mia ?? Str::random(40);
+            Cache::forever(self::clave($trabajador), $marca);
+            $request->session()->put(self::CAMPO_SESION, $marca);
+
+            return true;
+        }
+
+        // Una sesión sin marca cuando ya hay otra buena (por ejemplo, abierta antes de esta parte): se cierra
+        return $mia !== null && hash_equals($buena, $mia);
     }
 
     private static function clave(Trabajador $trabajador): string
