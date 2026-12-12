@@ -4,6 +4,7 @@ use App\Http\Middleware\CierreSesionPorInactividad;
 use App\Http\Middleware\RequierePermiso;
 use App\Http\Middleware\RequiereRol;
 use App\Http\Middleware\RequiereTurnoAbierto;
+use App\Http\Middleware\SesionUnica;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,7 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Cierra la sesión si no se usa en X minutos (Configuración → Seguridad)
-        $middleware->web(append: [CierreSesionPorInactividad::class]);
+        // y una cuenta sólo puede estar abierta en un dispositivo a la vez (la última que entró)
+        $middleware->web(append: [CierreSesionPorInactividad::class, SesionUnica::class]);
 
         // Sin sesión, cualquier página protegida manda al inicio de sesión
         $middleware->redirectGuestsTo(fn () => route('login'));

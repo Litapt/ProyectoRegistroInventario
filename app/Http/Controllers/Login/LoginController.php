@@ -9,7 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use App\Support\SesionUnica;
 use Illuminate\View\View;
+
 
 /*
     Inicio y cierre de sesión. Es el MISMO para los 5 roles:
@@ -74,10 +76,16 @@ class LoginController extends Controller
         $trabajador->fechaUltimoAcceso = now();
         $trabajador->save();
 
+        // Una cuenta, un dispositivo: el "Recordarme" de otros dispositivos deja de servir
+        SesionUnica::antesDeEntrar($trabajador);
+
         Auth::login($trabajador, $request->boolean('recordarme'));
 
         // Igual que session_regenerate_id(true): evita que alguien reutilice una sesión anterior
         $request->session()->regenerate();
+
+        // ...y si la cuenta estaba abierta en otro dispositivo, ésa se cierra
+        SesionUnica::alEntrar($request, $trabajador);
 
         return redirect()->route($rutaInicio);
     }
