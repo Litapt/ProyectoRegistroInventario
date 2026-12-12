@@ -186,11 +186,17 @@ class ClienteController extends Controller
 
         return Validator::make($request->all(), [
             'nombre' => ['required', 'string', 'min:3', 'max:80'],
-            // Números, espacios, guiones, paréntesis y +; con 10 a 15 dígitos
-            'telefono' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9 ()-]+$/', function ($campo, $valor, $falla) {
-                $digitos = strlen(preg_replace('/\D/', '', (string) $valor));
-                if ($digitos < 10 || $digitos > 15) {
-                    $falla('El teléfono debe tener de 10 a 15 dígitos.');
+            // 10 dígitos (se guarda como "(612) 123-4567") y no puede repetirse entre clientes
+            'telefono' => ['bail', 'required', 'string', 'max:20', 'regex:/^\+?[0-9 ()-]+$/', function ($campo, $valor, $falla) use ($cliente) {
+                $digitos = preg_replace('/\D/', '', (string) $valor);
+                if (strlen($digitos) !== 10) {
+                    $falla('El teléfono debe tener 10 dígitos, ej. (612) 123-4567.');
+                    return;
+                }
+                $otro = Cliente::conTelefono($digitos)->when($cliente, fn ($q) => $q->whereKeyNot($cliente->idCliente))->first();
+                if ($otro) {
+                    $falla("Ese teléfono ya es del cliente «{$otro->nombre()}» ({$otro->codigo()})"
+                        . ($otro->activo ? '.' : ', que está desactivado: reactívalo en vez de registrarlo otra vez.'));
                 }
             }],
             'correo' => ['nullable', 'email', 'max:120'],
@@ -212,7 +218,7 @@ class ClienteController extends Controller
 
         return [
             'nombres' => $datos['nombre'],
-            'telefono' => $datos['telefono'],
+            'telefono' => Cliente::formatoTelefono($datos['telefono']),
             'correo' => $nulo($datos['correo'] ?? null),
             'RFC' => $nulo($datos['rfc'] ?? null),
             'direccion' => $nulo($datos['direccion'] ?? null),

@@ -94,11 +94,11 @@ test('devolución y cancelación necesitan autorización', function () {
 test('el cajero guarda cotizaciones sin permiso y las cobra', function () {
     $this->post(route('cajero.ventas.cotizacion.store'), [
         'cliente' => $this->cliente->idCliente, 'productos' => [['id' => $this->balatas->idProducto, 'cantidad' => 1]],
-    ])->assertSessionHasNoErrors()->assertRedirect(route('cajero.inicio'));
+    ])->assertSessionHasNoErrors()->assertRedirect(route('cajero.ventas.cotizar'));
 
     $cotizacion = Pedido::where('tipoPedido', Pedido::COTIZACION)->first();
     expect($this->balatas->refresh()->existencia)->toBe(10);
-    $this->get(route('cajero.inicio'))->assertSee('Cotización ' . $cotizacion->folio)->assertSee(route('cajero.ventas.cotizacion', $cotizacion), false);
+    $this->get(route('cajero.ventas.cotizar'))->assertSee('Cotización ' . $cotizacion->folio)->assertSee(route('cajero.ventas.cotizacion', $cotizacion), false);
     $this->get(route('cajero.ventas.cotizacion', $cotizacion))->assertOk()->assertSee($cotizacion->folio);
 
     $this->get(route('cajero.ventas.cotizaciones'))->assertSee($cotizacion->folio)

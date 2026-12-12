@@ -42,6 +42,25 @@ class Cliente extends Model
     }
 
     /* Busca por nombre, teléfono, correo, RFC o código (CLI-00042) */
+    // El teléfono sin espacios, guiones, paréntesis ni "+" (para comparar sólo los números)
+    private const SOLO_DIGITOS = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(telefono, ' ', ''), '-', ''), '+', ''), '(', ''), ')', '')";
+
+    /* Clientes con ese teléfono, sin importar cómo se escribió ("6121234567" = "(612) 123-4567" = "612 123 4567") */
+    public function scopeConTelefono(Builder $query, string $digitos): Builder
+    {
+        return $query->whereRaw(self::SOLO_DIGITOS . ' = ?', [$digitos]);
+    }
+
+    /* Cómo se guarda y se ve el teléfono: "(612) 123-4567". Si no son 10 dígitos, se deja como vino */
+    public static function formatoTelefono(?string $telefono): ?string
+    {
+        $digitos = preg_replace('/\D/', '', (string) $telefono);
+
+        return strlen($digitos) === 10
+            ? '(' . substr($digitos, 0, 3) . ') ' . substr($digitos, 3, 3) . '-' . substr($digitos, 6)
+            : $telefono;
+    }
+
     public function scopeBuscar(Builder $query, string $texto): Builder
     {
         $texto = trim($texto);
@@ -61,7 +80,7 @@ class Cliente extends Model
 
             // "551234" también encuentra "55 1234 5678"
             if (strlen($digitos) >= 4) {
-                $q->orWhereRaw("REPLACE(REPLACE(REPLACE(telefono, ' ', ''), '-', ''), '+', '') LIKE ?", ["%{$digitos}%"]);
+                $q->orWhereRaw(self::SOLO_DIGITOS . ' LIKE ?', ["%{$digitos}%"]);
             }
 
             if ($id !== null) {

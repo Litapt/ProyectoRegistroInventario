@@ -1,5 +1,5 @@
 {{--
-    Pestañas de Ventas: Registrar · Consultar · Cotizaciones · Pedidos · Solicitudes
+    Pestañas de Ventas: Registrar · Cotizar · Consultar · Cotizaciones · Pedidos · Solicitudes
     (Pedidos y Solicitudes dicen cuántos hay pendientes).
     Uso: @include('administrador.ventas.pestanas', ['activa' => 'consultar'])
 --}}
@@ -13,6 +13,7 @@
         : 0;
     $pestanas = [
         ['clave' => 'registrar', 'texto' => 'Registrar venta', 'ruta' => 'ventas.index', 'permiso' => 'ventas.registrar'],
+        ['clave' => 'cotizar', 'texto' => 'Cotizar', 'ruta' => 'ventas.cotizar', 'permiso' => 'ventas.registrar'],
         ['clave' => 'consultar', 'texto' => 'Consultar ventas', 'ruta' => 'ventas.consultar', 'permiso' => 'ventas.consultar'],
         ['clave' => 'cotizaciones', 'texto' => 'Cotizaciones', 'ruta' => 'ventas.cotizaciones', 'permiso' => 'pedidos.gestionar'],
         ['clave' => 'pedidos', 'texto' => 'Pedidos', 'ruta' => 'ventas.pedidos', 'permiso' => 'pedidos.gestionar'],

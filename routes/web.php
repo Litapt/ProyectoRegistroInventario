@@ -126,6 +126,8 @@ $pantallasConMenuLateral = function () {
         Route::get('/ventas/buscar-clientes', [VentaController::class, 'buscarClientes'])->name('ventas.buscarClientes');
         Route::get('/ventas/buscar-productos', [VentaController::class, 'buscarProductos'])->name('ventas.buscarProductos');
         Route::post('/ventas/cotizacion/vista', [VentaController::class, 'vistaCotizacion'])->name('ventas.cotizacion.vista');
+        // Cotizar: sin límite de existencias, sólo con los botones de cotización
+        Route::get('/ventas/cotizar', [VentaController::class, 'cotizar'])->name('ventas.cotizar');
     });
     Route::get('/ventas/consultar', [VentaController::class, 'consultar'])
         ->middleware('permiso:ventas.consultar')->name('ventas.consultar');
@@ -253,6 +255,7 @@ Route::middleware('rol:' . Trabajador::ROL_CAJERO)
 
             // Cotizaciones (sin permiso; con descuento, con autorización)
             Route::get('/cotizaciones', [VentaCajero::class, 'cotizaciones'])->name('ventas.cotizaciones');
+            Route::get('/cotizar', [VentaCajero::class, 'cotizar'])->name('ventas.cotizar');
             Route::post('/cotizaciones', [VentaCajero::class, 'guardarCotizacion'])->name('ventas.cotizacion.store');
             Route::post('/cotizaciones/vista', [VentaCajero::class, 'vistaCotizacion'])->name('ventas.cotizacion.vista');
 
@@ -310,6 +313,7 @@ Route::middleware('rol:' . Trabajador::ROL_VENDEDOR)
 
         // Cotizaciones (sin permiso; con descuento, con autorización)
         Route::get('/cotizaciones', [VentaVendedor::class, 'cotizaciones'])->name('ventas.cotizaciones');
+        Route::get('/cotizar', [VentaVendedor::class, 'cotizar'])->name('ventas.cotizar');
         Route::post('/cotizaciones', [VentaVendedor::class, 'guardarCotizacion'])->name('ventas.cotizacion.store');
         Route::post('/cotizaciones/vista', [VentaVendedor::class, 'vistaCotizacion'])->name('ventas.cotizacion.vista');
         Route::get('/cotizaciones/{pedido}', [VentaVendedor::class, 'cotizacion'])->name('ventas.cotizacion');

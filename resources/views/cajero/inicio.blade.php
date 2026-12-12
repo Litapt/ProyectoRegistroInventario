@@ -290,17 +290,8 @@
 
                         <div class="d-flex flex-column gap-2">
                             <button type="submit" class="btn-app btn-app-primary w-100" id="botonRegistrar" disabled>Cobrar venta</button>
-                            <div class="d-flex flex-wrap gap-2">
-                                <button type="submit" class="btn-app btn-app-soft flex-fill botones-cotizacion" id="botonMostrarCotizacion" disabled
-                                        formaction="{{ route('cajero.ventas.cotizacion.vista') }}" formtarget="marcoImpresion">
-                                    Mostrar cotización
-                                </button>
-                                <button type="submit" class="btn-app btn-app-soft flex-fill botones-cotizacion" id="botonConvertirCotizacion" disabled
-                                        formaction="{{ route('cajero.ventas.cotizacion.store') }}">
-                                    Convertir a cotización
-                                </button>
-                            </div>
-                            <p class="field-help text-center m-0 mt-1">Al cobrar se descuenta el inventario y se imprime el ticket. Una cotización no lo toca.</p>
+                            {{-- Las cotizaciones se hacen en «Cotizar» (sin límite de existencias) --}}
+                            <p class="field-help text-center m-0 mt-1">Al cobrar se descuenta el inventario y se imprime el ticket.</p>
                         </div>
                     </div>
                 </section>

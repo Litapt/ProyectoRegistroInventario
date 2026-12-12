@@ -17,7 +17,8 @@
   function pintar() {
     $('bloqueAutorizacion').classList.toggle('d-none', !necesita() && !pedidaPorServidor);
     if (necesita()) {
-      $('ayudaAutorizacion').textContent = 'Este pedido tiene ' + descuento + ' % de descuento: lo autoriza un gerente o administrador.';
+      const que = form.dataset.modo === 'cotizar' ? 'Esta cotización tiene ' : 'Este pedido tiene ';
+      $('ayudaAutorizacion').textContent = que + descuento + ' % de descuento: lo autoriza un gerente o administrador.';
     }
   }
 

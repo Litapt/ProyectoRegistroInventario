@@ -8,6 +8,8 @@
 // · class="mayusculas"                → lo escrito se convierte a MAYÚSCULAS (eso no es error, sólo comodidad).
 // · input type="number" dentro de un <form data-validar> → sólo números, sin pasarse del mínimo,
 //   del máximo ni de los decimales permitidos.
+// · data-formato="telefono"           → teléfono de cliente: se acomoda solo como (612) 123-4567 y debe
+//   tener 10 dígitos (eso se revisa al salir de la casilla o al guardar, no mientras escriben).
 (function () {
   const TELEFONO = { permitir: '0-9 +()\\-', mensaje: 'Sólo números, espacios, guiones, paréntesis y +.' };
 
@@ -28,8 +30,67 @@
     return partes.length > 1 ? partes[1].length : 0;
   }
 
+  // ---------- Teléfono de cliente: (612) 123-4567 ----------
+
+  function esTelefonoConFormato(campo) {
+    return campo.dataset.formato === 'telefono';
+  }
+
+  function conFormato(digitos) {
+    if (digitos.length === 0) { return ''; }
+    if (digitos.length <= 3) { return '(' + digitos; }
+    if (digitos.length <= 6) { return '(' + digitos.slice(0, 3) + ') ' + digitos.slice(3); }
+    return '(' + digitos.slice(0, 3) + ') ' + digitos.slice(3, 6) + '-' + digitos.slice(6);
+  }
+
+  // Acomoda los números sin mover el cursor de lugar (cuenta cuántos dígitos había antes del cursor)
+  function acomodarTelefono(campo) {
+    if (new RegExp('[^' + TELEFONO.permitir + ']').test(campo.value)) { return; } // con letras: sólo se marca el error
+    const digitos = campo.value.replace(/\D/g, '');
+    const nuevo = conFormato(digitos);
+    if (nuevo === campo.value) { return; }
+
+    let cursor = null;
+    try { cursor = campo.selectionStart; } catch (e) { /* sin cursor */ }
+    const antesDelCursor = cursor === null ? digitos.length : campo.value.slice(0, cursor).replace(/\D/g, '').length;
+    campo.value = nuevo;
+
+    let posicion = nuevo.length;
+    if (antesDelCursor < digitos.length) {
+      let vistos = 0;
+      for (posicion = 0; posicion < nuevo.length && vistos < antesDelCursor; posicion++) {
+        if (/\d/.test(nuevo[posicion])) { vistos++; }
+      }
+    }
+    try { campo.setSelectionRange(posicion, posicion); } catch (e) { /* nada */ }
+  }
+
+  // Borrar justo después de "(", ") " o "-" borra el número anterior (si no, el formato lo volvería a poner)
+  document.addEventListener('keydown', function (e) {
+    const campo = e.target;
+    if (e.key !== 'Backspace' || !(campo instanceof HTMLInputElement) || !esTelefonoConFormato(campo)) { return; }
+    const inicio = campo.selectionStart;
+    if (inicio === null || inicio !== campo.selectionEnd || inicio === 0 || /\d/.test(campo.value[inicio - 1])) { return; }
+
+    let i = inicio - 1;
+    while (i >= 0 && !/\d/.test(campo.value[i])) { i--; }
+    e.preventDefault();
+    if (i < 0) { return; }
+    campo.value = campo.value.slice(0, i) + campo.value.slice(i + 1);
+    campo.setSelectionRange(i, i);
+    revisar(campo);
+  });
+
   // Regresa el mensaje de error, o '' si la casilla está bien (vacía también está bien: "obligatorio" lo revisa el servidor)
-  function error(campo) {
+  function error(campo, completo) {
+    if (esTelefonoConFormato(campo)) {
+      if (campo.value === '') { return ''; }
+      if (new RegExp('[^' + TELEFONO.permitir + ']').test(campo.value)) { return 'Sólo números: el teléfono se acomoda solo como (612) 123-4567.'; }
+      const digitos = campo.value.replace(/\D/g, '').length;
+      if (digitos > 10 || (completo && digitos !== 10)) { return 'El teléfono debe tener 10 dígitos, ej. (612) 123-4567.'; }
+      return '';
+    }
+
     const regla = reglaTexto(campo);
     if (regla) {
       if (campo.value !== '' && new RegExp('[^' + regla.permitir + ']').test(campo.value)) { return regla.mensaje; }
@@ -81,14 +142,16 @@
     return !mensaje;
   }
 
-  function revisar(campo) {
+  // completo = true al salir de la casilla o al guardar (ahí sí se revisa que el teléfono tenga sus 10 dígitos)
+  function revisar(campo, completo) {
+    if (esTelefonoConFormato(campo)) { acomodarTelefono(campo); }
     if (campo.classList.contains('mayusculas') && campo.value !== campo.value.toUpperCase()) {
       let cursor = null;
       try { cursor = campo.selectionStart; } catch (e) { /* sin cursor */ }
       campo.value = campo.value.toUpperCase();
       if (cursor !== null) { try { campo.setSelectionRange(cursor, cursor); } catch (e) { /* nada */ } }
     }
-    return mostrar(campo, error(campo));
+    return mostrar(campo, error(campo, completo));
   }
 
   function aplica(campo) {
@@ -99,12 +162,16 @@
     if (aplica(e.target) && !e.isComposing) { revisar(e.target); }
   });
 
+  document.addEventListener('focusout', function (e) {
+    if (e.target instanceof HTMLInputElement && esTelefonoConFormato(e.target)) { revisar(e.target, true); }
+  });
+
   // Al enviar: si alguna casilla está mal, no se envía y el cursor va a la primera
   document.addEventListener('submit', function (e) {
     const form = e.target;
     let primera = null;
     form.querySelectorAll('input').forEach(function (campo) {
-      if (aplica(campo) && !revisar(campo) && !primera) { primera = campo; }
+      if (aplica(campo) && !revisar(campo, true) && !primera) { primera = campo; }
     });
     if (primera) {
       e.preventDefault();
@@ -112,6 +179,12 @@
       primera.focus();
     }
   }, true);
+
+  // Para los scripts que envían con fetch (sin "submit") o llenan casillas a mano
+  window.FiltrosEscritura = {
+    revisar: function (campo) { return revisar(campo, true); },
+    acomodar: function (campo) { if (esTelefonoConFormato(campo)) { acomodarTelefono(campo); } },
+  };
 
   // Las ventanas que se reutilizan (registrar / editar) se abren limpias
   document.addEventListener('show.bs.modal', function (e) {

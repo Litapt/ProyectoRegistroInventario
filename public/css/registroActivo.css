@@ -1,0 +1,47 @@
+/* "Tienes un registro activo, ¿Seguro que desea salir?" (javascript/registroActivo.js) */
+
+.aviso-salir {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: rgba(17, 24, 39, .55);
+}
+
+.aviso-salir-caja {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(420px, 100%);
+  padding: 28px 24px 22px;
+  text-align: center;
+  background-color: #FFFFFF;
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .3);
+}
+
+.aviso-salir-caja .d-flex {
+  width: 100%;
+}
+
+.aviso-salir-caja .btn-app {
+  flex: 1 1 0;
+}
+
+.aviso-salir-icono {
+  width: 48px;
+  height: 48px;
+  background: #FEF3C7 url('../imagenes/icon-alert-triangle.svg') center / 24px no-repeat;
+  border-radius: 50%;
+}
+
+.aviso-salir-texto {
+  color: var(--color-dark, #111827);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+}

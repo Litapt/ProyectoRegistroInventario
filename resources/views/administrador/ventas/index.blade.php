@@ -17,7 +17,6 @@
 
 @section('pagina')
     @php
-        $puedeCotizar = auth()->user()->puede('pedidos.gestionar');
         $puedeRegistrarCliente = auth()->user()->puede('clientes.gestionar');
         $metodoElegido = (string) old('metodoPago', $metodosPago->first()?->idMetodoPago);
     @endphp
@@ -256,21 +255,8 @@
 
                         <div class="d-flex flex-column gap-2">
                             <button type="submit" class="btn-app btn-app-primary w-100" id="botonRegistrar" disabled>Registrar venta</button>
-                            <div class="d-flex flex-wrap gap-2">
-                                <button type="submit" class="btn-app btn-app-soft flex-fill botones-cotizacion" id="botonMostrarCotizacion" disabled
-                                        formaction="{{ \App\Support\Ruta::a('ventas.cotizacion.vista') }}" formtarget="marcoImpresion">
-                                    Mostrar cotización
-                                </button>
-                                @if ($puedeCotizar)
-                                    <button type="submit" class="btn-app btn-app-soft flex-fill botones-cotizacion" id="botonConvertirCotizacion" disabled
-                                            formaction="{{ \App\Support\Ruta::a('ventas.cotizacion.store') }}">
-                                        Convertir a cotización
-                                    </button>
-                                @endif
-                            </div>
-                            <p class="field-help text-center m-0 mt-1">
-                                El inventario se actualiza al registrar. Una cotización no descuenta inventario.
-                            </p>
+                            {{-- Las cotizaciones se hacen en la pestaña «Cotizar» (sin límite de existencias) --}}
+                            <p class="field-help text-center m-0 mt-1">El inventario se actualiza al registrar.</p>
                         </div>
                     </div>
                 </section>

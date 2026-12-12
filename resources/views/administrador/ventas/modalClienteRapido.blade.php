@@ -25,7 +25,8 @@
                 <div>
                     <label for="clienteRapidoTelefono" class="field-label-app">Teléfono</label>
                     <input type="tel" id="clienteRapidoTelefono" name="telefono" maxlength="20" required
-                           class="form-control input-app" placeholder="Ej. 613 123 4567">
+                           data-formato="telefono" inputmode="numeric" autocomplete="off"
+                           class="form-control input-app" placeholder="(612) 123-4567">
                 </div>
                 <div>
                     <label for="clienteRapidoCorreo" class="field-label-app">Correo <span class="field-help">(opcional)</span></label>

@@ -7,6 +7,7 @@
     $activo = $activo ?? '';
     $enlaces = [
         ['clave' => 'venta', 'texto' => 'Nueva venta', 'ruta' => route('cajero.inicio')],
+        ['clave' => 'cotizar', 'texto' => 'Cotizar', 'ruta' => route('cajero.ventas.cotizar')],
         ['clave' => 'ventas', 'texto' => 'Ventas', 'ruta' => route('cajero.ventas.consultar')],
         ['clave' => 'cotizaciones', 'texto' => 'Cotizaciones', 'ruta' => route('cajero.ventas.cotizaciones')],
         ['clave' => 'pedidos', 'texto' => 'Pedidos', 'ruta' => route('cajero.pedidos.index')],

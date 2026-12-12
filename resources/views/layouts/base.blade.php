@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
     {{-- Fotos de los productos (miniaturas y foto en grande): se usan en varias pantallas --}}
     <link rel="stylesheet" href="{{ asset('css/fotoProducto.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/registroActivo.css') }}">
     @stack('estilos')
 </head>
 <body class="@yield('clase-body')">
@@ -55,6 +56,10 @@
     <script src="{{ asset('javascript/fotoProducto.js') }}"></script>
     {{-- Teléfonos, códigos y números: marca en rojo lo que el servidor rechazaría --}}
     <script src="{{ asset('javascript/filtrosEscritura.js') }}"></script>
+    @auth
+        {{-- "Tienes un registro activo, ¿Seguro que desea salir?" (sólo con sesión iniciada) --}}
+        <script src="{{ asset('javascript/registroActivo.js') }}"></script>
+    @endauth
     @stack('scripts')
 </body>
 </html>

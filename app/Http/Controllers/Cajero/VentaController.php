@@ -30,7 +30,8 @@ class VentaController extends VentasDelAdministrador
 {
     // El vendedor hereda este controlador y cambia sólo esto
     protected const VISTA_COTIZACIONES = 'cajero.ventas.cotizaciones';
-    protected const DESPUES_DE_COTIZAR = 'cajero.inicio';
+    protected const VISTA_COTIZAR = 'cajero.cotizar';
+    protected const DESPUES_DE_COTIZAR = 'cajero.ventas.cotizar';
 
     /* Sólo las suyas (lo usan Consultar y Cotizaciones del administrador) */
     protected function soloDe(Request $request): ?int

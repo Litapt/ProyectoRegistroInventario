@@ -52,6 +52,7 @@
     guardar.textContent = 'Guardar cambios';
     campo('clienteNombre').value = datos.nombre || '';
     campo('clienteTelefono').value = datos.telefono || '';
+    FiltrosEscritura.acomodar(campo('clienteTelefono')); // los teléfonos viejos se ven como (612) 123-4567
     campo('clienteCorreo').value = datos.correo || '';
     campo('clienteRfc').value = datos.rfc || '';
     campo('clienteDireccion').value = datos.direccion || '';

@@ -7,6 +7,7 @@
     $enlaces = [
         ['clave' => 'pedidos', 'texto' => 'Mis pedidos', 'ruta' => route('vendedor.inicio')],
         ['clave' => 'nuevo', 'texto' => 'Registrar pedido', 'ruta' => route('vendedor.pedidos.create')],
+        ['clave' => 'cotizar', 'texto' => 'Cotizar', 'ruta' => route('vendedor.ventas.cotizar')],
         ['clave' => 'cotizaciones', 'texto' => 'Cotizaciones', 'ruta' => route('vendedor.ventas.cotizaciones')],
         ['clave' => 'solicitudes', 'texto' => 'Consultar solicitudes', 'ruta' => route('vendedor.solicitudes.index')],
     ];

@@ -12,7 +12,7 @@
 --}}
 <div class="modal fade modal-app" id="modalAutorizacion" tabindex="-1" aria-labelledby="autorizacionTitulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form method="post" action="" class="modal-content" id="formAutorizacion" autocomplete="off">
+        <form method="post" action="" class="modal-content" id="formAutorizacion" autocomplete="off" data-sin-aviso>
             @csrf
             @method('PATCH')
             <div class="modal-body d-flex flex-column gap-3">

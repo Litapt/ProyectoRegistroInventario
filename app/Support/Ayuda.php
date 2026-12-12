@@ -106,6 +106,8 @@ class Ayuda
             ],
             'preguntas' => [
                 ['pregunta' => '¿Puedo borrar un producto o un usuario?', 'respuesta' => 'No se borran: se desactivan. Así no se pierde el historial de ventas y movimientos, y se pueden volver a activar.'],
+                ['pregunta' => '¿Cómo hago una cotización?', 'respuesta' => 'En Ventas → «Cotizar». Ahí no hay límite de existencias: puedes cotizar más piezas de las que hay y productos agotados. «Mostrar cotización» sólo la imprime; «Convertir a cotización» la guarda con folio.'],
+                ['pregunta' => '¿Por qué me pregunta «Tienes un registro activo»?', 'respuesta' => 'Porque estabas llenando algo (una venta, un cliente, un producto…) y lo ibas a dejar. Si eliges salir, lo escrito se borra; si no, te quedas donde estabas.'],
                 ['pregunta' => '¿Dónde veo quién hizo un cambio?', 'respuesta' => 'Cada movimiento guarda quién lo hizo y, si hizo falta, quién lo autorizó. Lo ves en el detalle de la venta, del ajuste o de la solicitud.'],
                 ['pregunta' => '¿Cómo imprimo lo que vendí en el día?', 'respuesta' => 'En Ventas → Consultar ventas usa «Imprimir mis ventas del día». Lo autoriza un gerente o administrador con su correo y contraseña.'],
                 ['pregunta' => 'Un trabajador olvidó su contraseña', 'respuesta' => 'Él mismo la puede cambiar con «¿Olvidaste tu contraseña?» en el inicio de sesión (le llega un código a su correo). Si no le llega, en Usuarios edítalo y escríbele una contraseña nueva.'],
@@ -200,7 +202,7 @@ class Ayuda
                 self::CAMINO_PEDIDO,
             ],
             'preguntas' => [
-                ['pregunta' => '¿Puedo hacer cotizaciones?', 'respuesta' => 'Sí, sin permiso. Sólo si llevan descuento necesitas la autorización del gerente.'],
+                ['pregunta' => '¿Puedo hacer cotizaciones?', 'respuesta' => 'Sí, en «Cotizar», sin permiso y sin límite de existencias (también productos agotados). Sólo si llevan descuento necesitas la autorización del gerente.'],
                 ['pregunta' => '¿Por qué no veo las ventas de otros cajeros?', 'respuesta' => 'Cada cajero ve sólo sus ventas, cotizaciones y pedidos cobrados. Los gerentes y administradores ven todo.'],
                 ['pregunta' => 'Me equivoqué en una venta, ¿qué hago?', 'respuesta' => 'Busca la venta en «Ventas» y usa devolución o cancelación: te pedirá la autorización del gerente.'],
             ],
@@ -257,7 +259,7 @@ class Ayuda
                 self::CAMINO_PEDIDO,
             ],
             'preguntas' => [
-                ['pregunta' => '¿Puedo hacer cotizaciones?', 'respuesta' => 'Sí, en «Cotizaciones». El cliente puede regresar con el folio y la conviertes en pedido.'],
+                ['pregunta' => '¿Puedo hacer cotizaciones?', 'respuesta' => 'Sí, en «Cotizar»: puedes poner más piezas de las que hay, y también productos agotados. Las guardadas están en «Cotizaciones»; el cliente puede regresar con el folio y la conviertes en pedido.'],
                 ['pregunta' => '¿Cuándo se descuenta el inventario?', 'respuesta' => 'Hasta que el cajero cobra el pedido. Mandarlo al almacén no descuenta nada.'],
             ],
         ];

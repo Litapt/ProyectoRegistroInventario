@@ -30,6 +30,9 @@ use Illuminate\View\View;
 */
 class VentaController extends Controller
 {
+    // Pantalla "Cotizar" (el cajero y el vendedor la cambian por la suya)
+    protected const VISTA_COTIZAR = 'administrador.ventas.cotizar';
+
     /* Pestaña "Registrar venta" */
     public function index(Request $request): View
     {
@@ -440,14 +443,34 @@ class VentaController extends Controller
         ]);
     }
 
+    /*
+        Pantalla "Cotizar": como Registrar venta, pero sin límite de existencias (se pueden cotizar
+        más piezas de las que hay, y también productos agotados) y sólo con los botones de cotización.
+        Una cotización no aparta mercancía ni toca el inventario.
+    */
+    public function cotizar(Request $request): View
+    {
+        // Si regresó con errores, se vuelve a armar con lo que se había elegido
+        $idCliente = old('cliente');
+        $cliente = $idCliente ? Cliente::activos()->find((int) $idCliente) : null;
+
+        return view(static::VISTA_COTIZAR, [
+            'iva' => (float) Configuracion::valor('iva', '16'),
+            'carritoAnterior' => RegistroVenta::carritoDesde(old('productos')),
+            'clienteAnterior' => $cliente ? $this->datosCliente($cliente) : null,
+            'descuentoAnterior' => old('descuento'),
+            'cotizacionGuardada' => session('cotizacionGuardada') ? Pedido::with('cliente')->find(session('cotizacionGuardada')) : null,
+        ]);
+    }
+
     /* Botón "Convertir a cotización": se guarda con folio y se abre para imprimir */
     public function guardarCotizacion(Request $request): RedirectResponse
     {
         $datos = RegistroVenta::validar($request, false);
         $cotizacion = RegistroVenta::guardarCotizacion($datos, $request->user());
 
-        // Se queda en Ventas (sin cambiar de página); desde el aviso se imprime directo
-        return redirect()->to(\App\Support\Ruta::a('ventas.index'))
+        // Se queda en Cotizar (sin cambiar de página); desde el aviso se imprime directo
+        return redirect()->to(\App\Support\Ruta::a('ventas.cotizar'))
             ->with('alerta', ['success', "Cotización {$cotizacion->folio} guardada por " . Producto::formatoPrecio($cotizacion->total)
                 . '. Vale hasta el ' . $cotizacion->vigencia->format('d/m/Y') . '. La encuentras en la pestaña «Cotizaciones».'])
             ->with('cotizacionGuardada', $cotizacion->idPedido);
@@ -575,7 +598,7 @@ class VentaController extends Controller
         }
     }
 
-    private function datosCliente(Cliente $cliente): array
+    protected function datosCliente(Cliente $cliente): array
     {
         return [
             'id' => $cliente->idCliente,

@@ -5,7 +5,7 @@
 
     Usa el mismo javascript/administrador/ventas.js que "Registrar venta". El descuento pide la
     autorización de un gerente o administrador (javascript/vendedor/pedido.js; el servidor también lo revisa).
-    También hace cotizaciones: "Mostrar cotización" (sólo imprime) y "Convertir a cotización" (la guarda).
+    Las cotizaciones se hacen aparte, en "Cotizar" (vendedor/cotizar.blade.php), sin límite de existencias.
 --}}
 @extends('layouts.barraSuperior')
 
@@ -204,19 +204,8 @@
                             <button type="submit" class="btn-app btn-app-primary w-100" id="botonRegistrar" disabled>
                                 {{ $pedido ? 'Guardar cambios' : 'Mandar al almacén' }}
                             </button>
-                            @unless ($pedido)
-                                <div class="d-flex flex-wrap gap-2">
-                                    <button type="submit" class="btn-app btn-app-soft flex-fill botones-cotizacion" id="botonMostrarCotizacion" disabled
-                                            formaction="{{ route('vendedor.ventas.cotizacion.vista') }}" formtarget="marcoImpresion">
-                                        Mostrar cotización
-                                    </button>
-                                    <button type="submit" class="btn-app btn-app-soft flex-fill botones-cotizacion" id="botonConvertirCotizacion" disabled
-                                            formaction="{{ route('vendedor.ventas.cotizacion.store') }}">
-                                        Convertir a cotización
-                                    </button>
-                                </div>
-                            @endunless
-                            <p class="field-help text-center m-0 mt-1">El inventario se descuenta cuando la caja cobra el pedido. Una cotización no lo toca.</p>
+                            {{-- Las cotizaciones se hacen en «Cotizar» (sin límite de existencias) --}}
+                            <p class="field-help text-center m-0 mt-1">El inventario se descuenta cuando la caja cobra el pedido.</p>
                         </div>
                     </div>
                 </section>

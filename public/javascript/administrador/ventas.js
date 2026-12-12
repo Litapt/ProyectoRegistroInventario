@@ -1,6 +1,8 @@
 // Ventas · Registrar venta (administrador y gerente) y Registrar pedido (cajero).
 // Maneja el cliente elegido, la lista de productos y las cuentas que se ven en pantalla.
 // En la pantalla del cajero no hay descuento ni forma de pago: esas partes se saltan si no existen.
+// En la pantalla "Cotizar" (data-modo="cotizar") no hay límite de existencias: se pueden cotizar
+// más piezas de las que hay y también productos agotados (hasta 9 999, lo que acepta el servidor).
 // IMPORTANTE: las cuentas son las mismas que App\Support\CalculoVenta (PHP). El servidor
 // vuelve a calcular todo al guardar; si no coincide con lo que se vio aquí, avisa.
 (function () {
@@ -10,6 +12,10 @@
   }
 
   const $ = function (id) { return document.getElementById(id); };
+  const cotizando = form.dataset.modo === 'cotizar';
+  const MAXIMO_COTIZAR = 9999; // igual que RegistroVenta::validar
+  // Lo más que se puede poner de un producto
+  const tope = function (p) { return cotizando ? MAXIMO_COTIZAR : p.existencia; };
   const token = form.querySelector('input[name=_token]').value;
 
   const estado = {
@@ -74,7 +80,14 @@
       const tdNombre = elemento('td');
       tdNombre.appendChild(elemento('div', 'cell-main', p.nombre));
       if (p.detalle) { tdNombre.appendChild(elemento('div', 'cell-sub', p.detalle)); }
-      if (p.cantidad >= p.existencia) {
+      if (cotizando) {
+        // Sólo informa: cotizar más de lo que hay está permitido
+        if (p.cantidad > p.existencia) {
+          tdNombre.appendChild(elemento('div', 'cell-sub', p.existencia > 0
+            ? 'En existencia: ' + p.existencia + ' ' + (p.unidad || 'pza')
+            : 'Agotado por ahora'));
+        }
+      } else if (p.cantidad >= p.existencia) {
         tdNombre.appendChild(elemento('div', 'aviso-stock', 'Es todo lo que hay (' + p.existencia + ' ' + (p.unidad || 'pza') + ')'));
       }
       tr.appendChild(tdNombre);
@@ -89,7 +102,7 @@
       const entrada = elemento('input');
       entrada.type = 'number';
       entrada.min = 1;
-      entrada.max = p.existencia;
+      entrada.max = tope(p);
       entrada.value = p.cantidad;
       entrada.setAttribute('aria-label', 'Cantidad de ' + p.nombre);
       entrada.addEventListener('change', function () { cambiarCantidad(p.id, parseInt(entrada.value, 10)); });
@@ -97,7 +110,7 @@
       const mas = elemento('button', '', '+');
       mas.type = 'button';
       mas.setAttribute('aria-label', 'Una pieza más de ' + p.nombre);
-      mas.disabled = p.cantidad >= p.existencia;
+      mas.disabled = p.cantidad >= tope(p);
       mas.addEventListener('click', function () { cambiarCantidad(p.id, p.cantidad + 1); });
       control.append(menos, entrada, mas);
       tdCantidad.appendChild(control);
@@ -147,7 +160,9 @@
     avisarCuentas(c.total);
 
     const vacio = productos === 0;
-    $('botonRegistrar').disabled = vacio;
+    // Con productos o cliente elegido es un registro activo: avisa antes de salir (javascript/registroActivo.js)
+    form.dataset.registroActivo = (!vacio || estado.cliente) ? '1' : '';
+    if ($('botonRegistrar')) { $('botonRegistrar').disabled = vacio; } // "Cotizar" no lo tiene
     form.querySelectorAll('.botones-cotizacion').forEach(function (b) { b.disabled = vacio; });
   }
 
@@ -217,6 +232,7 @@
   }
 
   function pintarCliente() {
+    form.dataset.registroActivo = (estado.carrito.length || estado.cliente) ? '1' : '';
     const hay = !!estado.cliente;
     $('clienteElegido').classList.toggle('d-none', !hay);
     $('clienteBuscador').classList.toggle('d-none', hay);
@@ -235,7 +251,7 @@
     const ya = estado.carrito.find(function (x) { return x.id === p.id; });
     if (ya) {
       cambiarCantidad(p.id, ya.cantidad + 1);
-    } else if (p.existencia > 0) {
+    } else if (p.existencia > 0 || cotizando) {
       estado.carrito.push(Object.assign({}, p, { cantidad: 1 }));
       pintarCarrito();
     }
@@ -245,7 +261,7 @@
     const p = estado.carrito.find(function (x) { return x.id === id; });
     if (!p) { return; }
     if (!Number.isFinite(cantidad) || cantidad < 1) { cantidad = 1; }
-    p.cantidad = Math.min(cantidad, p.existencia);
+    p.cantidad = Math.min(cantidad, tope(p));
     pintarCarrito();
   }
 
@@ -376,7 +392,7 @@
     },
     derecha: function (p) { return dinero(Math.round(p.precio * 100)); },
     foto: function (p) { return p.imagen; },
-    deshabilitado: function (p) { return p.existencia < 1; },
+    deshabilitado: function (p) { return p.existencia < 1 && !cotizando; },
     elegir: agregarProducto
   });
 
@@ -483,7 +499,12 @@
       errores.classList.add('d-none');
       // Lo que se buscó sirve de nombre o teléfono
       const buscado = $('buscarCliente').value.trim();
-      if (/\d{4,}/.test(buscado)) { $('clienteRapidoTelefono').value = buscado; } else { $('clienteRapidoNombre').value = buscado; }
+      if (/\d{4,}/.test(buscado)) {
+        $('clienteRapidoTelefono').value = buscado;
+        FiltrosEscritura.acomodar($('clienteRapidoTelefono'));
+      } else {
+        $('clienteRapidoNombre').value = buscado;
+      }
     });
     modal.addEventListener('shown.bs.modal', function () { $('clienteRapidoNombre').focus(); });
 

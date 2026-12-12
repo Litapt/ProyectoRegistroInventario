@@ -132,7 +132,7 @@ test('cancela sus pedidos pendientes con motivo', function () {
 test('cotizaciones: sin permiso, con descuento con autorización, y "Hacer pedido"', function () {
     $this->post(route('vendedor.ventas.cotizacion.store'), [
         'cliente' => $this->cliente->idCliente, 'productos' => [['id' => $this->balatas->idProducto, 'cantidad' => 1]],
-    ])->assertSessionHasNoErrors()->assertRedirect(route('vendedor.pedidos.create'));
+    ])->assertSessionHasNoErrors()->assertRedirect(route('vendedor.ventas.cotizar'));
     $cotizacion = Pedido::where('tipoPedido', Pedido::COTIZACION)->first();
 
     $this->post(route('vendedor.ventas.cotizacion.store'), ['productos' => [['id' => $this->balatas->idProducto, 'cantidad' => 1]], 'descuento' => 5])

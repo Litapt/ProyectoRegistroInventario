@@ -44,7 +44,8 @@
                     <div class="col-md-6">
                         <label for="clienteTelefono" class="field-label-app">Teléfono</label>
                         <input type="tel" id="clienteTelefono" name="telefono" value="{{ old('telefono') }}" maxlength="20" required
-                               class="form-control input-app @error('telefono') is-invalid @enderror" placeholder="Ej. 613 123 4567">
+                               data-formato="telefono" inputmode="numeric" autocomplete="off"
+                               class="form-control input-app @error('telefono') is-invalid @enderror" placeholder="(612) 123-4567">
                     </div>
                     <div class="col-md-6">
                         <label for="clienteCorreo" class="field-label-app">Correo <span class="field-help">(opcional)</span></label>

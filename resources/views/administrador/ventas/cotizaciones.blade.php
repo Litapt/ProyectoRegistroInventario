@@ -105,7 +105,7 @@
                                 @if ($buscar !== '')
                                     Ninguna cotización coincide con «{{ $buscar }}».
                                 @else
-                                    {{ $verCobradas ? 'Todavía no se ha cobrado ninguna cotización.' : 'No hay cotizaciones pendientes. Se guardan con «Convertir a cotización» en Registrar venta.' }}
+                                    {{ $verCobradas ? 'Todavía no se ha cobrado ninguna cotización.' : 'No hay cotizaciones pendientes. Se hacen en la pestaña «Cotizar».' }}
                                 @endif
                             </td>
                         </tr>
