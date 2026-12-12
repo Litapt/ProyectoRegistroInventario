@@ -107,6 +107,9 @@ class Ayuda
             'preguntas' => [
                 ['pregunta' => '¿Puedo borrar un producto o un usuario?', 'respuesta' => 'No se borran: se desactivan. Así no se pierde el historial de ventas y movimientos, y se pueden volver a activar.'],
                 ['pregunta' => '¿Cómo hago una cotización?', 'respuesta' => 'En Ventas → «Cotizar». Ahí no hay límite de existencias: puedes cotizar más piezas de las que hay y productos agotados. «Mostrar cotización» sólo la imprime; «Convertir a cotización» la guarda con folio.'],
+                ['pregunta' => '¿Hasta cuándo se puede devolver o cancelar una venta?', 'respuesta' => 'Hasta 30 días después de la venta (el administrador lo cambia en Configuración → Ventas). Pasado ese plazo, los botones «Devolución» y «Cancelar» se ven apagados y nadie puede hacerlo.'],
+                ['pregunta' => '¿Cuánto debe pagar un cliente que «paga una parte»?', 'respuesta' => 'Por lo menos el 15 % del total; el resto queda a su cuenta y lo va abonando.'],
+                ['pregunta' => '¿Dónde salen los datos para que el cliente transfiera?', 'respuesta' => 'Al elegir «Transferencia» como método de pago aparecen el banco y el titular. El administrador los escribe en Configuración → Datos de la tienda.'],
                 ['pregunta' => '¿Por qué me pregunta «Tienes un registro activo»?', 'respuesta' => 'Porque estabas llenando algo (una venta, un cliente, un producto…) y lo ibas a dejar. Si eliges salir, lo escrito se borra; si no, te quedas donde estabas.'],
                 ['pregunta' => '¿Dónde veo quién hizo un cambio?', 'respuesta' => 'Cada movimiento guarda quién lo hizo y, si hizo falta, quién lo autorizó. Lo ves en el detalle de la venta, del ajuste o de la solicitud.'],
                 ['pregunta' => '¿Cómo imprimo lo que vendí en el día?', 'respuesta' => 'En Ventas → Consultar ventas usa «Imprimir mis ventas del día». Lo autoriza un gerente o administrador con su correo y contraseña.'],

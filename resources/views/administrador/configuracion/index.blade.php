@@ -109,6 +109,21 @@
                             <input type="text" id="cfgPie" name="pie" maxlength="200" value="{{ old('pie', $v('tienda.textoComprobante')) }}"
                                    class="form-control input-app @error('pie', 'tienda') is-invalid @enderror" placeholder="¡Gracias por su compra!">
                         </div>
+                        {{-- Se muestran en Registrar venta / Nueva venta al elegir "Transferencia" --}}
+                        <div class="col-12">
+                            <span class="field-label-app d-block">Datos para transferencia <span class="field-help">(opcional)</span></span>
+                            <p class="field-help m-0">Se le muestran a quien cobra cuando el cliente paga con «Transferencia».</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="cfgBanco" class="field-label-app">Banco</label>
+                            <input type="text" id="cfgBanco" name="banco" maxlength="60" value="{{ old('banco', $v('tienda.banco')) }}"
+                                   class="form-control input-app @error('banco', 'tienda') is-invalid @enderror" placeholder="Ej. BBVA">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="cfgTitular" class="field-label-app">Titular de la cuenta</label>
+                            <input type="text" id="cfgTitular" name="titular" maxlength="120" value="{{ old('titular', $v('tienda.titular')) }}"
+                                   class="form-control input-app @error('titular', 'tienda') is-invalid @enderror" placeholder="Nombre como aparece en el banco">
+                        </div>
                     </div>
                     <p class="field-help m-0">Estos datos identifican tu negocio ante tus clientes: salen arriba, en el ticket y en las cotizaciones.</p>
 
@@ -192,6 +207,15 @@
                                        class="form-control input-app @error('fondoCaja', 'ventas') is-invalid @enderror">
                             </div>
                             <p class="field-help m-0 mt-1">Con cuánto abre el cajero su turno. Si cuenta otra cantidad, lo autoriza un gerente o administrador.</p>
+
+                            <label for="cfgDiasDevolucion" class="field-label-app mt-3">Días para devolver o cancelar</label>
+                            <div class="input-group">
+                                <input type="number" id="cfgDiasDevolucion" name="diasDevolucion" min="1" max="365" step="1" required
+                                       value="{{ old('diasDevolucion', $v('diasDevolucion', (string) \App\Models\Venta::DIAS_DEVOLUCION_POR_DEFECTO)) }}"
+                                       class="form-control input-app @error('diasDevolucion', 'ventas') is-invalid @enderror">
+                                <span class="input-group-text input-suffix">días</span>
+                            </div>
+                            <p class="field-help m-0 mt-1">Después de estos días, contados desde la venta, nadie puede devolverla ni cancelarla.</p>
                         </div>
                         <div class="col-md-6">
                             <span class="field-label-app d-block">Formato de folio</span>

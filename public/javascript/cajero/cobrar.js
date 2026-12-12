@@ -15,6 +15,14 @@
     return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null;
   };
   const total = aCentavos(form.dataset.total) || 0;
+  // Si paga una parte, lo mínimo es el 15 % del total (igual que RegistroVenta::anticipoMinimo)
+  const ANTICIPO_MINIMO = 15;
+  const minimo = Math.ceil(total * ANTICIPO_MINIMO / 100);
+  const parteInsuficiente = () => {
+    if (!esCredito()) { return false; }
+    const parte = aCentavos($('pagoInicial').value);
+    return parte === null || parte < minimo;
+  };
 
   const esCredito = () => {
     const opcion = form.querySelector('input[name="condicion"]:checked');
@@ -39,9 +47,13 @@
       $('bloquePagoInicial').classList.toggle('d-none', !esCredito());
       if (esCredito()) {
         const parte = aCentavos($('pagoInicial').value);
-        $('ayudaPagoInicial').textContent = parte !== null && parte >= total
-          ? 'Paga todo: se registra como pagada.'
-          : 'Queda debiendo ' + dinero(total - (parte || 0)) + '.';
+        $('pagoInicial').placeholder = (minimo / 100).toFixed(2);
+        const corto = parteInsuficiente();
+        $('ayudaPagoInicial').textContent = corto
+          ? 'Debe pagar al menos el ' + ANTICIPO_MINIMO + ' % del total: ' + dinero(minimo) + '.'
+          : (parte >= total ? 'Paga todo: se registra como pagada.' : 'Queda debiendo ' + dinero(total - parte) + '.');
+        $('ayudaPagoInicial').classList.toggle('text-danger', corto);
+        if (!corto) { $('pagoInicial').classList.remove('is-invalid'); }
       }
     }
 
@@ -76,6 +88,13 @@
   });
 
   form.addEventListener('submit', function (e) {
+    // Si paga una parte, por lo menos el 15 %
+    if (parteInsuficiente()) {
+      e.preventDefault();
+      $('pagoInicial').classList.add('is-invalid');
+      $('pagoInicial').focus();
+      return;
+    }
     // En efectivo, que alcance lo recibido
     if (esEfectivo()) {
       const recibido = aCentavos($('recibido').value);

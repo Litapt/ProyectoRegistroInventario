@@ -48,9 +48,15 @@ test('pagar una parte deja la venta a crédito con su saldo', function () {
         ->and($this->balatas->refresh()->existencia)->toBe(9);   // la mercancía sí sale
 });
 
-test('se puede dejar todo pendiente (sin anticipo)', function () {
-    ventaCredito($this, ['pagoInicial' => '0'])->assertSessionHasNoErrors();
-    expect(Venta::first()->pagos()->count())->toBe(0)->and(Venta::first()->saldo())->toBe(1160.0);
+test('si paga una parte, deja por lo menos el 15 % del total', function () {
+    // 15 % de 1160 = 174
+    ventaCredito($this, ['pagoInicial' => '0'])->assertSessionHasErrors(['condicion' => 'Si paga una parte, debe dejar al menos el 15 % del total: $174.00.']);
+    ventaCredito($this, ['pagoInicial' => '1'])->assertSessionHasErrors('condicion');
+    ventaCredito($this, ['pagoInicial' => '173.99'])->assertSessionHasErrors('condicion');
+    expect(Venta::count())->toBe(0)->and($this->balatas->refresh()->existencia)->toBe(10);
+
+    ventaCredito($this, ['pagoInicial' => '174'])->assertSessionHasNoErrors();
+    expect(Venta::first()->pagado())->toBe(174.0)->and(Venta::first()->saldo())->toBe(986.0);
 });
 
 test('sin cliente registrado no se puede dejar saldo', function () {

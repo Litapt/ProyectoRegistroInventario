@@ -118,6 +118,9 @@
                             $esperando = $venta ? ($pendientesPorVenta[$venta->idVenta] ?? collect()) : collect();
                             $puedePedir = $venta && !$venta->estaCancelada();
                             $paraDevolver = $puedePedir && !$venta->tieneSaldo() ? $venta->datosParaDevolucion() : null;
+                            // Pasado el plazo de Configuración (30 días si no se ha cambiado) ya no se puede pedir
+                            $enPlazo = $venta?->dentroDelPlazo() ?? false;
+                            $fueraDePlazo = 'Pasaron más de ' . \App\Models\Venta::diasParaDevolver() . ' días desde la venta';
                         @endphp
                         <tr>
                             <td class="text-nowrap fw-semibold text-dark">
@@ -174,7 +177,7 @@
                                         </button>
                                     @elseif ($puedePedir)
                                         @if ($paraDevolver && count($paraDevolver['renglones']) > 0)
-                                            <button type="button" class="btn-app btn-app-soft btn-app-sm"
+                                            <button type="button" class="btn-app btn-app-soft btn-app-sm" @disabled(!$enPlazo) @unless ($enPlazo) title="{{ $fueraDePlazo }}" @endunless
                                                     data-bs-toggle="modal" data-bs-target="#modalDevolucion"
                                                     data-url="{{ route('vendedor.ventas.devolucion', $venta) }}"
                                                     data-devolucion="{{ json_encode($paraDevolver) }}">
@@ -182,7 +185,7 @@
                                             </button>
                                         @endif
                                         @unless ($esperando->contains('tipoSolicitud', \App\Models\Solicitud::CANCELAR_VENTA))
-                                            <button type="button" class="btn-app btn-app-outline btn-app-sm text-danger"
+                                            <button type="button" class="btn-app btn-app-outline btn-app-sm text-danger" @disabled(!$enPlazo) @unless ($enPlazo) title="{{ $fueraDePlazo }}" @endunless
                                                     data-bs-toggle="modal" data-bs-target="#modalCancelarVenta"
                                                     data-url="{{ route('vendedor.ventas.cancelar', $venta) }}"
                                                     data-folio="{{ $venta->folio }}"

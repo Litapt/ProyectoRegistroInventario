@@ -224,6 +224,7 @@
                                     <option value="{{ $metodo->idMetodoPago }}" @selected($metodoElegido === (string) $metodo->idMetodoPago)>{{ $metodo->nombre }}</option>
                                 @endforeach
                             </select>
+                            @include('compartido.datosTransferencia', ['metodosPago' => $metodosPago])
                         </div>
 
                         {{-- Pagar todo o dejar saldo pendiente (sólo con cliente registrado) --}}

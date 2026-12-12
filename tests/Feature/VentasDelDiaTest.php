@@ -48,7 +48,7 @@ test('el administrador imprime SUS ventas del día con totales por método de pa
     $tarjeta = ventaDelTrabajador($this, $this->admin, ['metodoPago' => $this->tarjeta]);
     $cancelada = ventaDelTrabajador($this, $this->admin);
     \App\Support\RegistroVenta::cancelarVenta($cancelada, Motivo::de(Motivo::CANCELACION)->value('idMotivo'), null, $this->admin, $this->gerente);
-    $credito = ventaDelTrabajador($this, $this->admin, ['cliente' => $this->cliente->idCliente, 'condicion' => 'CREDITO', 'pagoInicial' => 160.0]);
+    $credito = ventaDelTrabajador($this, $this->admin, ['cliente' => $this->cliente->idCliente, 'condicion' => 'CREDITO', 'pagoInicial' => 174.0]);   // el 15 % mínimo
     $ajena = ventaDelTrabajador($this, $this->cajero);
     $ayer = ventaDelTrabajador($this, $this->admin);
     $ayer->forceFill(['fechaVenta' => now()->subDay()])->save();
@@ -63,14 +63,15 @@ test('el administrador imprime SUS ventas del día con totales por método de pa
         ->assertDontSee($ajena->folio)->assertDontSee($ayer->folio)
         ->assertSee('Ventas (3)')
         ->assertSee('$3,480.00')        // vendido: 1160 × 3 (sin la cancelada)
-        ->assertSee('Debe $1,000.00')
-        ->assertSee('$1,320.00')        // efectivo cobrado: 1160 + 160 de anticipo
+        ->assertSee('Debe $986.00')
+        ->assertSee('$1,334.00')        // efectivo cobrado: 1160 + 174 de anticipo
         ->assertSee('Autorizó');
 });
 
 test('incluye los abonos que cobró ese día y descuenta las devoluciones', function () {
-    $credito = ventaDelTrabajador($this, $this->admin, ['cliente' => $this->cliente->idCliente, 'condicion' => 'CREDITO', 'pagoInicial' => 0.0]);
+    $credito = ventaDelTrabajador($this, $this->admin, ['cliente' => $this->cliente->idCliente, 'condicion' => 'CREDITO', 'pagoInicial' => 174.0]);
     $credito->forceFill(['fechaVenta' => now()->subDays(3)])->save();
+    $credito->pagos()->update(['fechaPago' => now()->subDays(3)]);   // su anticipo también fue ese día
     \App\Support\RegistroVenta::abonar($credito, 500, $this->efectivo, $this->admin);
 
     $venta = ventaDelTrabajador($this, $this->admin, ['pedidos' => [$this->balatas->idProducto => 2]]);

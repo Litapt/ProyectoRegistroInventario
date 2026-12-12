@@ -126,7 +126,8 @@ class SolicitudesVendedor
                     throw ValidationException::withMessages(['solicitud' => "La solicitud {$solicitud->folio} ya se había resuelto."]);
                 }
 
-                RegistroVenta::cancelarVenta($solicitud->venta, (int) $solicitud->fk_idMotivo, $solicitud->comentario, $solicitante, $responsable);
+                // Se pidió dentro del plazo: aunque se apruebe después, se respeta
+                RegistroVenta::cancelarVenta($solicitud->venta, (int) $solicitud->fk_idMotivo, $solicitud->comentario, $solicitante, $responsable, false);
 
                 $solicitud->fill([
                     'estado' => Solicitud::APROBADA,
@@ -167,6 +168,10 @@ class SolicitudesVendedor
     {
         if ($venta->estaCancelada()) {
             throw ValidationException::withMessages([$campo => "La venta {$venta->folio} ya está cancelada."]);
+        }
+        // Pasado el plazo de Configuración (30 días si no se ha cambiado), ya no se puede pedir
+        if (!$venta->dentroDelPlazo()) {
+            throw ValidationException::withMessages([$campo => $venta->mensajeFueraDePlazo()]);
         }
     }
 

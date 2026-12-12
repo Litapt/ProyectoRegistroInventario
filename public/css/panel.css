@@ -542,6 +542,9 @@ body.admin-body {
   border: 1px solid var(--c-border);
   border-radius: 8px;
   overflow: hidden;
+  /* Con muchos resultados (ej. "Consultar producto" muestra todos), se recorre dentro de la lista */
+  max-height: 420px;
+  overflow-y: auto;
 }
 
 .result-item {

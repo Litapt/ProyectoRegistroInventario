@@ -166,6 +166,35 @@ class Venta extends Model
         ];
     }
 
+    // ---------- Plazo para devolver o cancelar (Configuración → Ventas; si no se ha guardado, 30 días) ----------
+
+    public const DIAS_DEVOLUCION_POR_DEFECTO = 30;
+
+    public static function diasParaDevolver(): int
+    {
+        $dias = (int) Configuracion::valor('diasDevolucion', (string) self::DIAS_DEVOLUCION_POR_DEFECTO);
+
+        return $dias > 0 ? $dias : self::DIAS_DEVOLUCION_POR_DEFECTO;
+    }
+
+    /* Último momento en que se puede devolver o cancelar: todo el día número N después de la venta */
+    public function limiteDevolucion(): \Carbon\CarbonInterface
+    {
+        return $this->fechaVenta->copy()->addDays(self::diasParaDevolver())->endOfDay();
+    }
+
+    /* ¿Todavía se puede pedir una devolución o una cancelación? Pasado el plazo, nadie puede */
+    public function dentroDelPlazo(): bool
+    {
+        return now()->lessThanOrEqualTo($this->limiteDevolucion());
+    }
+
+    public function mensajeFueraDePlazo(): string
+    {
+        return "La venta {$this->folio} es del " . $this->fechaVenta->format('d/m/Y')
+            . ': ya pasaron más de ' . self::diasParaDevolver() . ' días, así que ya no se puede devolver ni cancelar.';
+    }
+
     public function estaCancelada(): bool
     {
         return $this->estadoVenta === self::CANCELADA;

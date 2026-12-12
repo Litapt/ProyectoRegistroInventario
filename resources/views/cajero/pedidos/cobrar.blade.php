@@ -153,6 +153,7 @@
                                 <option value="{{ $metodo->idMetodoPago }}" @selected($metodoElegido === (string) $metodo->idMetodoPago)>{{ $metodo->nombre }}</option>
                             @endforeach
                         </select>
+                        @include('compartido.datosTransferencia', ['metodosPago' => $metodosPago])
                     </div>
 
                     @if ($pedido->cliente)

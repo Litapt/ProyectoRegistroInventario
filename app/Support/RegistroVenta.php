@@ -27,6 +27,15 @@ use Illuminate\Validation\ValidationException;
 */
 class RegistroVenta
 {
+    // Lo mínimo que se paga al momento si el cliente "paga una parte" (%)
+    public const ANTICIPO_MINIMO = 15;
+
+    /* El anticipo mínimo en pesos: el 15 % del total, redondeado hacia arriba al centavo */
+    public static function anticipoMinimo(float $total): float
+    {
+        return ceil(round($total * 100) * self::ANTICIPO_MINIMO / 100) / 100;
+    }
+
     public const MAX_RENGLONES = 60;
 
     private const CAMPOS = [
@@ -134,6 +143,11 @@ class RegistroVenta
                 $credito = false;
                 $pagoAhora = $cuentas['total'];
             }
+            // Si paga una parte, deja por lo menos el 15 % del total (no se vale llevarse todo con $1)
+            if ($credito && $pagoAhora + 0.005 < self::anticipoMinimo($cuentas['total'])) {
+                throw ValidationException::withMessages(['condicion' => 'Si paga una parte, debe dejar al menos el '
+                    . self::ANTICIPO_MINIMO . ' % del total: ' . Producto::formatoPrecio(self::anticipoMinimo($cuentas['total'])) . '.']);
+            }
 
             $venta = Venta::create([
                 'folio' => Folios::siguiente('VENTA'),
@@ -235,13 +249,18 @@ class RegistroVenta
         la marca CANCELADA y guarda quién, cuándo y por qué. La venta NO se borra.
         $autorizo es el gerente o administrador que dio su contraseña.
     */
-    public static function cancelarVenta(Venta $venta, int $idMotivo, ?string $comentario, Trabajador $quien, Trabajador $autorizo): Venta
+    // $revisarPlazo = false sólo al aprobar una solicitud que el vendedor pidió a tiempo
+    public static function cancelarVenta(Venta $venta, int $idMotivo, ?string $comentario, Trabajador $quien, Trabajador $autorizo, bool $revisarPlazo = true): Venta
     {
-        return DB::transaction(function () use ($venta, $idMotivo, $comentario, $quien, $autorizo) {
+        return DB::transaction(function () use ($venta, $idMotivo, $comentario, $quien, $autorizo, $revisarPlazo) {
             // Se vuelve a leer BLOQUEADA: si dos personas cancelan al mismo tiempo, sólo una lo logra
             $venta = Venta::whereKey($venta->idVenta)->lockForUpdate()->firstOrFail();
             if ($venta->estaCancelada()) {
                 throw ValidationException::withMessages(['venta' => "La venta {$venta->folio} ya estaba cancelada."]);
+            }
+            // Pasado el plazo de Configuración (30 días si no se ha cambiado), nadie puede cancelar
+            if ($revisarPlazo && !$venta->dentroDelPlazo()) {
+                throw ValidationException::withMessages(['venta' => $venta->mensajeFueraDePlazo()]);
             }
 
             $detalles = $venta->detalles()->get();

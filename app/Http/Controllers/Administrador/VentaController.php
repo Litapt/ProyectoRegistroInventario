@@ -370,25 +370,28 @@ class VentaController extends Controller
         return response()->json($clientes->map(fn ($c) => $this->datosCliente($c))->values());
     }
 
-    /* Buscador de refacciones: por nombre, código, código de barras, número de parte o marca */
+    /*
+        Buscador de refacciones: por nombre, código, código de barras, número de parte o marca.
+        Sin texto ("Consultar producto" con la caja vacía): todos los activos. Mientras se escribe, la
+        lista se va reduciendo. Primero los que hay en existencia (por nombre) y al final los agotados.
+    */
+    public const MAXIMO_PRODUCTOS_LISTA = 300;
+
     public function buscarProductos(Request $request): JsonResponse
     {
         $texto = mb_substr(trim((string) $request->query('q', '')), 0, 60);
-        if (mb_strlen($texto) < 2) {
-            return response()->json([]);
-        }
 
         $productos = Producto::with(['marca', 'unidad', 'compatibilidades.modelo.marca'])
             ->activos()
-            ->where(function ($q) use ($texto) {
+            ->when($texto !== '', fn ($consulta) => $consulta->where(function ($q) use ($texto) {
                 $q->where('nombre', 'like', "%{$texto}%")
                     ->orWhere('codigoInterno', 'like', "%{$texto}%")
                     ->orWhere('codigoBarras', $texto)
                     ->orWhere('numeroParteFabricante', 'like', "%{$texto}%")
                     ->orWhereHas('marca', fn ($m) => $m->where('nombre', 'like', "%{$texto}%"));
-            })
-            ->orderByDesc('existencia')->orderBy('nombre')
-            ->limit(10)->get();
+            }))
+            ->orderByRaw('CASE WHEN existencia > 0 THEN 0 ELSE 1 END')->orderBy('nombre')
+            ->limit(self::MAXIMO_PRODUCTOS_LISTA)->get();
 
         return response()->json($productos->map(fn ($p) => RegistroVenta::datosProducto($p))->values());
     }

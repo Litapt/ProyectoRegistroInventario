@@ -252,7 +252,8 @@
                             <td class="text-muted">
                                 <div>{{ $venta->pagos->isEmpty() ? 'Sin pago' : $venta->metodosPagoTexto() }}</div>
                                 @if ($venta->tieneSaldo())
-                                    <div class="cell-sub saldo-pendiente">Debe {{ $dinero($venta->saldo()) }}</div>
+                                    {{-- Con el mismo formato que la columna Total --}}
+                                    <div class="text-nowrap fw-semibold text-dark">Debe {{ $dinero($venta->saldo()) }}</div>
                                 @elseif ($venta->esCredito())
                                     <div class="cell-sub">Crédito liquidado</div>
                                 @endif
@@ -296,9 +297,12 @@
                                     @endif
                                     @php
                                         $paraDevolver = $puedeCancelar && !$venta->tieneSaldo() && !$venta->estaCancelada() ? $venta->datosParaDevolucion() : null;
+                                        // Pasado el plazo de Configuración (30 días si no se ha cambiado) ya no se puede devolver ni cancelar
+                                        $enPlazo = $venta->dentroDelPlazo();
+                                        $fueraDePlazo = 'Pasaron más de ' . \App\Models\Venta::diasParaDevolver() . ' días desde la venta';
                                     @endphp
                                     @if ($paraDevolver && count($paraDevolver['renglones']) > 0)
-                                        <button type="button" class="btn-app btn-app-soft btn-app-sm"
+                                        <button type="button" class="btn-app btn-app-soft btn-app-sm" @disabled(!$enPlazo) @unless ($enPlazo) title="{{ $fueraDePlazo }}" @endunless
                                                 data-bs-toggle="modal" data-bs-target="#modalDevolucion"
                                                 data-url="{{ \App\Support\Ruta::a('ventas.devolucion', $venta) }}"
                                                 data-devolucion="{{ json_encode($paraDevolver) }}">
@@ -314,7 +318,7 @@
                                         </button>
                                     @endif
                                     @if ($puedeCancelar && !$venta->estaCancelada())
-                                        <button type="button" class="btn-app btn-app-danger btn-app-sm"
+                                        <button type="button" class="btn-app btn-app-danger btn-app-sm" @disabled(!$enPlazo) @unless ($enPlazo) title="{{ $fueraDePlazo }}" @endunless
                                                 data-bs-toggle="modal" data-bs-target="#modalCancelarVenta"
                                                 data-url="{{ \App\Support\Ruta::a('ventas.cancelar', $venta) }}"
                                                 data-folio="{{ $venta->folio }}"

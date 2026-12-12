@@ -54,18 +54,18 @@ test('el cajero ve sus ventas con ticket, devolución y cancelar', function () {
 });
 
 test('un abono necesita autorización', function () {
-    $venta = ventaDeCaja($this, ['cliente' => $this->cliente->idCliente, 'condicion' => 'CREDITO', 'pagoInicial' => '320', 'recibido' => '320'] + $this->autoriza);
-    expect($venta->saldo())->toBe(2000.0);
+    $venta = ventaDeCaja($this, ['cliente' => $this->cliente->idCliente, 'condicion' => 'CREDITO', 'pagoInicial' => '348', 'recibido' => '348'] + $this->autoriza);
+    expect($venta->saldo())->toBe(1972.0);   // 2320 − 348 (el 15 %)
 
     $this->get(route('cajero.ventas.consultar', ['saldo' => 1]))->assertSee(route('cajero.ventas.abono', $venta), false)->assertSee('abonoCorreo', false);
 
     $this->post(route('cajero.ventas.abono', $venta), ['monto' => '500', 'metodoPago' => $this->efectivo])
         ->assertSessionHasErrors('abono')->assertSessionHas('modalAbono', $venta->idVenta);
-    expect($venta->refresh()->saldo())->toBe(2000.0);
+    expect($venta->refresh()->saldo())->toBe(1972.0);
 
     $this->post(route('cajero.ventas.abono', $venta), ['monto' => '500', 'metodoPago' => $this->efectivo] + $this->autoriza)
         ->assertSessionHasNoErrors();
-    expect($venta->refresh()->saldo())->toBe(1500.0);
+    expect($venta->refresh()->saldo())->toBe(1472.0);
 });
 
 test('devolución y cancelación necesitan autorización', function () {

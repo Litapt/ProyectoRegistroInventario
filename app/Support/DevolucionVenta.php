@@ -39,6 +39,11 @@ class DevolucionVenta
         ?Solicitud $pendiente = null,
     ): Solicitud {
         return DB::transaction(function () use ($venta, $idProducto, $cantidad, $idMotivo, $comentario, $regresaInventario, $quien, $autorizo, $pendiente) {
+            // Pasado el plazo de Configuración (30 días si no se ha cambiado), nadie puede devolver.
+            // Si es una solicitud del vendedor que se pidió a tiempo ($pendiente), se respeta.
+            if (!$pendiente && !$venta->dentroDelPlazo()) {
+                throw ValidationException::withMessages(['devolucion' => $venta->mensajeFueraDePlazo()]);
+            }
             if ($pendiente) {
                 $pendiente = Solicitud::whereKey($pendiente->idSolicitud)->lockForUpdate()->firstOrFail();
                 if ($pendiente->estado !== Solicitud::PENDIENTE) {

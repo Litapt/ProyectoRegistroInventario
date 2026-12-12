@@ -173,13 +173,19 @@
     return !!elegido && elegido.value === 'CREDITO';
   }
 
+  // Si paga una parte, lo mínimo es el 15 % del total (igual que RegistroVenta::anticipoMinimo)
+  const ANTICIPO_MINIMO = 15;
+  function anticipoMinimo(totalCentavos) {
+    return Math.ceil(totalCentavos * ANTICIPO_MINIMO / 100);
+  }
+
   // Revisa "¿Cuánto paga ahora?": regresa el monto en centavos o null si no vale
   function pagoInicialValido(totalCentavos) {
     const texto = $('pagoInicial').value.trim();
     const valor = texto === '' ? 0 : Number(texto);
     if (!Number.isFinite(valor) || valor < 0 || Math.abs(valor * 100 - Math.round(valor * 100)) > 1e-6) { return null; }
     const centavos = Math.round(valor * 100);
-    return centavos < totalCentavos ? centavos : null;
+    return centavos >= anticipoMinimo(totalCentavos) && centavos < totalCentavos ? centavos : null;
   }
 
   function pintarPago(totalCentavos) {
@@ -203,11 +209,13 @@
     const pago = pagoInicialValido(totalCentavos);
     const ayuda = $('ayudaPagoInicial');
     $('pagoInicial').classList.toggle('is-invalid', pago === null);
+    $('pagoInicial').placeholder = (anticipoMinimo(totalCentavos) / 100).toFixed(2);
     if (pago === null) {
-      ayuda.textContent = 'Debe ser menos que el total (' + dinero(totalCentavos) + '). Si paga todo, elige «Paga todo ahora».';
+      ayuda.textContent = 'Debe ser al menos el ' + ANTICIPO_MINIMO + ' % (' + dinero(anticipoMinimo(totalCentavos))
+        + ') y menos que el total (' + dinero(totalCentavos) + '). Si paga todo, elige «Paga todo ahora».';
       ayuda.className = 'field-help m-0 mt-1 text-danger';
     } else {
-      ayuda.textContent = 'Queda pendiente: ' + dinero(totalCentavos - pago) + (pago === 0 ? ' (no deja anticipo).' : '.');
+      ayuda.textContent = 'Queda pendiente: ' + dinero(totalCentavos - pago) + '.';
       ayuda.className = 'field-help m-0 mt-1 saldo-pendiente';
     }
   }
@@ -310,10 +318,11 @@
     }
 
     // desdeBoton: con el botón "Consultar" se avisa si falta texto (o se listan los recientes, si se permite)
+    // opciones.minimo: cuántas letras hacen falta para buscar mientras se escribe (2 si no se dice)
     function buscar(desdeBoton) {
       const texto = opciones.entrada.value.trim();
       const listarRecientes = desdeBoton && texto === '' && opciones.permiteVacio;
-      if (texto.length < 2 && !listarRecientes) {
+      if (texto.length < (opciones.minimo || 2) && !listarRecientes) {
         if (desdeBoton) { mensaje(opciones.faltaTexto, false); } else { cerrar(); }
         return Promise.resolve([]);
       }
@@ -385,7 +394,9 @@
     lista: $('resultadosProductos'),
     url: form.dataset.buscarProductos,
     vacio: 'Ninguna refacción coincide.',
-    faltaTexto: 'Escribe al menos 2 letras o números del nombre, código o marca.',
+    faltaTexto: 'Escribe el nombre, código o marca.',
+    permiteVacio: true, // "Consultar producto" sin texto muestra todos; al escribir se va reduciendo la lista
+    minimo: 1,
     nombre: function (p) { return p.codigo + ' · ' + p.nombre; },
     detalle: function (p) {
       return (p.detalle ? p.detalle + ' · ' : '') + (p.existencia > 0 ? p.existencia + ' ' + (p.unidad || 'pza') + ' en existencia' : 'Agotado');

@@ -68,6 +68,9 @@ class ConfiguracionController extends Controller
             'direccion' => ['nullable', 'string', 'max:255'],
             'telefono' => ['nullable', 'string', 'max:20', 'regex:/^\+?[0-9 ()-]{7,20}$/'],
             'pie' => ['nullable', 'string', 'max:200'],
+            // Datos para transferencia: se muestran en la venta al elegir "Transferencia"
+            'banco' => ['nullable', 'string', 'max:60'],
+            'titular' => ['nullable', 'string', 'max:120'],
             // Sólo imágenes de verdad (se revisa el contenido, no sólo la extensión)
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'mimetypes:image/png,image/jpeg', 'max:2048'],
         ], [
@@ -88,6 +91,8 @@ class ConfiguracionController extends Controller
         $guardar('tienda.direccion', $datos['direccion'] ?? null);
         $guardar('tienda.telefono', $datos['telefono'] ?? null);
         $guardar('tienda.textoComprobante', $datos['pie'] ?? null);
+        $guardar('tienda.banco', $datos['banco'] ?? null);
+        $guardar('tienda.titular', $datos['titular'] ?? null);
 
         if ($request->hasFile('logo')) {
             $this->borrarLogo();
@@ -137,7 +142,12 @@ class ConfiguracionController extends Controller
             'formatoFolio' => ['required', Rule::in(Folios::FORMATOS_VENTA)],
             'metodosPago' => ['required', 'string', 'max:1000'],
             'fondoCaja' => ['nullable', 'numeric', 'min:0', 'max:999999', 'decimal:0,2'],
+            // Días que tiene el cliente para devolver o cancelar una compra
+            'diasDevolucion' => ['nullable', 'integer', 'min:1', 'max:365'],
         ], [
+            'diasDevolucion.integer' => 'Los días para devolver deben ser un número entero.',
+            'diasDevolucion.min' => 'Los días para devolver deben ser al menos 1.',
+            'diasDevolucion.max' => 'Los días para devolver pueden ser hasta 365.',
             'fondoCaja.numeric' => 'El fondo de caja debe ser una cantidad en pesos.',
             'fondoCaja.min' => 'El fondo de caja no puede ser negativo.',
             'fondoCaja.max' => 'Revisa el fondo de caja.',
@@ -155,6 +165,9 @@ class ConfiguracionController extends Controller
 
         DB::transaction(function () use ($request, $datos, $metodos) {
             Configuracion::guardar('iva', rtrim(rtrim(number_format((float) $datos['iva'], 2, '.', ''), '0'), '.'), $request->user());
+            if (isset($datos['diasDevolucion']) && $datos['diasDevolucion'] !== '') {
+                Configuracion::guardar('diasDevolucion', (string) (int) $datos['diasDevolucion'], $request->user());
+            }
             DB::table('folios')->where('tipoDocumento', 'VENTA')->update(['formato' => $datos['formatoFolio']]);
             if (isset($datos['fondoCaja']) && $datos['fondoCaja'] !== '') {
                 Configuracion::guardar('fondoInicialCaja', number_format((float) $datos['fondoCaja'], 2, '.', ''), $request->user());
@@ -162,6 +175,7 @@ class ConfiguracionController extends Controller
             $cambios = ['metodosPago' => $this->sincronizar(MetodoPago::class, $metodos)];
             Bitacora::registrar('EDITAR', 'configuraciones', null, [
                 'seccion' => 'Ventas', 'iva' => $datos['iva'], 'formatoFolio' => $datos['formatoFolio'], 'fondoCaja' => $datos['fondoCaja'] ?? null,
+                'diasDevolucion' => $datos['diasDevolucion'] ?? null,
             ] + $cambios);
         });
 
