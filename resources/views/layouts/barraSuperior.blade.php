@@ -19,12 +19,18 @@
 @section('contenido')
     @php
         $trabajador = auth()->user();
-        // El almacenista lleva Ayuda dentro de su menú (Ayuda · Pedidos · Registrar producto · Consultar solicitudes)
-        // y sin la etiqueta del rol
-        $menuConAyuda = $trabajador->tieneRol(\App\Models\Trabajador::ROL_ALMACENISTA);
-        // Pantallas compartidas (Ayuda, Mi perfil, Ajuste de stock, Incidencias) no traen menú: el almacenista lleva el suyo
+        // El almacenista y el cajero llevan Ayuda dentro de su menú y sin la etiqueta del rol:
+        //   almacenista: Ayuda · Pedidos · Registrar producto · Consultar solicitudes
+        //   cajero:      Ayuda · Ventas · Pedidos · Consultar productos | Hacer corte de caja
+        $menuPropio = match (true) {
+            $trabajador->tieneRol(\App\Models\Trabajador::ROL_ALMACENISTA) => 'almacenista.menu',
+            $trabajador->tieneRol(\App\Models\Trabajador::ROL_CAJERO) => 'cajero.menu',
+            default => null,
+        };
+        $menuConAyuda = $menuPropio !== null;
+        // Pantallas compartidas (Ayuda, Mi perfil, Ajuste de stock, Incidencias) no traen menú: ellos llevan el suyo
         $hayMenu = trim($__env->yieldContent('navegacion')) !== '';
-        $menu = $hayMenu ? $__env->yieldContent('navegacion') : ($menuConAyuda ? view('almacenista.menu')->render() : '');
+        $menu = $hayMenu ? $__env->yieldContent('navegacion') : ($menuPropio ? view($menuPropio)->render() : '');
     @endphp
 
     <header class="topbar d-flex align-items-center justify-content-between">

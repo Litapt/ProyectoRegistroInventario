@@ -1,8 +1,9 @@
 <?php
 
 /*
-    Pruebas automáticas del CAJERO: abrir turno, vender directo, cobrar pedidos con cambio,
-    ticket y cancelar. Sólo los pagos directos los hace solo; lo demás lo autoriza un superior.
+    Pruebas automáticas del CAJERO: abrir turno, cobrar pedidos con cambio, ticket y cancelar.
+    Ya no vende directo ni cotiza (cambios del sistema, parte cinco): su pantalla principal es «Pedidos».
+    Sólo los pagos directos los hace solo; lo demás lo autoriza un superior.
     php artisan test — usan una base de datos temporal; NO tocan tus datos reales.
 */
 
@@ -35,7 +36,7 @@ function abrirTurno($test, array $cambios = []): \Illuminate\Testing\TestRespons
     return $test->post(route('cajero.turno.abrir'), array_merge(['billetes' => [500 => 2]], $cambios));   // $1,000
 }
 
-/* Un pedido como los que arma el vendedor (el cajero no los registra: vende directo) */
+/* Un pedido como los que arma el vendedor, ya entregado a caja (el cajero sólo lo cobra) */
 function pedidoDeCaja($test, int $cantidad = 1, ?int $cliente = null, float $descuento = 0): Pedido
 {
     return entregadoACaja(\App\Support\RegistroVenta::guardarPedido([
@@ -43,34 +44,32 @@ function pedidoDeCaja($test, int $cantidad = 1, ?int $cliente = null, float $des
     ], $test->vendedor));
 }
 
-function vender($test, array $cambios = []): \Illuminate\Testing\TestResponse
-{
-    return $test->post(route('cajero.ventas.store'), array_merge([
-        'productos' => [['id' => $test->balatas->idProducto, 'cantidad' => 1]],   // 1000 + IVA = 1160
-        'metodoPago' => $test->efectivo, 'recibido' => '1200', 'totalEsperado' => '1160.00',
-    ], $cambios));
-}
-
 const GERENTE_AUTORIZA = ['correo_autoriza' => 'gerente@prueba.mx', 'contrasena_autoriza' => 'password'];
 
 // ---------- Turno ----------
 
-test('sin turno abierto aparece "Abrir turno" y no puede vender ni ver pedidos', function () {
+test('sin turno abierto aparece "Abrir turno" y no puede cobrar ni ver pedidos', function () {
     $this->get(route('cajero.inicio'))->assertOk()->assertSee('Abrir turno')->assertSee('Fondo autorizado')->assertSee('$1,000.00');
     $this->get(route('cajero.pedidos.index'))->assertRedirect(route('cajero.inicio'));
-    vender($this)->assertRedirect(route('cajero.inicio'));
+    $pedido = pedidoDeCaja($this);
+    $this->post(route('cajero.pedidos.pagar', $pedido), ['metodoPago' => $this->tarjeta, 'totalEsperado' => '1160.00'])
+        ->assertRedirect(route('cajero.inicio'));
     expect(Venta::count())->toBe(0);
 });
 
 test('con el fondo autorizado abre el turno sin pedir autorización', function () {
-    abrirTurno($this)->assertSessionHasNoErrors()->assertSessionHas('alerta', fn ($a) => str_contains($a[1], 'Turno abierto'));
+    // Al abrirlo llega a «Pedidos», su pantalla principal
+    abrirTurno($this)->assertSessionHasNoErrors()->assertRedirect(route('cajero.pedidos.index'))
+        ->assertSessionHas('alerta', fn ($a) => str_contains($a[1], 'Turno abierto'));
 
     $turno = TurnoCaja::first();
     expect($turno->estado)->toBe(TurnoCaja::ABIERTO)
         ->and((float) $turno->fondoInicial)->toBe(1000.0)
         ->and($turno->fk_idTrabajadorAutorizaApertura)->toBeNull();
 
-    $this->get(route('cajero.inicio'))->assertDontSee('id="modalAbrirTurno"', false)->assertSee($turno->nombre());
+    // Con el turno abierto, el inicio lo manda a «Pedidos»
+    $this->get(route('cajero.inicio'))->assertRedirect(route('cajero.pedidos.index'));
+    $this->get(route('cajero.pedidos.index'))->assertDontSee('id="modalAbrirTurno"', false)->assertSee($turno->nombre());
 
     // Un segundo "abrir" no crea otro turno
     abrirTurno($this);
@@ -105,62 +104,33 @@ test('el fondo autorizado se cambia en Configuración → Ventas', function () {
     expect(Configuracion::valor('fondoInicialCaja'))->toBe('1500.00');
 });
 
-// ---------- Pedidos ----------
+// ---------- Cambios del sistema, parte cinco ----------
 
-// ---------- Venta directa ----------
+test('el cajero ya no vende directo ni cotiza', function () {
+    expect(\Illuminate\Support\Facades\Route::has('cajero.ventas.store'))->toBeFalse()
+        ->and(\Illuminate\Support\Facades\Route::has('cajero.ventas.cotizar'))->toBeFalse()
+        ->and(\Illuminate\Support\Facades\Route::has('cajero.ventas.cotizaciones'))->toBeFalse()
+        ->and(\Illuminate\Support\Facades\Route::has('cajero.ventas.cotizacion.store'))->toBeFalse();
 
-test('vende directo en efectivo: cambio, inventario y ticket', function () {
     abrirTurno($this);
-    $this->get(route('cajero.inicio'))->assertSee('Nueva venta')->assertSee('Monto recibido')->assertSee('Cobrar venta');
-
-    vender($this)->assertSessionHasNoErrors()->assertSessionHas('alerta', fn ($a) => str_contains($a[1], 'Cambio: $40.00'));
-
-    $venta = Venta::first();
-    expect($this->balatas->refresh()->existencia)->toBe(9)
-        ->and($venta->trabajador->idTrabajador)->toBe($this->cajero->idTrabajador)
-        ->and($venta->pagos()->value('referencia'))->toBe('TURNO-' . TurnoCaja::first()->idTurno);
-
-    $this->get(route('cajero.inicio'))->assertSee('data-imprimir-auto', false)->assertSee(route('cajero.ventas.ticket', $venta), false);
-    $this->get(route('cajero.ventas.ticket', $venta))->assertSee('Recibido')->assertSee('$1,200.00')->assertSee('$40.00');
+    $this->post('/cajero/ventas', [
+        'productos' => [['id' => $this->balatas->idProducto, 'cantidad' => 1]], 'metodoPago' => $this->tarjeta, 'totalEsperado' => '1160.00',
+    ])->assertStatus(405);   // la dirección sólo sirve para consultar (GET)
+    $this->get('/cajero/cotizar')->assertNotFound();
+    $this->get('/cajero/cotizaciones')->assertNotFound();
+    expect(Venta::count())->toBe(0)->and(Pedido::count())->toBe(0)->and($this->balatas->refresh()->existencia)->toBe(10);
 });
 
-test('en efectivo tiene que decir con cuánto paga y que alcance', function () {
+test('la barra del cajero: Ayuda · Ventas · Pedidos · Consultar productos | Hacer corte de caja', function () {
     abrirTurno($this);
-    vender($this, ['recibido' => null])->assertSessionHasErrors('recibido');
-    vender($this, ['recibido' => '1000'])->assertSessionHasErrors('recibido');
-    expect(Venta::count())->toBe(0)->and($this->balatas->refresh()->existencia)->toBe(10);
 
-    // Con tarjeta no se pide
-    vender($this, ['metodoPago' => $this->tarjeta, 'recibido' => null])->assertSessionHasNoErrors();
-    expect(Venta::count())->toBe(1);
-});
+    $this->get(route('cajero.pedidos.index'))->assertOk()
+        ->assertSeeInOrder(['Ayuda', 'Ventas', 'Pedidos', 'Consultar productos', 'topbar-divider', 'Hacer corte de caja'], false)
+        ->assertDontSee('Nueva venta')->assertDontSee('Cotizar')->assertDontSee('Cotizaciones')
+        ->assertDontSee('rol-chip', false);
 
-test('un descuento necesita la autorización de un gerente o administrador', function () {
-    abrirTurno($this);
-    $conDescuento = ['descuento' => 10, 'totalEsperado' => '1044.00', 'recibido' => '1044'];   // 900 + IVA
-
-    vender($this, $conDescuento)->assertSessionHasErrors('autorizacion');
-    vender($this, $conDescuento + ['correo_autoriza' => 'gerente@prueba.mx', 'contrasena_autoriza' => 'mala'])->assertSessionHasErrors('autorizacion');
-    vender($this, $conDescuento + ['correo_autoriza' => 'caja@prueba.mx', 'contrasena_autoriza' => 'password'])->assertSessionHasErrors('autorizacion');   // otro cajero no autoriza
-    expect(Venta::count())->toBe(0);
-
-    vender($this, $conDescuento + GERENTE_AUTORIZA)->assertSessionHasNoErrors();
-    expect((float) Venta::first()->total)->toBe(1044.0);
-    expect(\App\Models\Bitacora::where('accion', 'CREAR')->where('tabla', 'ventas')->value('fk_idTrabajadorAutoriza'))->toBe($this->gerente->idTrabajador);
-});
-
-test('dejar saldo pendiente necesita autorización; pagar todo no', function () {
-    abrirTurno($this);
-    $aCredito = ['cliente' => $this->cliente->idCliente, 'condicion' => 'CREDITO', 'pagoInicial' => '500', 'recibido' => '500'];
-
-    vender($this, $aCredito)->assertSessionHasErrors('autorizacion');
-    vender($this, $aCredito + GERENTE_AUTORIZA)->assertSessionHasNoErrors()
-        ->assertSessionHas('alerta', fn ($a) => str_contains($a[1], 'Queda debiendo $660.00'));
-    expect(Venta::first()->saldo())->toBe(660.0);
-
-    // "Paga una parte" pero paga todo: es pago directo, no pide nada
-    vender($this, ['cliente' => $this->cliente->idCliente, 'condicion' => 'CREDITO', 'pagoInicial' => '1160'])->assertSessionHasNoErrors();
-    expect(Venta::count())->toBe(2);
+    // En pantallas compartidas (Ayuda, Mi perfil) también lleva su menú
+    $this->get(route('ayuda'))->assertOk()->assertSee(route('cajero.corte.index'), false)->assertSee(route('cajero.pedidos.index'), false);
 });
 
 // ---------- Pedidos de los vendedores ----------
@@ -291,7 +261,7 @@ test('el cajero no entra a las pantallas del administrador; las cotizaciones no 
     abrirTurno($this);
     $cotizacion = \App\Support\RegistroVenta::guardarCotizacion([
         'cliente' => null, 'pedidos' => [$this->balatas->idProducto => 1], 'descuento' => 0, 'totalEsperado' => null,
-    ], $this->cajero);
+    ], $this->vendedor);
     $this->get(route('cajero.pedidos.index'))->assertDontSee($cotizacion->folio);
     $this->get(route('cajero.pedidos.cobrar', $cotizacion))->assertNotFound();
 });

@@ -38,7 +38,8 @@
       repartido += d;
       iva += porcentaje(l.subtotal - d, l.tasa);
     });
-    return { subtotal: subtotal, descuento: descuento, iva: iva, total: subtotal - descuento + iva };
+    // El total va a pesos completos, igual que CalculoVenta::redondearAPesos (50 centavos o más suben)
+    return { subtotal: subtotal, descuento: descuento, iva: iva, total: Math.floor((subtotal - descuento + iva + 50) / 100) * 100 };
   }
 
   // ---------- Pintar ----------

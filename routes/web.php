@@ -227,7 +227,8 @@ Route::middleware('rol:' . Trabajador::ROL_GERENTE)
 
 // ---------- Cajero ----------
 /*
-    Pantallas con barra superior (sin menú lateral). Para vender o cobrar pedidos
+    Pantallas con barra superior (sin menú lateral). Ya NO vende directo ni cotiza (cambios del
+    sistema, parte cinco): sólo cobra los pedidos de los vendedores. Para cobrar
     primero abre su turno de caja (middleware "turno"). Sólo hace pagos directos:
     descuentos, saldo pendiente, abonos, devoluciones y cancelaciones los autoriza un gerente
     o administrador. Algunas rutas se llaman igual que las del administrador (cajero.ventas.abono...)
@@ -236,13 +237,11 @@ Route::middleware('rol:' . Trabajador::ROL_GERENTE)
 Route::middleware('rol:' . Trabajador::ROL_CAJERO)
     ->prefix('cajero')->name('cajero.')
     ->group(function () {
-        // Nueva venta (su pantalla principal; ahí aparece "Abrir turno" si no lo ha abierto)
+        // Inicio: "Abrir turno" si no lo ha abierto; si ya lo abrió, lo manda a «Pedidos» (su pantalla principal)
         Route::get('/', [InicioCajero::class, 'index'])->name('inicio');
         Route::post('/turno', [TurnoCajero::class, 'abrir'])->name('turno.abrir');
 
         Route::middleware('turno')->group(function () {
-            Route::post('/ventas', [InicioCajero::class, 'store'])->name('ventas.store');
-
             // Corte de caja: cuenta, compara con lo esperado y cierra el turno
             Route::get('/corte', [CorteCajero::class, 'index'])->name('corte.index');
             Route::post('/corte', [CorteCajero::class, 'store'])->name('corte.store');
@@ -252,12 +251,6 @@ Route::middleware('rol:' . Trabajador::ROL_CAJERO)
             Route::post('/ventas/{venta}/abono', [VentaCajero::class, 'abonar'])->name('ventas.abono');
             Route::post('/ventas/{venta}/devolucion', [DevolucionCajero::class, 'store'])->name('ventas.devolucion');
             Route::patch('/ventas/{venta}/cancelar', [VentaCajero::class, 'cancelar'])->name('ventas.cancelar');
-
-            // Cotizaciones (sin permiso; con descuento, con autorización)
-            Route::get('/cotizaciones', [VentaCajero::class, 'cotizaciones'])->name('ventas.cotizaciones');
-            Route::get('/cotizar', [VentaCajero::class, 'cotizar'])->name('ventas.cotizar');
-            Route::post('/cotizaciones', [VentaCajero::class, 'guardarCotizacion'])->name('ventas.cotizacion.store');
-            Route::post('/cotizaciones/vista', [VentaCajero::class, 'vistaCotizacion'])->name('ventas.cotizacion.vista');
 
             // Pedidos que arman los vendedores: ver, editar antes de cobrar, cobrar o cancelar
             Route::get('/pedidos', [PedidoCajero::class, 'index'])->name('pedidos.index');
@@ -282,7 +275,6 @@ Route::middleware('rol:' . Trabajador::ROL_CAJERO)
         Route::get('/cortes/{turno}', [CorteCajero::class, 'comprobante'])->name('corte.comprobante');
         Route::get('/ventas/{venta}/ticket', [PedidoCajero::class, 'ticket'])->name('ventas.ticket');
         Route::get('/ventas/devoluciones/{solicitud}/comprobante', [DevolucionCajero::class, 'comprobante'])->name('ventas.devolucion.comprobante');
-        Route::get('/cotizaciones/{pedido}', [VentaCajero::class, 'cotizacion'])->name('ventas.cotizacion');
         Route::get('/pedidos/{pedido}/cancelacion', [PedidoCajero::class, 'comprobanteCancelacion'])->name('pedidos.cancelacion');
     });
 

@@ -77,17 +77,12 @@ test('el vendedor tiene Cotizar en su menú y su pantalla de pedido ya no cotiza
         ->assertSessionHasNoErrors()->assertRedirect(route('vendedor.ventas.cotizar'));
 });
 
-test('el cajero tiene Cotizar en su menú y su venta ya no cotiza', function () {
+test('el cajero no cotiza: no tiene Cotizar en su menú (cambios del sistema, parte cinco)', function () {
     $cajero = Trabajador::factory()->conRol(Trabajador::ROL_CAJERO)->create();
     $this->actingAs($cajero)->post(route('cajero.turno.abrir'), ['billetes' => [500 => 2]]); // abre su turno de caja
 
-    $this->get(route('cajero.inicio'))->assertOk()
-        ->assertSee(route('cajero.ventas.cotizar'), false)
-        ->assertDontSee('Convertir a cotización');
-
-    $this->get(route('cajero.ventas.cotizar'))->assertOk()
-        ->assertSee('data-modo="cotizar"', false);
-
-    $this->post(route('cajero.ventas.cotizacion.store'), carritoDeMas($this))
-        ->assertSessionHasNoErrors()->assertRedirect(route('cajero.ventas.cotizar'));
+    $this->get(route('cajero.pedidos.index'))->assertOk()
+        ->assertDontSee('Cotizar')->assertDontSee('Convertir a cotización');
+    $this->get('/cajero/cotizar')->assertNotFound();
+    expect(\App\Models\Pedido::count())->toBe(0);
 });

@@ -149,7 +149,9 @@ class PedidoController extends Controller
             'pedido' => $pedido,
             'cuentas' => $cuentas,
             'problema' => $problema,
-            'cambioDePrecio' => $cuentas && abs($cuentas['total'] - (float) $pedido->total) >= 0.005,
+            // Los pedidos guardados antes del redondeo a pesos traen centavos: se comparan ya redondeados
+            'cambioDePrecio' => $cuentas && abs($cuentas['total']
+                - \App\Support\CalculoVenta::redondearAPesos((int) round((float) $pedido->total * 100)) / 100) >= 0.005,
             'metodosPago' => $metodos,
             'idEfectivo' => $this->idEfectivo($metodos),
             'turno' => $request->attributes->get('turno'),

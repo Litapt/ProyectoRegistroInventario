@@ -39,7 +39,8 @@ class TurnoController extends Controller
                 ->withInput($request->except(['contrasena_autoriza']));
         }
 
-        return $volver->with('alerta', ['success', "Turno abierto ({$turno->nombre()}) con un fondo de "
+        // Con el turno abierto, su pantalla principal es «Pedidos» (cambios del sistema, parte cinco)
+        return redirect()->route('cajero.pedidos.index')->with('alerta', ['success', "Turno abierto ({$turno->nombre()}) con un fondo de "
             . Producto::formatoPrecio($turno->fondoInicial) . '.']);
     }
 }

@@ -29,7 +29,7 @@
         $centavos = fn ($n) => (int) round($n * 100);
     @endphp
 
-    <a href="{{ route('cajero.inicio') }}" class="volver-enlace mb-3">← Volver a la pantalla principal</a>
+    <a href="{{ route('cajero.pedidos.index') }}" class="volver-enlace mb-3">← Volver a Pedidos</a>
 
     <div class="mb-4">
         <h1 class="page-heading m-0">Corte de caja</h1>
@@ -188,7 +188,7 @@
 
                         <div class="d-flex flex-wrap gap-2 pt-2">
                             <button type="button" class="btn-app btn-app-soft" id="botonAutorizacionCorte">Autorización de un superior</button>
-                            <a href="{{ route('cajero.inicio') }}" class="btn-app btn-app-outline">Cancelar</a>
+                            <a href="{{ route('cajero.pedidos.index') }}" class="btn-app btn-app-outline">Cancelar</a>
                             <button type="submit" class="btn-app btn-app-primary ms-sm-auto" id="botonGuardarCorte">Guardar corte</button>
                         </div>
                         <p class="field-help m-0">Al guardar, el turno se cierra y se imprime el comprobante con todas tus ventas del turno.</p>

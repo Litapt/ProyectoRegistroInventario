@@ -17,6 +17,10 @@ use App\Models\Producto;
       - El descuento se reparte entre los renglones; el centavo que sobre por redondeo
         se le pone al último renglón, para que la suma cuadre exacta.
       - Todo se cuenta en CENTAVOS (números enteros) para no tener errores de decimales.
+      - El TOTAL se redondea a pesos completos (cambios del sistema, parte cinco):
+        menos de 50 centavos se quitan y 50 o más suben al siguiente peso.
+        450.49 → 450.00 · 449.50 → 450.00. Subtotal, descuento e IVA quedan con sus centavos.
+        Aplica a ventas, pedidos y cotizaciones (todo pasa por aquí).
 */
 class CalculoVenta
 {
@@ -84,9 +88,15 @@ class CalculoVenta
             'subtotal' => $subtotalCentavos / 100.0,
             'descuento' => $descuentoCentavos / 100.0,
             'iva' => $ivaCentavos / 100.0,
-            'total' => ($subtotalCentavos - $descuentoCentavos + $ivaCentavos) / 100.0,
+            'total' => self::redondearAPesos($subtotalCentavos - $descuentoCentavos + $ivaCentavos) / 100.0,
             'piezas' => array_sum(array_column($resultado, 'cantidad')),
         ];
+    }
+
+    /* El total a pesos completos: 45049 → 45000 · 44950 → 45000 (50 centavos o más suben) */
+    public static function redondearAPesos(int $centavos): int
+    {
+        return intdiv($centavos + 50, 100) * 100;
     }
 
     /* centavos × (puntos / 10 000), redondeado al centavo (0.5 sube). 1600 puntos = 16 % */

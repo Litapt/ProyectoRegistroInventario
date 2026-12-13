@@ -38,7 +38,6 @@
             <h1 class="page-heading m-0">{{ $titulos[$vista] }}</h1>
             <p class="page-description m-0 mt-1">Pedidos que arman los vendedores para cobrarlos en caja · {{ $turno->nombre() }}</p>
         </div>
-        <a href="{{ route('cajero.inicio') }}" class="btn-app btn-app-outline">Nueva venta</a>
     </div>
 
     @if ($ventaCobrada)

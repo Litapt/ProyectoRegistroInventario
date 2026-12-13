@@ -21,7 +21,8 @@ use Illuminate\View\View;
       - Consultar ventas: ver, ticket, abonar, devolución y cancelar.
       - Abonar: necesita autorización de un gerente o administrador (no es un pago directo).
       - Devolución y cancelar: piden autorización igual que para todos (lo revisa el administrador).
-      - Cotizaciones: las hace sin permiso; sólo si llevan descuento piden autorización.
+      - Cotizaciones: el CAJERO ya no cotiza (cambios del sistema, parte cinco: sus rutas se quitaron).
+        El código de cotizaciones se queda aquí porque el VENDEDOR hereda este controlador y sí cotiza.
 
     El cajero sólo VE y TOCA sus propias ventas y cotizaciones (las que él hizo);
     el gerente y el administrador ven las de todos. Si escribe la dirección de una ajena: "no existe".

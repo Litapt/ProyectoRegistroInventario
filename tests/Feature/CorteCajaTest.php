@@ -25,12 +25,10 @@ beforeEach(function () {
     $this->post(route('cajero.turno.abrir'), ['billetes' => [500 => 2]]);   // fondo $1,000
     $this->turno = TurnoCaja::first();
 
-    // Una venta en efectivo y una con tarjeta (1160 cada una)
+    // Dos pedidos cobrados: uno en efectivo y uno con tarjeta (1160 cada uno)
     foreach ([[$this->efectivo, '1160'], [$this->tarjeta, null]] as [$metodo, $recibido]) {
-        $this->post(route('cajero.ventas.store'), [
-            'productos' => [['id' => $this->balatas->idProducto, 'cantidad' => 1]],
-            'metodoPago' => $metodo, 'recibido' => $recibido, 'totalEsperado' => '1160.00',
-        ])->assertSessionHasNoErrors();
+        cobrarEnCaja($this, [$this->balatas->idProducto => 1], ['metodoPago' => $metodo, 'recibido' => $recibido])
+            ->assertSessionHasNoErrors();
     }
     $this->autoriza = ['correo_autoriza' => 'gerente@prueba.mx', 'contrasena_autoriza' => 'password'];
     // Efectivo esperado: 1000 + 1160 = 2160  →  4×500 + 1×100 + 1×50 + $10 en monedas

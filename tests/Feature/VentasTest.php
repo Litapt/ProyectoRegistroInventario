@@ -43,14 +43,14 @@ function carritoFigma($test, array $cambios = []): array
 
 // ---------- Cuentas ----------
 
-test('las cuentas del diseño: $1,880 + IVA = $2,180.80', function () {
+test('las cuentas del diseño: $1,880 + IVA = $2,180.80 → total redondeado $2,181', function () {
     $c = CalculoVenta::calcular([
         ['producto' => $this->balatas, 'cantidad' => 1],
         ['producto' => $this->filtro, 'cantidad' => 2],
         ['producto' => $this->bujia, 'cantidad' => 4],
     ], 0);
 
-    expect($c['subtotal'])->toBe(1880.0)->and($c['iva'])->toBe(300.8)->and($c['total'])->toBe(2180.8)->and($c['piezas'])->toBe(7);
+    expect($c['subtotal'])->toBe(1880.0)->and($c['iva'])->toBe(300.8)->and($c['total'])->toBe(2181.0)->and($c['piezas'])->toBe(7);
 });
 
 test('el descuento va antes del IVA y los renglones suman exacto', function () {
@@ -60,8 +60,9 @@ test('el descuento va antes del IVA y los renglones suman exacto', function () {
         ['producto' => $this->bujia, 'cantidad' => 4],
     ], 12.5);
 
-    // 1880 × 12.5 % = 235.00 → base 1645.00 → IVA 263.20 → total 1908.20
-    expect($c['descuento'])->toBe(235.0)->and($c['iva'])->toBe(263.2)->and($c['total'])->toBe(1908.2)
+    // 1880 × 12.5 % = 235.00 → base 1645.00 → IVA 263.20 → 1908.20 → total redondeado 1908.00
+    // (los renglones conservan sus centavos; sólo el total se redondea a pesos)
+    expect($c['descuento'])->toBe(235.0)->and($c['iva'])->toBe(263.2)->and($c['total'])->toBe(1908.0)
         ->and(round(array_sum(array_column($c['renglones'], 'descuento')), 2))->toBe(235.0)
         ->and(round(array_sum(array_column($c['renglones'], 'total')), 2))->toBe(1908.2);
 });
@@ -75,7 +76,8 @@ test('un descuento que no divide exacto no pierde centavos', function () {
     $c = CalculoVenta::calcular($tres, 33.33);
 
     expect(round(array_sum(array_column($c['renglones'], 'descuento')), 2))->toBe($c['descuento'])
-        ->and(round($c['subtotal'] - $c['descuento'] + $c['iva'], 2))->toBe($c['total']);
+        // el total va redondeado a pesos completos (cambios del sistema, parte cinco)
+        ->and(CalculoVenta::redondearAPesos((int) round(($c['subtotal'] - $c['descuento'] + $c['iva']) * 100)) / 100)->toBe($c['total']);
 });
 
 // ---------- Pantalla y buscadores ----------
@@ -126,7 +128,7 @@ test('registrar la venta del diseño: folio, totales, renglones, pago, inventari
     $cliente = Cliente::factory()->create();
 
     $this->actingAs($this->admin)->post(route('administrador.ventas.store'), carritoFigma($this, [
-        'cliente' => $cliente->idCliente, 'totalEsperado' => '2180.80',
+        'cliente' => $cliente->idCliente, 'totalEsperado' => '2181.00',
     ]))->assertRedirect(route('administrador.ventas.index'))
         ->assertSessionHasNoErrors()
         ->assertSessionHas('alerta', fn ($a) => $a[0] === 'success' && str_contains($a[1], 'V-' . now()->year . '-0001'));
@@ -138,9 +140,9 @@ test('registrar la venta del diseño: folio, totales, renglones, pago, inventari
         ->and($venta->estadoVenta)->toBe(Venta::COMPLETADA)
         ->and((float) $venta->subtotal)->toBe(1880.0)
         ->and((float) $venta->impuestosTotal)->toBe(300.8)
-        ->and((float) $venta->total)->toBe(2180.8)
+        ->and((float) $venta->total)->toBe(2181.0)
         ->and($venta->detalles)->toHaveCount(3)
-        ->and((float) $venta->pagos->first()->monto)->toBe(2180.8)
+        ->and((float) $venta->pagos->first()->monto)->toBe(2181.0)
         ->and($venta->pagos->first()->fk_idMetodoPago)->toBe($this->efectivo);
 
     expect($this->balatas->refresh()->existencia)->toBe(9)
@@ -246,7 +248,7 @@ test('el ticket muestra la venta con sus precios guardados', function () {
     $this->balatas->save();
 
     $this->actingAs($this->admin)->get(route('administrador.ventas.ticket', $venta))
-        ->assertOk()->assertSee($venta->folio)->assertSee('$850.00')->assertSee('$2,180.80')->assertSee('Efectivo');
+        ->assertOk()->assertSee($venta->folio)->assertSee('$850.00')->assertSee('$2,181.00')->assertSee('Efectivo');
 });
 
 // ---------- Cotizaciones ----------
@@ -267,7 +269,7 @@ test('convertir a cotización la guarda con folio y vigencia, sin tocar el inven
     $cotizacion = Pedido::with('detalles')->first();
     expect($cotizacion->tipoPedido)->toBe(Pedido::COTIZACION)
         ->and($cotizacion->folio)->toBe('COT-' . now()->year . '-0001')
-        ->and((float) $cotizacion->total)->toBe(2180.8)
+        ->and((float) $cotizacion->total)->toBe(2181.0)
         ->and($cotizacion->detalles)->toHaveCount(3)
         ->and($cotizacion->vigencia->toDateString())->toBe(now()->addDays(Pedido::DIAS_VIGENCIA)->toDateString())
         ->and($this->bujia->refresh()->existencia)->toBe(4)
@@ -276,7 +278,7 @@ test('convertir a cotización la guarda con folio y vigencia, sin tocar el inven
     $this->actingAs($this->admin)->get(route('administrador.ventas.cotizar'))
         ->assertSee('Imprimir cotización')->assertSee(route('administrador.ventas.cotizacion', $cotizacion), false);
     $this->actingAs($this->admin)->get(route('administrador.ventas.cotizacion', $cotizacion))
-        ->assertOk()->assertSee($cotizacion->folio)->assertSee('$2,180.80');
+        ->assertOk()->assertSee($cotizacion->folio)->assertSee('$2,181.00');
 });
 
 test('una cotización sí puede llevar más piezas de las que hay', function () {

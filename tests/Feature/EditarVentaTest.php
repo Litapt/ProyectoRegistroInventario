@@ -26,7 +26,7 @@ beforeEach(function () {
     $this->filtro = Producto::factory()->create(['codigoInterno' => 'FA-MAN-024', 'nombre' => 'Filtro de aceite', 'precioVentaActual' => 145, 'existencia' => 10]);
     $this->bujia = Producto::factory()->create(['codigoInterno' => 'BU-NGK-018', 'nombre' => 'Bujía iridium', 'precioVentaActual' => 185, 'existencia' => 4]);
 
-    // Venta: 1 balatas + 2 filtros = $1,140 + IVA = $1,322.40
+    // Venta: 1 balatas + 2 filtros = $1,140 + IVA = $1,322.40 → total redondeado $1,322
     $this->actingAs($this->admin);
     $this->venta = RegistroVenta::registrarVenta([
         'cliente' => null,
@@ -90,20 +90,20 @@ test('los productos que ya estaban conservan su precio; los nuevos usan el de ho
 });
 
 test('se puede cambiar el % de descuento (y también sólo eso)', function () {
-    // Sólo el descuento: 10 % de 1140 = 114 → 1026 + IVA 164.16 = 1190.16
+    // Sólo el descuento: 10 % de 1140 = 114 → 1026 + IVA 164.16 = 1190.16 → total $1,190
     $this->put(route('administrador.ventas.editar', $this->venta), edicion($this, [
         $this->balatas->idProducto => 1, $this->filtro->idProducto => 2,
     ], ['descuento' => 10]))->assertSessionHasNoErrors();
 
     $venta = $this->venta->refresh();
-    expect((float) $venta->descuentoTotal)->toBe(114.0)->and((float) $venta->total)->toBe(1190.16)
+    expect((float) $venta->descuentoTotal)->toBe(114.0)->and((float) $venta->total)->toBe(1190.0)
         ->and($this->balatas->refresh()->existencia)->toBe(9);   // el inventario no se movió
 
     // Si no se manda, queda en 0 (la pantalla siempre lo manda); y se puede quitar
     $this->put(route('administrador.ventas.editar', $venta), edicion($this, [
         $this->balatas->idProducto => 1, $this->filtro->idProducto => 2,
     ], ['descuento' => 0]))->assertSessionHasNoErrors();
-    expect((float) $venta->refresh()->total)->toBe(1322.4);
+    expect((float) $venta->refresh()->total)->toBe(1322.0);
 
     // Más de 100 % no
     $this->put(route('administrador.ventas.editar', $venta), edicion($this, [$this->balatas->idProducto => 1], ['descuento' => 150]))
@@ -118,8 +118,8 @@ test('la solicitud pendiente guarda el descuento y al aceptarla se aplica', func
     $this->get(route('administrador.ventas.solicitudes'))->assertSee('25 %');
     $this->patch(route('administrador.ventas.solicitudes.aprobar', Solicitud::first()));
 
-    // 25 % de 1140 = 285 → 855 + IVA 136.80 = 991.80
-    expect((float) $this->venta->refresh()->total)->toBe(991.8);
+    // 25 % de 1140 = 285 → 855 + IVA 136.80 = 991.80 → total $992
+    expect((float) $this->venta->refresh()->total)->toBe(992.0);
 });
 
 test('sin autorización queda pendiente y la venta no cambia hasta que la aceptan', function () {
@@ -129,7 +129,7 @@ test('sin autorización queda pendiente y la venta no cambia hasta que la acepta
 
     $solicitud = Solicitud::first();
     expect($solicitud->estado)->toBe(Solicitud::PENDIENTE)
-        ->and((float) $this->venta->refresh()->total)->toBe(1322.4)
+        ->and((float) $this->venta->refresh()->total)->toBe(1322.0)
         ->and($this->balatas->refresh()->existencia)->toBe(9);
 
     // Aparece en la pestaña con su contador y la venta dice "Edición pendiente"
@@ -165,7 +165,7 @@ test('rechazar deja la venta igual y guarda el comentario', function () {
 
     expect($solicitud->refresh()->estado)->toBe(Solicitud::RECHAZADA)
         ->and($solicitud->comentario)->toBe('No lo pidió así')
-        ->and((float) $this->venta->refresh()->total)->toBe(1322.4);
+        ->and((float) $this->venta->refresh()->total)->toBe(1322.0);
 
     $this->get(route('administrador.ventas.solicitudes'))->assertSee('No hay solicitudes pendientes');
     $this->get(route('administrador.ventas.solicitudes', ['ver' => 'resueltas']))->assertSee($solicitud->folio)->assertSee('Rechazada');
@@ -203,7 +203,7 @@ test('autorización mala, sin motivo, sin cambios o sin stock: no se guarda y la
             ->assertSessionMissing('_old_input.contrasena_autoriza');
     }
 
-    expect(Solicitud::count())->toBe(0)->and((float) $this->venta->refresh()->total)->toBe(1322.4);
+    expect(Solicitud::count())->toBe(0)->and((float) $this->venta->refresh()->total)->toBe(1322.0);
 
     // La ventana se arma con lo último que se escribió
     $this->put(route('administrador.ventas.editar', $this->venta), edicion($this, [$this->bujia->idProducto => 5]));

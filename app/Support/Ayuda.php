@@ -146,7 +146,7 @@ class Ayuda
     private static function cajero(): array
     {
         return [
-            'intro' => 'Cobras las ventas y los pedidos que entrega el almacén, y haces el corte de caja.',
+            'intro' => 'Cobras los pedidos que arman los vendedores (cuando el almacén ya los entregó) y haces el corte de caja. No vendes directo ni haces cotizaciones.',
             'guias' => [
                 [
                     'titulo' => 'Abrir la caja',
@@ -155,16 +155,7 @@ class Ayuda
                         'Al entrar te pide contar el fondo: escribe cuántos billetes y monedas hay.',
                         'Si no coincide con el fondo autorizado, el gerente o administrador pone su correo y contraseña, y tú escribes en «Observaciones» qué pasó.',
                         'Sin turno abierto no puedes cobrar ni hacer el corte.',
-                    ],
-                ],
-                [
-                    'titulo' => 'Cobrar una venta directa',
-                    'resumen' => 'Nueva venta.',
-                    'pasos' => [
-                        'Busca los productos por código o nombre y agrégalos con su cantidad.',
-                        'Elige el cliente (o «Público en general») y la forma de pago.',
-                        'En efectivo escribe cuánto te dieron: el sistema calcula el cambio.',
-                        'Al cobrar se imprime el ticket.',
+                        'Al abrirlo llegas a «Pedidos», tu pantalla principal.',
                     ],
                 ],
                 [
@@ -173,14 +164,16 @@ class Ayuda
                     'pasos' => [
                         'Sólo aparecen los que el almacenista ya entregó a caja («Surtió …»).',
                         'Los de la pestaña «En almacén» todavía no se pueden cobrar.',
-                        'Presiona «Cobrar», revisa y cobra igual que una venta.',
+                        'Presiona «Cobrar», elige la forma de pago y, en efectivo, escribe cuánto te dieron: el sistema calcula el cambio.',
+                        'El total va en pesos completos: si salen 50 centavos o más sube al siguiente peso; si son menos, se quitan.',
+                        'Al cobrar se imprime el ticket.',
                     ],
                 ],
                 [
                     'titulo' => 'Consultar un producto',
                     'resumen' => 'Botón «Consultar productos» de la barra de arriba.',
                     'pasos' => [
-                        'Abre una ventana sin salir de la pantalla en la que estás (por ejemplo, a media venta).',
+                        'Abre una ventana sin salir de la pantalla en la que estás (por ejemplo, a medio cobro).',
                         'Busca por nombre o código y filtra por categoría, marca, vehículo o stock: ves precio, existencia con su unidad y vehículos.',
                         'Con «Anterior» y «Siguiente» pasas de página. Al cerrarla sigues donde estabas.',
                     ],
@@ -189,7 +182,7 @@ class Ayuda
                     'titulo' => 'Lo que necesita permiso',
                     'resumen' => 'Correo y contraseña del gerente o administrador.',
                     'pasos' => [
-                        'Descuentos (también en cotizaciones), dejar saldo pendiente, abonos, devoluciones, cancelar ventas o pedidos e imprimir tus ventas del día.',
+                        'Descuentos que no estén autorizados, dejar saldo pendiente, abonos, devoluciones, cancelar ventas o pedidos e imprimir tus ventas del día.',
                         'El gerente o el administrador escribe su correo y su contraseña en tu pantalla.',
                     ],
                 ],
@@ -197,7 +190,7 @@ class Ayuda
                     'titulo' => 'Corte de caja',
                     'resumen' => 'Al terminar el turno.',
                     'pasos' => [
-                        'Entra a «Corte de caja» y cuenta el efectivo por billete y moneda.',
+                        'Entra a «Hacer corte de caja» y cuenta el efectivo por billete y moneda.',
                         'Escribe lo que hay de cada forma de pago (tarjeta, transferencia…).',
                         'Si no cuadra, pide la autorización del gerente y escribe qué pasó.',
                         'Imprime el comprobante del corte.',
@@ -206,8 +199,8 @@ class Ayuda
                 self::CAMINO_PEDIDO,
             ],
             'preguntas' => [
-                ['pregunta' => '¿Puedo hacer cotizaciones?', 'respuesta' => 'Sí, en «Cotizar», sin permiso y sin límite de existencias (también productos agotados). Sólo si llevan descuento necesitas la autorización del gerente.'],
-                ['pregunta' => '¿Por qué no veo las ventas de otros cajeros?', 'respuesta' => 'Cada cajero ve sólo sus ventas, cotizaciones y pedidos cobrados. Los gerentes y administradores ven todo.'],
+                ['pregunta' => '¿Puedo vender sin pedido o hacer cotizaciones?', 'respuesta' => 'No. Toda venta empieza con un pedido del vendedor, y las cotizaciones las hacen los vendedores, gerentes y administradores.'],
+                ['pregunta' => '¿Por qué no veo las ventas de otros cajeros?', 'respuesta' => 'Cada cajero ve sólo sus ventas y los pedidos que cobró. Los gerentes y administradores ven todo.'],
                 ['pregunta' => 'Me equivoqué en una venta, ¿qué hago?', 'respuesta' => 'Busca la venta en «Ventas» y usa devolución o cancelación: te pedirá la autorización del gerente.'],
             ],
         ];

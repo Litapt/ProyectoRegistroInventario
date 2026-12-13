@@ -46,7 +46,7 @@ test('filtra por estado de stock y categoría', function () {
 
 test('la ventana está en todas las pantallas del cajero, una sola vez', function () {
     $this->post(route('cajero.turno.abrir'), ['billetes' => [500 => 2]]);
-    foreach (['cajero.inicio', 'cajero.ventas.consultar', 'cajero.ventas.cotizaciones', 'cajero.pedidos.index', 'cajero.corte.index'] as $ruta) {
+    foreach (['cajero.ventas.consultar', 'cajero.pedidos.index', 'cajero.corte.index', 'ayuda'] as $ruta) {
         $html = $this->get(route($ruta))->assertOk()->assertSee('Consultar productos')->getContent();
         expect(substr_count($html, 'id="modalConsultaProductos"'))->toBe(1);
     }

@@ -63,7 +63,7 @@ test('devolver piezas en buen estado: regresan al inventario y se calcula el ree
         ->and($this->filtro->refresh()->existencia)->toBe(8)    // 10 − 3 + 1
         ->and(MovimientoInventario::where('tipoMovimiento', MovimientoInventario::DEVOLUCION)->count())->toBe(1)
         ->and(Bitacora::where('accion', 'DEVOLUCION')->exists())->toBe(true)
-        ->and((float) $this->venta->refresh()->total)->toBe(1341.54);  // la venta no cambia
+        ->and((float) $this->venta->refresh()->total)->toBe(1342.0);  // la venta no cambia (su total va redondeado a pesos)
 });
 
 test('piezas dañadas: no regresan al inventario', function () {
