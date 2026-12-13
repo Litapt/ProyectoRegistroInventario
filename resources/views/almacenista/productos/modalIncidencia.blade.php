@@ -46,7 +46,8 @@
                         </div>
                         <div class="col-6">
                             <label for="incCantidadPieza" class="field-label-app">Piezas</label>
-                            <input type="number" id="incCantidadPieza" name="cantidad" min="1" step="1" value="1" required class="form-control input-app">
+                            <input type="number" id="incCantidadPieza" name="cantidad" min="1" step="1" value="1" required class="form-control input-app"
+                                   data-tope-mensaje="Sólo hay {max} en existencia: no puedes reportar más piezas de las que hay.">
                         </div>
                         <div class="col-6">
                             <label for="incPrioridadPieza" class="field-label-app">Prioridad</label>
@@ -57,8 +58,8 @@
                             </select>
                         </div>
                         <div class="col-12">
-                            <label for="incDescripcionPieza" class="field-label-app">Descripción *</label>
-                            <textarea id="incDescripcionPieza" name="descripcion" rows="3" maxlength="500" data-requerido data-motivo
+                            <label for="incDescripcionPieza" class="field-label-app">Descripción <span class="field-help">(opcional)</span></label>
+                            <textarea id="incDescripcionPieza" name="descripcion" rows="3" maxlength="500" data-motivo
                                       class="form-control input-app" placeholder="Ej. 2 juegos llegaron con el material fracturado"></textarea>
                         </div>
                     </div>

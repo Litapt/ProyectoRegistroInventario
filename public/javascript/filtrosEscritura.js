@@ -8,6 +8,8 @@
 // · class="mayusculas"                → lo escrito se convierte a MAYÚSCULAS (eso no es error, sólo comodidad).
 // · input type="number" dentro de un <form data-validar> → sólo números, sin pasarse del mínimo,
 //   del máximo ni de los decimales permitidos.
+// · data-tope-mensaje="Sólo hay {max}…" → al llegar al máximo de una casilla de número, explica abajo por qué
+//   ya no sube (por ejemplo, no se pueden reportar más piezas de las que hay en existencia).
 // · data-formato="telefono"           → teléfono de cliente: se acomoda solo como (612) 123-4567 y debe
 //   tener 10 dígitos (eso se revisa al salir de la casilla o al guardar, no mientras escriben).
 (function () {
@@ -162,6 +164,41 @@
     if (aplica(e.target) && !e.isComposing) { revisar(e.target); }
   });
 
+  // ---------- Aviso al llegar al máximo (data-tope-mensaje) ----------
+
+  function avisoTope(campo) {
+    if (!campo.dataset.topeMensaje) { return; }
+    const lugar = lugarDelMensaje(campo);
+    let aviso = lugar.parentNode ? lugar.parentNode.querySelector('.aviso-tope') : null;
+    const maximo = campo.max === '' ? null : Number(campo.max);
+    const valor = Number(campo.value);
+    const llego = maximo !== null && campo.value !== '' && Number.isFinite(valor) && valor >= maximo;
+
+    if (!llego) {
+      if (aviso) { aviso.remove(); }
+      return;
+    }
+    if (!aviso) {
+      aviso = document.createElement('div');
+      aviso.className = 'aviso-tope small mt-1';
+      aviso.setAttribute('role', 'status');
+      lugar.after(aviso);
+    }
+    aviso.textContent = campo.dataset.topeMensaje.replace('{max}', String(maximo));
+    aviso.classList.toggle('text-danger', valor > maximo); // más de lo que hay: es error
+  }
+
+  document.addEventListener('input', function (e) {
+    if (e.target instanceof HTMLInputElement) { avisoTope(e.target); }
+  });
+  // La flechita de arriba (o la tecla ↑) ya no sube al llegar al máximo: también avisa
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowUp' && e.target instanceof HTMLInputElement) { setTimeout(function () { avisoTope(e.target); }, 0); }
+  });
+  document.addEventListener('mouseup', function (e) {
+    if (e.target instanceof HTMLInputElement && e.target.type === 'number') { avisoTope(e.target); }
+  });
+
   document.addEventListener('focusout', function (e) {
     if (e.target instanceof HTMLInputElement && esTelefonoConFormato(e.target)) { revisar(e.target, true); }
   });
@@ -189,5 +226,6 @@
   // Las ventanas que se reutilizan (registrar / editar) se abren limpias
   document.addEventListener('show.bs.modal', function (e) {
     e.target.querySelectorAll('[data-error-escritura]').forEach(function (campo) { mostrar(campo, ''); });
+    e.target.querySelectorAll('.aviso-tope').forEach(function (aviso) { aviso.remove(); });
   });
 })();

@@ -35,7 +35,7 @@
       const motivo = campoMotivo();
       const confirmado = contenedor.querySelector('[data-motivo-confirmado]');
       if (confirmado && motivo) {
-        confirmado.textContent = motivo.value.trim();
+        confirmado.textContent = motivo.value.trim() || 'Sin descripción';
       }
     }
 

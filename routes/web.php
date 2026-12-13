@@ -360,6 +360,8 @@ Route::middleware('rol:' . Trabajador::ROL_ALMACENISTA)
 
         // Pedidos pendientes de surtir: vendedor → almacén (aquí) → caja
         Route::get('/pedidos', [PedidoAlmacenista::class, 'index'])->name('pedidos.index');
+        // Cuántos pedidos esperan y cuál es el último (lo pregunta avisoPedidos.js cada 20 segundos)
+        Route::get('/pedidos/pendientes', [PedidoAlmacenista::class, 'pendientes'])->name('pedidos.pendientes');
         Route::patch('/pedidos/{pedido}/surtir', [PedidoAlmacenista::class, 'surtir'])->name('pedidos.surtir');
         Route::patch('/pedidos/{pedido}/cancelar', [PedidoAlmacenista::class, 'cancelar'])->name('pedidos.cancelar');
 

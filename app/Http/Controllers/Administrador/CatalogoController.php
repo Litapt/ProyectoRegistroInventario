@@ -52,6 +52,7 @@ class CatalogoController extends Controller
         Motivo::CANCELACION => 'Cancelación',
         Motivo::AJUSTE => 'Ajuste de stock',
         Motivo::INCIDENCIA => 'Incidencia',
+        Motivo::EDICION => 'Edición de producto',
     ];
 
     public function index(Request $request): View

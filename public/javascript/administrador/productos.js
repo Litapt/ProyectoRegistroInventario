@@ -236,6 +236,8 @@
     campo('productoGuardar').textContent = 'Guardar cambios';
     campo('productoStockEtiqueta').textContent = 'Stock actual';
     campo('productoStockAyuda').classList.remove('d-none');
+    // "Ajustar stock" de este producto: la misma dirección que guardar + /ajuste
+    if (campo('productoAjustarStock')) { campo('productoAjustarStock').href = url + '/ajuste'; }
 
     campo('productoCodigo').value = datos.codigo;
     campo('productoNombre').value = datos.nombre;

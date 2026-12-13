@@ -794,3 +794,59 @@ body.admin-body {
 .campo-contrasena .btn-ver-contrasena:hover,
 .campo-contrasena .btn-ver-contrasena:focus-visible { opacity: 1; outline: none; background: var(--c-primary-soft); }
 .campo-contrasena .btn-ver-contrasena[aria-pressed="true"] { opacity: 1; }
+
+/* "Sólo hay X en existencia…" al llegar al máximo de piezas (javascript/filtrosEscritura.js) */
+.aviso-tope { color: #B45309; }
+
+/* ---------- Almacenista: número de pedidos en el menú, botón grande y aviso de pedido nuevo ---------- */
+.conteo-pedidos {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; padding: 0 6px; margin-left: 4px;
+  border-radius: 999px; background: #EA580C; color: #FFFFFF; font-size: 12px; font-weight: 700;
+}
+
+.boton-pedidos {
+  display: inline-flex; align-items: center; gap: 14px;
+  padding: 14px 22px; border-radius: 14px; text-decoration: none;
+  background: var(--c-bg-soft); color: var(--c-text); border: 1px solid var(--c-border);
+  transition: transform .15s, box-shadow .15s;
+}
+.boton-pedidos:hover { transform: translateY(-2px); color: var(--c-dark); }
+.boton-pedidos-numero { font-size: 34px; font-weight: 800; line-height: 1; }
+.boton-pedidos-texto { font-size: 16px; font-weight: 700; line-height: 1.2; }
+.boton-pedidos-sub { font-size: 13px; opacity: .9; }
+
+/* Con pedidos esperando: naranja, grande y con un pulso suave para que se note */
+.boton-pedidos.hay-pedidos {
+  background: linear-gradient(135deg, #F97316, #EA580C); color: #FFFFFF; border-color: transparent;
+  box-shadow: 0 10px 24px rgba(234, 88, 12, .35);
+  animation: pulso-pedidos 2s ease-in-out infinite;
+}
+.boton-pedidos.hay-pedidos:hover { color: #FFFFFF; box-shadow: 0 12px 28px rgba(234, 88, 12, .45); }
+@keyframes pulso-pedidos {
+  0%, 100% { box-shadow: 0 10px 24px rgba(234, 88, 12, .35), 0 0 0 0 rgba(249, 115, 22, .45); }
+  50% { box-shadow: 0 10px 24px rgba(234, 88, 12, .35), 0 0 0 10px rgba(249, 115, 22, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .boton-pedidos.hay-pedidos { animation: none; } }
+
+.aviso-pedido {
+  position: fixed; right: 20px; bottom: 20px; z-index: 2050;
+  display: flex; align-items: flex-start; gap: 12px;
+  width: min(380px, calc(100vw - 40px)); padding: 16px;
+  background: #FFFFFF; border: 1px solid #FDBA74; border-left: 6px solid #EA580C; border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .18);
+  animation: entra-aviso .25s ease-out;
+}
+@keyframes entra-aviso { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.aviso-pedido-icono {
+  flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%;
+  background: #FFEDD5 url('../imagenes/icon-bell.svg') center / 20px no-repeat;
+}
+.aviso-pedido-titulo { color: var(--c-dark); font-weight: 700; }
+.aviso-pedido-detalle { color: var(--c-muted); font-size: 14px; }
+.aviso-pedido-cerrar { padding: 0 4px; font-size: 22px; line-height: 1; color: var(--c-muted); background: none; border: 0; }
+.aviso-pedido-cerrar:hover { color: var(--c-dark); }
+
+/* Enlace dentro de un texto de ayuda (ej. "Para cambiarlo usa Ajustar stock") */
+.enlace-app { color: var(--c-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.enlace-app:hover { color: var(--c-primary-dark, var(--c-primary)); }

@@ -57,7 +57,8 @@
                     </div>
                     <div class="col-md-3">
                         <label for="regCantidad" class="field-label-app">Piezas</label>
-                        <input type="number" id="regCantidad" name="cantidad" min="1" step="1" value="{{ old('cantidad', 1) }}" class="form-control input-app">
+                        <input type="number" id="regCantidad" name="cantidad" min="1" step="1" value="{{ old('cantidad', 1) }}" class="form-control input-app"
+                               data-tope-mensaje="Sólo hay {max} en existencia: no puedes reportar más piezas de las que hay.">
                     </div>
                     <div class="col-md-3">
                         <label for="regPrioridad" class="field-label-app">Prioridad</label>
@@ -68,7 +69,7 @@
                         </select>
                     </div>
                     <div class="col-12">
-                        <label for="regDescripcion" class="field-label-app">Descripción de la incidencia</label>
+                        <label for="regDescripcion" class="field-label-app">Descripción de la incidencia <span class="field-help">(opcional)</span></label>
                         <textarea id="regDescripcion" name="descripcion" rows="3" maxlength="500" class="form-control input-app"
                                   placeholder="Describe el problema, el impacto y cualquier observación para el seguimiento.">{{ old('descripcion') }}</textarea>
                     </div>

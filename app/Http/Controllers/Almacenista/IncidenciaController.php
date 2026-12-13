@@ -38,7 +38,7 @@ class IncidenciaController extends Controller
                 'tipo' => ['required', 'integer', Rule::exists('motivos', 'idMotivo')->where('categoriaMotivo', Motivo::INCIDENCIA)->where('activo', true)],
                 'cantidad' => ['required', 'integer', 'min:1', 'max:9999'],
                 'prioridad' => ['required', Rule::in(array_keys(Solicitud::PRIORIDADES))],
-                'descripcion' => ['required', 'string', 'min:5', 'max:500'],
+                'descripcion' => ['nullable', 'string', 'max:500'], // opcional
             ], [
                 'tipo.required' => 'Elige el tipo de incidencia.',
                 'tipo.exists' => 'Elige un tipo de la lista.',
@@ -47,14 +47,12 @@ class IncidenciaController extends Controller
                 'cantidad.integer' => 'Las piezas deben ser un número entero.',
                 'prioridad.in' => 'Elige la prioridad.',
                 'prioridad.required' => 'Elige la prioridad.',
-                'descripcion.required' => 'Describe el problema.',
-                'descripcion.min' => 'Describe un poco más el problema.',
             ])->validate();
         } catch (ValidationException $e) {
             return $volver->with('alerta', ['danger', collect($e->errors())->flatten()->first()]);
         }
 
-        $descripcion = trim($datos['descripcion']);
+        $descripcion = trim((string) ($datos['descripcion'] ?? '')) ?: null; // la descripción es opcional
         $quien = $request->user();
 
         if ($request->input('accion') === 'solicitud') {

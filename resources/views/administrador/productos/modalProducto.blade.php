@@ -99,7 +99,14 @@
                                    class="form-control input-app @error('stockInicial') is-invalid @enderror" placeholder="0">
                             <span class="input-group-text input-suffix">piezas</span>
                         </div>
-                        <p class="field-help m-0 mt-1 {{ $editando ? '' : 'd-none' }}" id="productoStockAyuda">Para cambiarlo usa «Ajuste stock».</p>
+                        {{-- Lleva a "Ajustar stock" de este producto. Si ya se editó algo, avisa antes de salir (registroActivo.js) --}}
+                        <p class="field-help m-0 mt-1 {{ $editando ? '' : 'd-none' }}" id="productoStockAyuda">
+                            @if (auth()->user()->puede('inventario.ajustar'))
+                                Para cambiarlo usa <a href="{{ $editando ? \App\Support\Ruta::a('productos.ajuste', $productoReabierto) : '#' }}" id="productoAjustarStock" class="enlace-app">Ajustar stock</a>.
+                            @else
+                                Para cambiarlo, pide un ajuste de stock.
+                            @endif
+                        </p>
                     </div>
                     <div class="col-md-4">
                         <label for="productoStockMinimo" class="field-label-app">Stock mínimo</label>

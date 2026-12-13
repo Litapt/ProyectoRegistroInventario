@@ -99,7 +99,7 @@ class Ayuda
                     'resumen' => 'Configuración → Inventario → Administrar catálogos.',
                     'pasos' => [
                         'Agrega o cambia el nombre de las categorías, las marcas de refacciones, las unidades de medida y las marcas y modelos de vehículo.',
-                        'En «Motivos» están las listas de devolución, cancelación, ajuste de stock e incidencia.',
+                        'En «Motivos» están las listas de devolución, cancelación, ajuste de stock, incidencia y edición de producto (los motivos que elige el almacenista al editar).',
                         'Nada se borra: si desactivas algo, ya no sale en las listas, pero lo que ya lo usa lo conserva.',
                     ],
                 ],
@@ -314,7 +314,7 @@ class Ayuda
                     'titulo' => 'Reportar una incidencia',
                     'resumen' => 'Piezas dañadas o con problemas.',
                     'pasos' => [
-                        'En la pieza usa «Incidencia»: tipo, cuántas piezas, prioridad y qué pasó.',
+                        'En la pieza usa «Incidencia»: tipo, cuántas piezas y prioridad. Qué pasó es opcional.',
                         '«Autorizar» (con el gerente) da de baja esas piezas en ese momento.',
                         '«Guardar solicitud» la manda al gerente y también queda en tus solicitudes.',
                         'Cuando el gerente esté contigo, la puede resolver en «Consultar solicitudes» o en «Administración de incidencias».',
@@ -326,6 +326,9 @@ class Ayuda
                 ['pregunta' => '¿Por qué no puedo editar una pieza?', 'respuesta' => 'Si dice «Edición pendiente» o «Eliminación pendiente», ya tiene una solicitud esperando. Cuando la resuelvan, se puede otra vez.'],
                 ['pregunta' => '¿Qué es «Ver stock bajo»?', 'respuesta' => 'Deja sólo las piezas que tienen su stock mínimo o menos, para que sepas qué pedir.'],
                 ['pregunta' => '¿«Eliminar» borra el producto?', 'respuesta' => 'No: lo desactiva. Ya no sale en el inventario ni se vende, y un administrador lo puede reactivar.'],
+                ['pregunta' => '¿Cómo sé que llegó un pedido?', 'respuesta' => 'En tu inicio, el botón de pedidos pendientes se pone naranja y muestra cuántos hay. Además, cuando llega uno nuevo aparece una ventanita en la esquina con su folio y el botón «Ver pedidos». RADE revisa cada 20 segundos.'],
+                ['pregunta' => '¿Por qué ya no sube el número de piezas de la incidencia?', 'respuesta' => 'Porque llegaste a las que hay en existencia: no se pueden reportar más piezas de las que hay. Abajo de la casilla te lo dice.'],
+                ['pregunta' => 'Al editar, ¿tengo que escribir el motivo?', 'respuesta' => 'Elígelo de la lista. Si ninguno queda, escoge «Otro motivo» y escríbelo. La lista la arma el administrador.'],
             ],
         ];
     }

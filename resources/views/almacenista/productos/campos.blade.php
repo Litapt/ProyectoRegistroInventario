@@ -82,7 +82,8 @@
                 <input type="number" id="productoStock" value="{{ $producto->existencia }}" disabled class="form-control input-app">
                 <span class="input-group-text input-suffix">piezas</span>
             </div>
-            <p class="field-help m-0 mt-1">Para cambiarlo usa «Ajustar stock».</p>
+            {{-- Si ya se editó algo, avisa antes de salir (javascript/registroActivo.js) --}}
+            <p class="field-help m-0 mt-1">Para cambiarlo usa <a href="{{ route('almacenista.productos.ajuste', $producto) }}" class="enlace-app">Ajustar stock</a>.</p>
         @else
             <label for="productoStock" class="field-label-app">Stock inicial</label>
             <div class="input-group">

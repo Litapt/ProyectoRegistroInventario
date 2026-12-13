@@ -78,10 +78,11 @@ test('registrar una incidencia le da folio INC y aparece en Incidencias', functi
     $this->get(route('administrador.alertas.incidencias'))->assertSee('INC-0001')->assertSee('Batería 12 V')->assertSee('Abierta');
 });
 
-test('registrar sin producto, tipo o descripción no se guarda y la ventana se vuelve a abrir', function () {
+test('registrar sin producto o tipo no se guarda y la ventana se vuelve a abrir (la descripción es opcional)', function () {
     $this->from(route('administrador.alertas.incidencias'))
         ->post(route('administrador.alertas.incidencias.store'), ['cantidad' => 0, 'prioridad' => 'URGENTE'])
-        ->assertSessionHasErrorsIn('registrar', ['producto', 'tipo', 'cantidad', 'prioridad', 'descripcion']);
+        ->assertSessionHasErrorsIn('registrar', ['producto', 'tipo', 'cantidad', 'prioridad'])
+        ->assertSessionDoesntHaveErrors('descripcion', null, 'registrar');
 
     expect(Solicitud::count())->toBe(0);
 });

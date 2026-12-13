@@ -80,7 +80,7 @@ class AlertaController extends Controller
             'tipo' => ['required', 'integer', Rule::exists('motivos', 'idMotivo')->where('categoriaMotivo', Motivo::INCIDENCIA)->where('activo', true)],
             'cantidad' => ['required', 'integer', 'min:1', 'max:9999'],
             'prioridad' => ['required', Rule::in(array_keys(Solicitud::PRIORIDADES))],
-            'descripcion' => ['required', 'string', 'min:5', 'max:500'],
+            'descripcion' => ['nullable', 'string', 'max:500'], // opcional
         ], [
             'producto.required' => 'Busca y elige el producto.',
             'producto.exists' => 'Ese producto no existe o está desactivado.',
@@ -89,12 +89,10 @@ class AlertaController extends Controller
             'cantidad.required' => 'Escribe cuántas piezas tienen el problema.',
             'cantidad.min' => 'Debe ser al menos 1 pieza.',
             'prioridad.in' => 'Elige la prioridad.',
-            'descripcion.required' => 'Describe el problema.',
-            'descripcion.min' => 'Describe un poco más el problema.',
         ]);
 
         $incidencia = Incidencias::registrar((int) $datos['producto'], (int) $datos['tipo'], (int) $datos['cantidad'],
-            $datos['prioridad'], trim($datos['descripcion']), $request->user());
+            $datos['prioridad'], trim((string) ($datos['descripcion'] ?? '')) ?: null, $request->user()); // la descripción es opcional
 
         return redirect()->to(\App\Support\Ruta::a('alertas.incidencias'))
             ->with('alerta', ['success', "Incidencia {$incidencia->folio} registrada."]);

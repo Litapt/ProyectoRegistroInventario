@@ -46,6 +46,8 @@ class ProductoController extends ProductoAdministrador
 
         return view('almacenista.productos.editar', $this->catalogos() + [
             'producto' => $producto->load(['ubicacion', 'compatibilidades.modelo.marca']),
+            // Motivos que el administrador da de alta en Configuración → Catálogos → Motivos → Edición de producto
+            'motivosEdicion' => \App\Models\Motivo::de(\App\Models\Motivo::EDICION)->pluck('nombre'),
         ]);
     }
 

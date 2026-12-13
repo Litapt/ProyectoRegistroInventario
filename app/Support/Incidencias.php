@@ -19,7 +19,8 @@ use Illuminate\Validation\ValidationException;
 */
 class Incidencias
 {
-    public static function registrar(int $idProducto, int $idMotivo, int $cantidad, string $prioridad, string $descripcion, Trabajador $quien): Solicitud
+    // $descripcion es opcional (null si no la escribieron)
+    public static function registrar(int $idProducto, int $idMotivo, int $cantidad, string $prioridad, ?string $descripcion, Trabajador $quien): Solicitud
     {
         return DB::transaction(function () use ($idProducto, $idMotivo, $cantidad, $prioridad, $descripcion, $quien) {
             $incidencia = Solicitud::create([

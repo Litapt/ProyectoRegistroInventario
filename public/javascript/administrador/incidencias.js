@@ -88,6 +88,9 @@
       $('regProducto').value = p.id;
       $('regElegidoNombre').textContent = p.nombre;
       $('regElegidoDetalle').textContent = p.codigo + ' · ' + p.existencia + ' en existencia';
+      // No se pueden reportar más piezas de las que hay (al llegar, avisa por qué ya no sube: filtrosEscritura.js)
+      $('regCantidad').max = Math.max(1, p.existencia);
+      $('regCantidad').dispatchEvent(new Event('input', { bubbles: true }));
       $('regElegido').classList.remove('d-none');
       $('regBuscador').classList.add('d-none');
       $('regResultados').classList.add('d-none');

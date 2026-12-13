@@ -31,7 +31,8 @@ beforeEach(function () {
 });
 
 test('ve los pedidos por surtir con qué juntar y dónde está', function () {
-    $this->get(route('almacenista.inicio'))->assertSee('Pedidos pendientes (1)');
+    // El botón grande junto a «Bienvenido»
+    $this->get(route('almacenista.inicio'))->assertSee('data-boton-pedidos-numero>1</span>', false)->assertSee('pedido pendiente');
 
     $this->get(route('almacenista.pedidos.index'))->assertOk()
         ->assertSee('Pedidos pendientes de surtir')->assertSee($this->pedido->folio)->assertSee('Víctor')

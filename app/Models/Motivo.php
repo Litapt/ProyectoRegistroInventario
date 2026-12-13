@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /*
-    Motivos de catálogo: de ajuste, cancelación, incidencia, desactivación, devolución.
+    Motivos de catálogo: de ajuste, cancelación, incidencia, desactivación, devolución y edición de producto.
     Tabla: motivos (llave idMotivo). Motivo::de('AJUSTE')->get()
 */
 class Motivo extends Model
@@ -16,6 +16,7 @@ class Motivo extends Model
     public const INCIDENCIA = 'INCIDENCIA';
     public const DESACTIVACION = 'DESACTIVACION';
     public const DEVOLUCION = 'DEVOLUCION';
+    public const EDICION = 'EDICION'; // por qué se edita un producto (el almacenista lo elige de la lista)
 
     protected $table = 'motivos';
     protected $primaryKey = 'idMotivo';

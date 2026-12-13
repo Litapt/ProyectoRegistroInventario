@@ -30,6 +30,25 @@ class PedidoController extends Controller
         'cancelados' => [Pedido::CANCELADO],
     ];
 
+    /*
+        Para el aviso de "nuevo pedido" (javascript/almacenista/avisoPedidos.js): cuántos pedidos están
+        pendientes de surtir y cuál es el más nuevo. No cuenta como actividad para el cierre automático de sesión.
+    */
+    public function pendientes(): \Illuminate\Http\JsonResponse
+    {
+        $pendientes = Pedido::where('tipoPedido', Pedido::PEDIDO)->where('estadoPedido', Pedido::PENDIENTE);
+        $ultimo = (clone $pendientes)->with('cliente')->orderByDesc('idPedido')->first();
+
+        return response()->json([
+            'total' => $pendientes->count(),
+            'ultimo' => $ultimo ? [
+                'id' => $ultimo->idPedido,
+                'folio' => $ultimo->folio,
+                'cliente' => $ultimo->cliente?->nombre() ?? 'Público en general',
+            ] : null,
+        ]);
+    }
+
     public function index(Request $request): View
     {
         $vista = array_key_exists($request->query('ver'), self::VISTAS) ? $request->query('ver') : 'pendientes';

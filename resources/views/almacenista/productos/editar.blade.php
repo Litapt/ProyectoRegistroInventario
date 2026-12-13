@@ -68,14 +68,33 @@
                         <p class="panel-text m-0 mt-1">Describe por qué necesitas modificar la información del producto.</p>
                     </div>
                     @include('almacenista.productos.tarjeta', ['producto' => $producto, 'nota' => 'Edición pendiente de autorización'])
-                    <div>
-                        <div class="d-flex justify-content-between align-items-end">
-                            <label for="motivo" class="field-label-app">Motivo de la modificación *</label>
-                            <button type="button" class="btn-text border-0 bg-transparent p-0 mb-2" data-limpiar="motivo">Limpiar</button>
+                    @php
+                        // Lista de motivos (Configuración → Catálogos → Motivos → Edición de producto) + "Otro motivo"
+                        $motivoAnterior = (string) old('motivo', '');
+                        $esDeLista = $motivoAnterior !== '' && $motivosEdicion->contains($motivoAnterior);
+                        $esOtro = $motivosEdicion->isEmpty() || ($motivoAnterior !== '' && !$esDeLista);
+                    @endphp
+                    <div data-motivo-edicion>
+                        @if ($motivosEdicion->isNotEmpty())
+                            <label for="motivoLista" class="field-label-app">Motivo de la modificación *</label>
+                            <select id="motivoLista" required class="form-select input-app @error('motivo') is-invalid @enderror" data-motivo-lista>
+                                <option value="">Elige un motivo</option>
+                                @foreach ($motivosEdicion as $nombreMotivo)
+                                    <option value="{{ $nombreMotivo }}" @selected($esDeLista && $motivoAnterior === $nombreMotivo)>{{ $nombreMotivo }}</option>
+                                @endforeach
+                                <option value="__otro" @selected($esOtro)>Otro motivo (escribirlo)</option>
+                            </select>
+                        @endif
+                        {{-- Lo que se envía es esta casilla: con un motivo de la lista se llena sola y se oculta --}}
+                        <div class="{{ $esOtro ? '' : 'd-none' }} {{ $motivosEdicion->isNotEmpty() ? 'mt-3' : '' }}" data-motivo-otro>
+                            <div class="d-flex justify-content-between align-items-end">
+                                <label for="motivo" class="field-label-app">{{ $motivosEdicion->isNotEmpty() ? 'Escribe el motivo' : 'Motivo de la modificación *' }}</label>
+                                <button type="button" class="btn-text border-0 bg-transparent p-0 mb-2" data-limpiar="motivo">Limpiar</button>
+                            </div>
+                            <textarea id="motivo" name="motivo" rows="3" maxlength="500" data-requerido
+                                      class="form-control input-app @error('motivo') is-invalid @enderror"
+                                      placeholder="Ej. El proveedor cambió el precio de compra">{{ $motivoAnterior }}</textarea>
                         </div>
-                        <textarea id="motivo" name="motivo" rows="3" maxlength="500" data-requerido
-                                  class="form-control input-app @error('motivo') is-invalid @enderror"
-                                  placeholder="Ej. El proveedor cambió el precio de compra">{{ old('motivo') }}</textarea>
                         <p class="field-help m-0 mt-1">Obligatorio · Queda guardado en el historial del producto.</p>
                     </div>
                 </div>
@@ -124,4 +143,5 @@
 @push('scripts')
     <script src="{{ asset('javascript/almacenista/producto.js') }}"></script>
     <script src="{{ asset('javascript/almacenista/pasos.js') }}"></script>
+    <script src="{{ asset('javascript/almacenista/motivoEdicion.js') }}"></script>
 @endpush

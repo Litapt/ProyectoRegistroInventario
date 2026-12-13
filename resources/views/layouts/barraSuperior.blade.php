@@ -19,6 +19,12 @@
 @section('contenido')
     @php
         $trabajador = auth()->user();
+        // El almacenista lleva Ayuda dentro de su menú (Ayuda · Pedidos · Registrar producto · Consultar solicitudes)
+        // y sin la etiqueta del rol
+        $menuConAyuda = $trabajador->tieneRol(\App\Models\Trabajador::ROL_ALMACENISTA);
+        // Pantallas compartidas (Ayuda, Mi perfil, Ajuste de stock, Incidencias) no traen menú: el almacenista lleva el suyo
+        $hayMenu = trim($__env->yieldContent('navegacion')) !== '';
+        $menu = $hayMenu ? $__env->yieldContent('navegacion') : ($menuConAyuda ? view('almacenista.menu')->render() : '');
     @endphp
 
     <header class="topbar d-flex align-items-center justify-content-between">
@@ -30,26 +36,28 @@
         </a>
 
         <div class="d-flex align-items-center gap-3">
-            @hasSection('navegacion')
+            @if ($menu !== '')
                 <nav class="topbar-nav d-none d-lg-flex align-items-center gap-1" aria-label="Menú">
-                    @yield('navegacion')
+                    {!! $menu !!}
                 </nav>
             @endif
-            <a href="{{ route('ayuda') }}" class="topbar-help d-none d-sm-flex align-items-center gap-2 text-decoration-none {{ request()->routeIs('ayuda') ? 'is-active' : '' }}"
-               @if (request()->routeIs('ayuda')) aria-current="page" @endif>
-                <span class="icono" style="--icono: url('{{ asset('imagenes/icon-help.svg') }}')"></span>
-                Ayuda
-            </a>
-            <span class="rol-chip d-none d-sm-inline">{{ $trabajador->rolTexto() }}</span>
+            @unless ($menuConAyuda)
+                <a href="{{ route('ayuda') }}" class="topbar-help d-none d-sm-flex align-items-center gap-2 text-decoration-none {{ request()->routeIs('ayuda') ? 'is-active' : '' }}"
+                   @if (request()->routeIs('ayuda')) aria-current="page" @endif>
+                    <span class="icono" style="--icono: url('{{ asset('imagenes/icon-help.svg') }}')"></span>
+                    Ayuda
+                </a>
+                <span class="rol-chip d-none d-sm-inline">{{ $trabajador->rolTexto() }}</span>
+            @endunless
             <span class="topbar-divider d-none d-sm-block"></span>
             @include('partials.menuUsuario')
         </div>
     </header>
 
-    @hasSection('navegacion')
+    @if ($menu !== '')
         {{-- En celular, los mismos enlaces van debajo de la barra --}}
         <nav class="topbar-nav-movil d-flex d-lg-none" aria-label="Menú">
-            @yield('navegacion')
+            {!! $menu !!}
         </nav>
     @endif
 

@@ -31,7 +31,10 @@ class CierreSesionPorInactividad
                 return $this->cerrar($request, "Tu sesión se cerró porque pasaron más de {$minutos} minutos sin actividad.");
             }
 
-            $request->session()->put('ultimaActividad', now()->timestamp);
+            // Las revisiones automáticas (ej. "¿llegó un pedido?") no cuentan como actividad de la persona
+            if (!$request->headers->has('X-Sondeo')) {
+                $request->session()->put('ultimaActividad', now()->timestamp);
+            }
         }
 
         return $next($request);

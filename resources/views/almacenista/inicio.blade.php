@@ -23,13 +23,24 @@
         $valor = fn ($n) => $n === null ? '' : rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.');
     @endphp
 
-    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+    @php
+        $pedidosPendientes = $pedidosPorSurtir;
+    @endphp
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div>
             <div class="field-help text-uppercase">Menú principal</div>
             <h1 class="page-heading m-0">Bienvenido, {{ auth()->user()->nombres }}</h1>
             <p class="page-description m-0 mt-1">Encuentra piezas y consulta sus existencias, precios y ubicación.</p>
+            <p class="field-help m-0 mt-1">{{ ucfirst(now()->locale('es')->isoFormat('dddd, D [de] MMMM [de] YYYY')) }}</p>
         </div>
-        <span class="page-description">{{ ucfirst(now()->locale('es')->isoFormat('dddd, D [de] MMMM [de] YYYY')) }}</span>
+        {{-- Grande y naranja cuando hay pedidos esperando (el número se actualiza solo: avisoPedidos.js) --}}
+        <a href="{{ route('almacenista.pedidos.index') }}" class="boton-pedidos {{ $pedidosPendientes > 0 ? 'hay-pedidos' : '' }}" data-boton-pedidos>
+            <span class="boton-pedidos-numero" data-boton-pedidos-numero>{{ $pedidosPendientes }}</span>
+            <span>
+                <span class="boton-pedidos-texto d-block" data-boton-pedidos-texto>{{ $pedidosPendientes === 1 ? 'pedido pendiente' : 'pedidos pendientes' }}</span>
+                <span class="boton-pedidos-sub d-block">Ver pedidos por surtir →</span>
+            </span>
+        </a>
     </div>
 
     {{-- ---------- Filtros ---------- --}}
@@ -45,7 +56,7 @@
                     <p class="panel-text m-0 mt-1">Busca por uno o varios datos de la pieza.</p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('almacenista.pedidos.index') }}" class="btn-app btn-app-outline">Pedidos pendientes ({{ $pedidosPorSurtir }})</a>
+                    {{-- "Pedidos pendientes" se movió arriba, junto a «Bienvenido» (grande y naranja) --}}
                     <a href="{{ route('almacenista.productos.create') }}" class="btn-app btn-app-primary">Registrar nuevo producto</a>
                     <a href="{{ route('almacenista.ajustes.index') }}" class="btn-app btn-app-outline">Registrar ajuste de stock</a>
                     <a href="{{ route('almacenista.alertas.incidencias') }}" class="btn-app btn-app-outline">Administración de incidencias ({{ $incidenciasAbiertas }})</a>
