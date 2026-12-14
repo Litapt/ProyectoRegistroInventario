@@ -10,6 +10,7 @@ use App\Models\Motivo;
 use App\Models\Pedido;
 use App\Models\Producto;
 use App\Support\Caja;
+use App\Support\LimiteDescuento;
 use App\Support\RegistroVenta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -156,9 +157,10 @@ class PedidoController extends Controller
     {
         $datos = RegistroVenta::validar($request, false);
 
-        // Sólo pide autorización si el descuento es nuevo o cambió (si ya estaba autorizado y quedó igual, no)
+        // Sólo pide autorización si el descuento es nuevo o cambió (si ya estaba autorizado y quedó igual, no),
+        // y si pasa del límite del vendedor (Configuración → Ventas → Permisos de descuento)
         $mismoDescuento = $pedido && abs($datos['descuento'] - $pedido->porcentajeDescuento()) < 0.005 && $pedido->descuentoAutorizado();
-        $autorizo = Caja::autorizarSiHaceFalta($request, $datos['descuento'] > 0 && !$mismoDescuento, 'autorizacion', 'Dar descuento');
+        $autorizo = $mismoDescuento ? null : LimiteDescuento::autorizar($request, $request->user(), (float) $datos['descuento']);
 
         if ($datos['cotizacion'] && !Pedido::whereKey($datos['cotizacion'])->where('fk_idTrabajador', $request->user()->idTrabajador)->exists()) {
             $datos['cotizacion'] = null;
@@ -167,12 +169,19 @@ class PedidoController extends Controller
         return [$datos, $autorizo];
     }
 
+    /*
+        Deja anotado que el descuento está permitido (así el cajero no lo vuelve a pedir al cobrar):
+        con quién lo autorizó, o "dentroDelLimite" si no pasó del límite del vendedor.
+    */
     private function anotarAutorizacion(Pedido $pedido, ?\App\Models\Trabajador $autorizo, float $porcentaje): void
     {
-        if ($autorizo && (float) $pedido->descuentoTotal > 0) {
+        if ((float) $pedido->descuentoTotal <= 0) {
+            return;
+        }
+        if ($autorizo || !LimiteDescuento::pasaDelLimite(request()->user(), $porcentaje)) {
             Bitacora::registrar('AUTORIZAR_DESCUENTO', 'pedidos', $pedido->idPedido, [
                 'folio' => $pedido->folio, 'descuento' => $porcentaje, 'descuentoTotal' => (float) $pedido->descuentoTotal,
-            ], $autorizo);
+            ] + ($autorizo ? [] : ['dentroDelLimite' => true]), $autorizo);
         }
     }
 

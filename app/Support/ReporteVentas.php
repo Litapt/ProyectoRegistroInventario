@@ -56,9 +56,11 @@ class ReporteVentas
 
         $devoluciones = Solicitud::with(['venta', 'producto'])
             ->where('tipoSolicitud', Solicitud::DEVOLUCION)->where('estado', Solicitud::APROBADA)
-            ->where('fk_idTrabajadorSolicitante', $trabajador->idTrabajador)
-            ->whereBetween('fechaSolicitud', [$desde, $hasta])
-            ->orderBy('fechaSolicitud')->get();
+            // Las suyas y las de los vendedores que este cajero terminó en caja (él regresó el dinero)
+            ->where(fn ($q) => $q->where('fk_idTrabajadorSolicitante', $trabajador->idTrabajador)
+                ->orWhere('datosPropuestos->cajero', $trabajador->idTrabajador))
+            ->whereBetween('fechaResolucion', [$desde, $hasta])
+            ->orderBy('fechaResolucion')->get();
         $reembolsado = round((float) $devoluciones->sum(fn ($d) => $d->reembolso()), 2);
 
         $efectivo = (float) $porMetodo->first(fn ($monto, $metodo) => mb_strtolower($metodo) === 'efectivo', 0);

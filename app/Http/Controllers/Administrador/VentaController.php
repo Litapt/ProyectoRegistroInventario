@@ -77,6 +77,9 @@ class VentaController extends Controller
             'descuentoAnterior' => $descuento,
             'cotizacion' => $cotizacion,
             'pedidoACobrar' => $pedidoACobrar,
+            // Si el pedido o la cotización ya traen su descuento permitido, no se vuelve a pedir
+            'descuentoYaPermitido' => ($origen = $pedidoACobrar ?? $cotizacion) && (float) $origen->descuentoTotal > 0 && $origen->descuentoAutorizado()
+                ? $origen->porcentajeDescuento() : '',
             'ventaRegistrada' => $ventaRegistrada,
             'cotizacionGuardada' => $cotizacionGuardada,
         ]);
@@ -403,6 +406,7 @@ class VentaController extends Controller
         if ($request->filled('pedido')) {
             $datos['pedido'] = (int) $request->input('pedido');   // RegistroVenta revisa que siga pendiente
         }
+        $this->revisarDescuento($request, $datos);
         $venta = RegistroVenta::registrarVenta($datos, $request->user());
 
         $mensaje = "Venta {$venta->folio} registrada por " . Producto::formatoPrecio($venta->total) . '. El inventario ya se actualizó.';
@@ -417,6 +421,24 @@ class VentaController extends Controller
             ->to(\App\Support\Ruta::a('ventas.index'))
             ->with('alerta', ['success', $mensaje])
             ->with('ventaRegistrada', $venta->idVenta);
+    }
+
+    /*
+        Permisos de descuento (cambios del sistema, parte siete): si el descuento pasa del límite de quien
+        vende (el gerente, 20 % si no se cambió), lo autoriza un administrador. El administrador no tiene límite.
+        No se vuelve a pedir si se cobra un pedido o una cotización con el MISMO descuento ya permitido.
+    */
+    protected function revisarDescuento(Request $request, array $datos): ?\App\Models\Trabajador
+    {
+        $porcentaje = (float) ($datos['descuento'] ?? 0);
+        foreach ([$datos['pedido'] ?? null, $datos['cotizacion'] ?? null] as $id) {
+            $origen = $id ? Pedido::find($id) : null;
+            if ($origen && abs($origen->porcentajeDescuento() - $porcentaje) < 0.005 && $origen->descuentoAutorizado()) {
+                return null;
+            }
+        }
+
+        return \App\Support\LimiteDescuento::autorizar($request, $request->user(), $porcentaje);
     }
 
     /* Ticket para imprimir */
@@ -434,6 +456,7 @@ class VentaController extends Controller
     public function vistaCotizacion(Request $request): View
     {
         $datos = RegistroVenta::validar($request, false);
+        $this->revisarDescuento($request, $datos);
 
         return view('administrador.ventas.cotizacion', [
             'folio' => null,
@@ -470,7 +493,14 @@ class VentaController extends Controller
     public function guardarCotizacion(Request $request): RedirectResponse
     {
         $datos = RegistroVenta::validar($request, false);
+        $autorizo = $this->revisarDescuento($request, $datos);
         $cotizacion = RegistroVenta::guardarCotizacion($datos, $request->user());
+        // Queda anotado que el descuento está permitido (al cobrarla ya no se vuelve a pedir)
+        if ((float) $cotizacion->descuentoTotal > 0) {
+            \App\Models\Bitacora::registrar('AUTORIZAR_DESCUENTO', 'pedidos', $cotizacion->idPedido, [
+                'descuentoTotal' => (float) $cotizacion->descuentoTotal, 'folio' => $cotizacion->folio, 'descuento' => $datos['descuento'],
+            ] + ($autorizo ? [] : ['dentroDelLimite' => true]), $autorizo);
+        }
 
         // Se queda en Cotizar (sin cambiar de página); desde el aviso se imprime directo
         return redirect()->to(\App\Support\Ruta::a('ventas.cotizar'))

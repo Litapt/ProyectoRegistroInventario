@@ -103,6 +103,15 @@ class Ayuda
                         'Nada se borra: si desactivas algo, ya no sale en las listas, pero lo que ya lo usa lo conserva.',
                     ],
                 ],
+                [
+                    'titulo' => 'Permisos de descuento',
+                    'resumen' => 'Configuración → Ventas → Configurar descuentos.',
+                    'pasos' => [
+                        'Pon el descuento máximo que pueden dar el vendedor y el gerente sin pedir permiso.',
+                        'Si el vendedor pasa de su límite, lo autoriza un gerente o un administrador; si el gerente pasa del suyo, sólo un administrador.',
+                        'Tú, como administrador, no tienes límite.',
+                    ],
+                ],
             ],
             'preguntas' => [
                 ['pregunta' => '¿Puedo borrar un producto o un usuario?', 'respuesta' => 'No se borran: se desactivan. Así no se pierde el historial de ventas y movimientos, y se pueden volver a activar.'],
@@ -242,10 +251,10 @@ class Ayuda
                 ],
                 [
                     'titulo' => 'Dar un descuento',
-                    'resumen' => 'Con permiso del gerente.',
+                    'resumen' => 'Hasta tu límite, sin permiso.',
                     'pasos' => [
-                        'Escribe el descuento en el pedido.',
-                        'El gerente o el administrador pone su correo y su contraseña para autorizarlo.',
+                        'Escribe el descuento en el pedido. Junto al campo ves hasta cuánto puedes dar sin permiso.',
+                        'Si pasas de tu límite, el gerente o el administrador pone su correo y su contraseña para autorizarlo.',
                     ],
                 ],
                 [

@@ -199,6 +199,10 @@ class PedidoController extends Controller
         $conDescuento = !$pedido->descuentoAutorizado();
         $autorizo = Caja::autorizarSiHaceFalta($request, $dejaSaldo || $conDescuento, 'autorizacion',
             $dejaSaldo ? 'Dejar saldo pendiente' : 'Cobrar con descuento');
+        // Un gerente no autoriza un descuento mayor a su propio límite (ése lo autoriza un administrador)
+        if ($conDescuento && $autorizo) {
+            \App\Support\LimiteDescuento::revisarQuePuedaAutorizar($autorizo, $pedido->porcentajeDescuento(), 'autorizacion');
+        }
 
         $pedido->load('detalles');
         $datos = $this->datosParaCobrar($pedido) + [

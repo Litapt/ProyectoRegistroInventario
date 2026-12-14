@@ -49,6 +49,10 @@ class SolicitudVentaController extends Controller
                 if (is_string($autorizo)) {
                     throw ValidationException::withMessages(['editar' => $autorizo]);
                 }
+                // Si el descuento cambia, un gerente no autoriza más de su límite (ése lo autoriza un administrador)
+                if (abs((float) $datos['descuento'] - EdicionVenta::porcentajeDescuento($venta)) >= 0.005) {
+                    \App\Support\LimiteDescuento::revisarQuePuedaAutorizar($autorizo, (float) $datos['descuento'], 'editar');
+                }
             }
 
             $solicitud = EdicionVenta::solicitar($venta, $datos, $motivo, $request->user(), $autorizo);
@@ -68,20 +72,23 @@ class SolicitudVentaController extends Controller
 
     /*
         "Solicitudes" (opción del menú lateral): pendientes (y aparte, las ya resueltas).
-        Las devoluciones que piden los vendedores se terminan en caja (cambios del sistema, parte seis):
-        aquí sólo se ven ya resueltas.
+        Las devoluciones que piden los vendedores se terminan en caja (cambios del sistema, parte seis).
+        La pestaña "Devoluciones" se puede consultar EN TODO MOMENTO (parte siete): muestra todas,
+        las que esperan en caja y las ya registradas o rechazadas, la más nueva arriba (sólo consulta).
     */
     public function index(Request $request): View
     {
-        $verResueltas = $request->query('ver') === 'resueltas';
+        $tipo = in_array($request->query('tipo'), Solicitud::DE_VENTAS, true) ? $request->query('tipo') : '';
+        $soloDevoluciones = $tipo === Solicitud::DEVOLUCION;
+        $verResueltas = $request->query('ver') === 'resueltas' && !$soloDevoluciones;
         $deEstaVista = $verResueltas ? Solicitud::DE_VENTAS : Solicitud::QUE_DECIDE_UN_SUPERIOR;
-        $tipo = in_array($request->query('tipo'), $deEstaVista, true) ? $request->query('tipo') : '';
 
         $solicitudes = Solicitud::with(['venta.cliente', 'solicitante.rol', 'responsable', 'producto', 'motivoDe'])
             ->whereIn('tipoSolicitud', $tipo !== '' ? [$tipo] : $deEstaVista)
-            ->when($verResueltas,
+            ->when(!$soloDevoluciones, fn ($q) => $q->when($verResueltas,
                 fn ($q) => $q->where('estado', '!=', Solicitud::PENDIENTE)->orderByDesc('fechaResolucion'),
-                fn ($q) => $q->where('estado', Solicitud::PENDIENTE)->orderBy('fechaSolicitud'))
+                fn ($q) => $q->where('estado', Solicitud::PENDIENTE)->orderBy('fechaSolicitud')))
+            ->when($soloDevoluciones, fn ($q) => $q->orderByDesc('fechaSolicitud'))
             ->orderByDesc('idSolicitud')
             ->paginate(10)->withQueryString();
 
@@ -94,6 +101,8 @@ class SolicitudVentaController extends Controller
             'solicitudes' => $solicitudes,
             'verResueltas' => $verResueltas,
             'tipo' => $tipo,
+            'soloDevoluciones' => $soloDevoluciones,
+            'devolucionesEnCaja' => Solicitud::pendientes()->where('tipoSolicitud', Solicitud::DEVOLUCION)->count(),
             'pendientesPorTipo' => Solicitud::pendientes()->whereIn('tipoSolicitud', Solicitud::QUE_DECIDE_UN_SUPERIOR)
                 ->selectRaw('tipoSolicitud, COUNT(*) AS cuantas')->groupBy('tipoSolicitud')->pluck('cuantas', 'tipoSolicitud'),
             'totalPendientes' => Solicitud::pendientes()->whereIn('tipoSolicitud', Solicitud::QUE_DECIDE_UN_SUPERIOR)->count(),
@@ -111,6 +120,11 @@ class SolicitudVentaController extends Controller
 
         try {
             if ($solicitud->tipoSolicitud === Solicitud::EDITAR_VENTA) {
+                // Si el descuento cambia, un gerente no acepta más de su límite (ése lo acepta un administrador)
+                $propuesta = $solicitud->datosPropuestos ?? [];
+                if (abs((float) ($propuesta['descuento'] ?? 0) - (float) ($propuesta['antes']['descuento'] ?? 0)) >= 0.005) {
+                    \App\Support\LimiteDescuento::revisarQuePuedaAutorizar($request->user(), (float) ($propuesta['descuento'] ?? 0), 'solicitud');
+                }
                 EdicionVenta::aprobar($solicitud, $request->user());
             } else {
                 SolicitudesVendedor::aprobar($solicitud, $request->user());

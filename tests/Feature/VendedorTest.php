@@ -135,7 +135,8 @@ test('cotizaciones: sin permiso, con descuento con autorización, y "Hacer pedid
     ])->assertSessionHasNoErrors()->assertRedirect(route('vendedor.ventas.cotizar'));
     $cotizacion = Pedido::where('tipoPedido', Pedido::COTIZACION)->first();
 
-    $this->post(route('vendedor.ventas.cotizacion.store'), ['productos' => [['id' => $this->balatas->idProducto, 'cantidad' => 1]], 'descuento' => 5])
+    // Más que su límite (5 % si no se cambió): pide autorización
+    $this->post(route('vendedor.ventas.cotizacion.store'), ['productos' => [['id' => $this->balatas->idProducto, 'cantidad' => 1]], 'descuento' => 8])
         ->assertSessionHasErrors('autorizacion');
 
     $this->get(route('vendedor.ventas.cotizaciones'))->assertSee($cotizacion->folio)

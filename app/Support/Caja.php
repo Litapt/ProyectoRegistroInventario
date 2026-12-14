@@ -137,7 +137,8 @@ class Caja
 
     /*
         Lo que DEBERÍA haber en la caja al hacer el corte (Figma: "Corte esperado"):
-          - Efectivo: el fondo + lo que cobró en efectivo en su turno − lo que regresó en devoluciones.
+          - Efectivo: el fondo + lo que cobró en efectivo en su turno − lo que regresó en devoluciones
+            (también las que mandaron los vendedores y él terminó en caja).
           - Cada otro método (tarjeta, transferencia...): lo que cobró con él en su turno.
         "Cobró" = pagos que registró ESTE cajero desde que abrió el turno (ventas y abonos), sin ventas canceladas.
     */
@@ -150,9 +151,11 @@ class Caja
             ->whereHas('venta', fn ($v) => $v->where('estadoVenta', Venta::COMPLETADA))
             ->get();
 
+        // Devoluciones que pagó ESTE cajero en su turno: las suyas y las de los vendedores que él terminó en caja
         $reembolsos = round((float) Solicitud::where('tipoSolicitud', Solicitud::DEVOLUCION)->where('estado', Solicitud::APROBADA)
-            ->where('fk_idTrabajadorSolicitante', $turno->fk_idTrabajador)
-            ->whereBetween('fechaSolicitud', [$turno->fechaApertura, $hasta])
+            ->where(fn ($q) => $q->where('fk_idTrabajadorSolicitante', $turno->fk_idTrabajador)
+                ->orWhere('datosPropuestos->cajero', $turno->fk_idTrabajador))
+            ->whereBetween('fechaResolucion', [$turno->fechaApertura, $hasta])
             ->get()->sum(fn ($d) => $d->reembolso()), 2);
 
         $metodos = MetodoPago::activos()->get();

@@ -149,6 +149,21 @@ class Solicitud extends Model
         return (string) ($this->datosPropuestos['lote'] ?? 'S' . $this->idSolicitud);
     }
 
+    /*
+        Las devoluciones REGISTRADAS que salieron junto con ésta (mismo lote y misma venta),
+        para imprimirlas en un solo comprobante. Una devolución sin lote viene sola.
+    */
+    public function devolucionesDelMismoLote(): \Illuminate\Support\Collection
+    {
+        if (!isset($this->datosPropuestos['lote'])) {
+            return collect([$this]);
+        }
+
+        return self::where('tipoSolicitud', self::DEVOLUCION)->where('estado', self::APROBADA)
+            ->where('fk_idVenta', $this->fk_idVenta)->orderBy('idSolicitud')->get()
+            ->filter(fn ($s) => $s->lote() === $this->lote())->values();
+    }
+
     public function reembolso(): float
     {
         return (float) ($this->datosPropuestos['reembolso'] ?? 0);

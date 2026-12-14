@@ -30,27 +30,33 @@
     <section class="panel">
         <div class="panel-body d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
-                <h2 class="panel-title m-0">{{ $verResueltas ? 'Solicitudes resueltas' : 'Solicitudes pendientes' }}</h2>
+                <h2 class="panel-title m-0">{{ $soloDevoluciones ? 'Devoluciones' : ($verResueltas ? 'Solicitudes resueltas' : 'Solicitudes pendientes') }}</h2>
                 <p class="panel-text m-0 mt-1">
-                    {{ $verResueltas ? 'Las que ya se aceptaron o rechazaron.' : 'Revisa antes de aceptar: al aceptar, la venta, el dinero y el inventario cambian.' }}
+                    {{ $soloDevoluciones
+                        ? 'Todas las devoluciones: las que esperan en caja y las ya registradas o rechazadas. Las de los vendedores las termina el cajero.'
+                        : ($verResueltas ? 'Las que ya se aceptaron o rechazaron.' : 'Revisa antes de aceptar: al aceptar, la venta, el dinero y el inventario cambian.') }}
                 </p>
             </div>
             @php
-                // Las devoluciones se terminan en caja: sólo salen entre las resueltas
-                $tipos = $verResueltas
-                    ? ['' => 'Todas', \App\Models\Solicitud::EDITAR_VENTA => 'Editar venta', \App\Models\Solicitud::DEVOLUCION => 'Devoluciones', \App\Models\Solicitud::CANCELAR_VENTA => 'Cancelaciones']
-                    : ['' => 'Todas', \App\Models\Solicitud::EDITAR_VENTA => 'Editar venta', \App\Models\Solicitud::CANCELAR_VENTA => 'Cancelaciones'];
+                // "Devoluciones" siempre se puede consultar (todas, pendientes en caja y resueltas)
+                $tipos = ['' => 'Todas', \App\Models\Solicitud::EDITAR_VENTA => 'Editar venta', \App\Models\Solicitud::CANCELAR_VENTA => 'Cancelaciones', \App\Models\Solicitud::DEVOLUCION => 'Devoluciones'];
             @endphp
             <nav class="vista-ventas w-100 order-last" aria-label="Tipo de solicitud">
                 @foreach ($tipos as $clave => $texto)
                     @php
-                        $cuantas = $clave === '' ? $totalPendientes : (int) ($pendientesPorTipo[$clave] ?? 0);
+                        $esDevoluciones = $clave === \App\Models\Solicitud::DEVOLUCION;
+                        $cuantas = $esDevoluciones ? $devolucionesEnCaja : ($clave === '' ? $totalPendientes : (int) ($pendientesPorTipo[$clave] ?? 0));
+                        $etiqueta = $esDevoluciones
+                            ? ($cuantas > 0 ? " ({$cuantas} en caja)" : '')
+                            : (!$verResueltas && $cuantas > 0 ? " ({$cuantas})" : '');
                     @endphp
-                    <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['ver' => $verResueltas ? 'resueltas' : null, 'tipo' => $clave ?: null])) }}"
-                       class="vista-ventas-opcion {{ $tipo === $clave ? 'is-active' : '' }}">{{ $texto }}{{ !$verResueltas && $cuantas > 0 ? " ({$cuantas})" : '' }}</a>
+                    <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['ver' => $verResueltas && !$esDevoluciones ? 'resueltas' : null, 'tipo' => $clave ?: null])) }}"
+                       class="vista-ventas-opcion {{ $tipo === $clave ? 'is-active' : '' }}">{{ $texto }}{{ $etiqueta }}</a>
                 @endforeach
             </nav>
-            @if ($verResueltas)
+            @if ($soloDevoluciones)
+                {{-- Aquí ya salen todas: no hace falta "Ver resueltas" --}}
+            @elseif ($verResueltas)
                 <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['tipo' => $tipo ?: null])) }}" class="btn-text">Ver pendientes ({{ $totalPendientes }})</a>
             @else
                 <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['ver' => 'resueltas', 'tipo' => $tipo ?: null])) }}" class="btn-text">Ver resueltas</a>
@@ -128,7 +134,9 @@
                                 @endif
                             </td>
                             <td>
-                                @if ($solicitud->estado === \App\Models\Solicitud::PENDIENTE)
+                                @if ($solicitud->estado === \App\Models\Solicitud::PENDIENTE && $esDevolucion)
+                                    <span class="badge-estado badge-warning">Esperando en caja</span>
+                                @elseif ($solicitud->estado === \App\Models\Solicitud::PENDIENTE)
                                     <span class="badge-estado badge-warning">Pendiente</span>
                                 @elseif ($solicitud->estado === \App\Models\Solicitud::APROBADA)
                                     <span class="badge-estado badge-ok">Aceptada</span>
@@ -146,6 +154,9 @@
                                                 data-bs-target="#cambios{{ $solicitud->idSolicitud }}" aria-expanded="false">
                                             Ver cambios
                                         </button>
+                                    @endif
+                                    @if ($esDevolucion && $solicitud->estado === \App\Models\Solicitud::APROBADA)
+                                        <a href="{{ \App\Support\Ruta::a('ventas.devolucion.comprobante', $solicitud) }}" class="btn-app btn-app-outline btn-app-sm" data-imprimir>Comprobante</a>
                                     @endif
                                     @if ($solicitud->estaPendiente() && in_array($solicitud->tipoSolicitud, \App\Models\Solicitud::QUE_DECIDE_UN_SUPERIOR, true))
                                         <button type="button" class="btn-app btn-app-primary btn-app-sm"
@@ -236,7 +247,7 @@
                     @empty
                         <tr>
                             <td colspan="9" class="text-center py-5 text-muted">
-                                {{ $verResueltas ? 'Todavía no hay solicitudes resueltas.' : 'No hay solicitudes pendientes. 🎉' }}
+                                {{ $soloDevoluciones ? 'Todavía no hay devoluciones.' : ($verResueltas ? 'Todavía no hay solicitudes resueltas.' : 'No hay solicitudes pendientes. 🎉') }}
                             </td>
                         </tr>
                     @endforelse
@@ -277,6 +288,7 @@
 @endpush
 
 @push('scripts')
+    <script src="{{ asset('javascript/imprimir.js') }}"></script>
     <script src="{{ asset('javascript/confirmar.js') }}"></script>
     <script>
         // Rechazar: la ventana toma la dirección y el folio del botón

@@ -9,10 +9,14 @@
     La incluyen administrador/ventas/cotizar, cajero/cotizar y vendedor/cotizar con:
       $rutas = ['buscarClientes', 'buscarProductos', 'registrarCliente' (o null), 'vista', 'guardar' (o null)]
       $imprimir = fn (Pedido $cotizacion) => URL para imprimir la cotización guardada
-      $conAutorizacion = true si el descuento lo autoriza un gerente o administrador (cajero y vendedor)
+      $conAutorizacion = true si quien cotiza tiene límite de descuento (vendedor y gerente): si lo pasa,
+                         lo autoriza un gerente o administrador (al gerente, un administrador)
 --}}
 @php
     $dinero = fn ($n) => \App\Models\Producto::formatoPrecio($n);
+    // Permisos de descuento (Configuración → Ventas): hasta cuánto da descuento sin pedir permiso
+    $limite = \App\Support\LimiteDescuento::paraPantalla(auth()->user());
+    $conAutorizacion = $conAutorizacion && $limite['maximo'] !== null;
 @endphp
 
 @if ($cotizacionGuardada)
@@ -39,7 +43,9 @@
       data-cliente="{{ json_encode($clienteAnterior) }}"
       data-iva="{{ $iva }}"
       data-icono-quitar="{{ asset('imagenes/icon-trash.svg') }}"
-      data-descuento-autorizado="">
+      data-descuento-autorizado=""
+      data-descuento-maximo="{{ $limite['maximo'] ?? '' }}"
+      data-quien-autoriza="{{ $limite['quienAutoriza'] }}">
     @csrf
     {{-- ventas.js llena aquí los campos ocultos (cliente, productos, descuento, total) --}}
     <div id="camposOcultos"></div>
@@ -137,7 +143,7 @@
                     <div>
                         <div class="d-flex align-items-center justify-content-between">
                             <label for="descuento" class="fw-semibold text-dark">Descuento sobre el total</label>
-                            <span class="field-help">{{ $conAutorizacion ? 'Necesita autorización' : 'Antes de IVA' }}</span>
+                            <span class="field-help">{{ $conAutorizacion ? 'Hasta ' . \App\Support\LimiteDescuento::formato($limite['maximo']) . ' sin autorización' : 'Antes de IVA' }}</span>
                         </div>
                         <div class="d-flex gap-2 mt-2">
                             <div class="input-group">
@@ -162,11 +168,12 @@
                     </div>
 
                     @if ($conAutorizacion)
-                        {{-- Descuento: autoriza un gerente o administrador (javascript/vendedor/pedido.js) --}}
+                        {{-- Descuento mayor al límite: lo autoriza un gerente o administrador (javascript/vendedor/pedido.js) --}}
                         <div class="{{ $errors->has('autorizacion') ? '' : 'd-none' }}" id="bloqueAutorizacion">
                             @include('cajero.autorizacion', [
                                 'prefijo' => 'pedido',
-                                'ayuda' => 'Esta cotización tiene descuento: lo autoriza un gerente o administrador.',
+                                'titulo' => 'Autorización de ' . $limite['quienAutoriza'],
+                                'ayuda' => 'Esta cotización tiene un descuento mayor a tu límite: lo autoriza ' . $limite['quienAutoriza'] . '.',
                                 'idAyuda' => 'ayudaAutorizacion',
                             ])
                         </div>

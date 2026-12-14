@@ -89,7 +89,14 @@
           data-carrito="{{ json_encode($carritoAnterior) }}"
           data-cliente="{{ json_encode($clienteAnterior) }}"
           data-iva="{{ $iva }}"
-          data-icono-quitar="{{ asset('imagenes/icon-trash.svg') }}">
+          data-icono-quitar="{{ asset('imagenes/icon-trash.svg') }}"
+          @php($limite = \App\Support\LimiteDescuento::paraPantalla(auth()->user()))
+          {{-- Permisos de descuento: el gerente tiene límite (el administrador no). Si cobra un pedido o
+               una cotización con su descuento ya permitido, no se vuelve a pedir --}}
+          data-es-venta="1"
+          data-descuento-maximo="{{ $limite['maximo'] ?? '' }}"
+          data-quien-autoriza="{{ $limite['quienAutoriza'] }}"
+          data-descuento-autorizado="{{ $descuentoYaPermitido ?? '' }}">
         @csrf
         {{-- ventas.js llena aquí los campos ocultos (cliente, productos, descuento, total) --}}
         <div id="camposOcultos"></div>
@@ -193,7 +200,7 @@
                         <div>
                             <div class="d-flex align-items-center justify-content-between">
                                 <label for="descuento" class="fw-semibold text-dark">Descuento sobre el total</label>
-                                <span class="field-help">Antes de IVA</span>
+                                <span class="field-help">{{ $limite['maximo'] !== null ? 'Hasta ' . \App\Support\LimiteDescuento::formato($limite['maximo']) . ' sin autorización' : 'Antes de IVA' }}</span>
                             </div>
                             <div class="d-flex gap-2 mt-2">
                                 <div class="input-group">
@@ -216,6 +223,18 @@
                             <span class="fw-bold text-dark fs-5">Total</span>
                             <span class="summary-total" id="resumenTotal">$0.00</span>
                         </div>
+
+                        @if ($limite['maximo'] !== null)
+                            {{-- Descuento mayor al límite del gerente: lo autoriza un administrador (javascript/vendedor/pedido.js) --}}
+                            <div class="{{ $errors->has('autorizacion') ? '' : 'd-none' }}" id="bloqueAutorizacion">
+                                @include('cajero.autorizacion', [
+                                    'prefijo' => 'pedido',
+                                    'titulo' => 'Autorización de ' . $limite['quienAutoriza'],
+                                    'ayuda' => 'Esta venta tiene un descuento mayor a tu límite: lo autoriza ' . $limite['quienAutoriza'] . '.',
+                                    'idAyuda' => 'ayudaAutorizacion',
+                                ])
+                            </div>
+                        @endif
 
                         <div>
                             <label for="metodoPago" class="field-label-app">Método de pago</label>
@@ -274,5 +293,7 @@
 
 @push('scripts')
     <script src="{{ asset('javascript/imprimir.js') }}"></script>
+    {{-- pedido.js va ANTES de ventas.js: si el descuento pasa del límite, pide la autorización antes de enviar --}}
+    <script src="{{ asset('javascript/vendedor/pedido.js') }}"></script>
     <script src="{{ asset('javascript/administrador/ventas.js') }}"></script>
 @endpush

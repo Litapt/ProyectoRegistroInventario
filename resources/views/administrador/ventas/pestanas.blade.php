@@ -1,5 +1,5 @@
 {{--
-    Pestañas de Ventas: Registrar · Cotizar · Consultar · Cotizaciones · Pedidos (dice cuántos hay en caja).
+    Pestañas de Ventas: Registrar · Cotizar · Consultar · Cotizaciones · Pedidos (dice cuántos hay en caja) · Cortes de caja.
     "Solicitudes" ya no es pestaña: es una opción del menú lateral (cambios del sistema, parte seis).
     Uso: @include('administrador.ventas.pestanas', ['activa' => 'consultar'])
 --}}
@@ -14,6 +14,7 @@
         ['clave' => 'consultar', 'texto' => 'Consultar ventas', 'ruta' => 'ventas.consultar', 'permiso' => 'ventas.consultar'],
         ['clave' => 'cotizaciones', 'texto' => 'Cotizaciones', 'ruta' => 'ventas.cotizaciones', 'permiso' => 'pedidos.gestionar'],
         ['clave' => 'pedidos', 'texto' => 'Pedidos', 'ruta' => 'ventas.pedidos', 'permiso' => 'pedidos.gestionar'],
+        ['clave' => 'cortes', 'texto' => 'Cortes de caja', 'ruta' => 'ventas.cortes', 'permiso' => 'solicitudes.autorizar'],
     ];
 @endphp
 

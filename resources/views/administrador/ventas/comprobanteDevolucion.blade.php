@@ -1,15 +1,21 @@
 {{--
     Comprobante de devolución (se imprime directo con "Imprimir comprobante").
+    Lleva TODOS los productos que se regresaron juntos (cambios del sistema, parte siete):
+    $devoluciones = una o varias devoluciones de la misma venta (Solicitud::devolucionesDelMismoLote).
 --}}
 @extends('layouts.impresion')
 
-@section('titulo', 'Devolución ' . $devolucion->folio)
+@php
+    $primera = $devoluciones->first();
+@endphp
+
+@section('titulo', 'Devolución ' . $primera->folio)
 @section('ancho', '80mm')
 
 @section('documento')
     @php
         $dinero = fn ($n) => \App\Models\Producto::formatoPrecio($n);
-        $datos = $devolucion->datosPropuestos ?? [];
+        $comentarios = $devoluciones->pluck('comentario')->filter()->unique();
     @endphp
 
     <div class="centro">
@@ -24,42 +30,50 @@
             <div class="tenue">Tel. {{ $tienda['telefono'] }}</div>
         @endif
         <p class="titulo-doc">COMPROBANTE DE DEVOLUCIÓN</p>
-        <div class="negrita">{{ $devolucion->folio }}</div>
-        <div class="tenue">{{ $devolucion->fechaSolicitud->format('d/m/Y h:i a') }}</div>
+        @foreach ($devoluciones as $devolucion)
+            <div class="negrita">{{ $devolucion->folio }}</div>
+        @endforeach
+        <div class="tenue">{{ ($primera->fechaResolucion ?? $primera->fechaSolicitud)->format('d/m/Y h:i a') }}</div>
     </div>
 
     <hr class="linea">
-    <div>Venta: {{ $devolucion->venta?->folio }} ({{ $devolucion->venta?->fechaVenta?->format('d/m/Y') }})</div>
-    <div>Cliente: {{ $devolucion->venta?->nombreCliente() }}</div>
-    <div>Atendió: {{ $devolucion->solicitante?->nombreCompleto() }}</div>
-    <div>Autorizó: {{ $devolucion->responsable?->nombreCompleto() }}</div>
+    <div>Venta: {{ $primera->venta?->folio }} ({{ $primera->venta?->fechaVenta?->format('d/m/Y') }})</div>
+    <div>Cliente: {{ $primera->venta?->nombreCliente() }}</div>
+    <div>Atendió: {{ $primera->solicitante?->nombreCompleto() }}</div>
+    <div>Autorizó: {{ $primera->responsable?->nombreCompleto() }}</div>
     <hr class="linea">
 
     <table>
         <thead>
-            <tr><th>Producto</th><th class="derecha">Cant.</th></tr>
+            <tr><th>Producto</th><th class="derecha">Cant.</th><th class="derecha">Importe</th></tr>
         </thead>
         <tbody>
-            <tr>
-                <td>
-                    {{ $devolucion->producto?->nombre }}
-                    <div class="tenue">{{ $devolucion->producto?->codigoInterno }} · {{ $dinero($datos['precioUnitario'] ?? 0) }} c/u (sin IVA)</div>
-                </td>
-                <td class="derecha">{{ $devolucion->cantidad }}</td>
-            </tr>
+            @foreach ($devoluciones as $devolucion)
+                @php($datos = $devolucion->datosPropuestos ?? [])
+                <tr>
+                    <td>
+                        {{ $devolucion->producto?->nombre }}
+                        <div class="tenue">{{ $devolucion->producto?->codigoInterno }} · {{ $dinero($datos['precioUnitario'] ?? 0) }} c/u (sin IVA)</div>
+                        <div class="tenue">Motivo: {{ $devolucion->motivoDe?->nombre }}</div>
+                        <div class="tenue">{{ ($datos['regresaInventario'] ?? false) ? 'Las piezas regresaron al inventario' : 'Las piezas no regresaron al inventario (dañadas)' }}</div>
+                    </td>
+                    <td class="derecha">{{ $devolucion->cantidad }}</td>
+                    <td class="derecha">{{ $dinero($devolucion->reembolso()) }}</td>
+                </tr>
+            @endforeach
         </tbody>
     </table>
 
     <table class="totales" style="margin-top: 8px">
-        <tr class="total"><td>REEMBOLSO</td><td class="derecha">{{ $dinero($devolucion->reembolso()) }}</td></tr>
+        <tr class="total"><td>REEMBOLSO</td><td class="derecha">{{ $dinero($devoluciones->sum(fn ($d) => $d->reembolso())) }}</td></tr>
     </table>
 
-    <hr class="linea">
-    <div>Motivo: {{ $devolucion->motivoDe?->nombre }}</div>
-    @if ($devolucion->comentario)
-        <div class="tenue">{{ $devolucion->comentario }}</div>
+    @if ($comentarios->isNotEmpty())
+        <hr class="linea">
+        @foreach ($comentarios as $comentario)
+            <div class="tenue">{{ $comentario }}</div>
+        @endforeach
     @endif
-    <div class="tenue">{{ ($datos['regresaInventario'] ?? false) ? 'Las piezas regresaron al inventario.' : 'Las piezas no regresaron al inventario (dañadas).' }}</div>
 
     <p class="centro" style="margin-top: 32px">______________________<br>Firma del cliente</p>
 @endsection

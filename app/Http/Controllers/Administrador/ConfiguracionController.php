@@ -187,6 +187,44 @@ class ConfiguracionController extends Controller
         return $this->listo('ventas', 'Se guardó la configuración de ventas. Las ventas que ya existen no cambian.');
     }
 
+    /*
+        Ventas → «Permisos de descuento» (cambios del sistema, parte siete): el administrador pone
+        hasta qué % de descuento da cada tipo de usuario sin pedir autorización (App\Support\LimiteDescuento).
+    */
+    public function descuentos(): View
+    {
+        return view('administrador.configuracion.descuentos', [
+            'limites' => collect(\App\Support\LimiteDescuento::NOMBRES)
+                ->map(fn ($nombre, $rol) => ['nombre' => $nombre, 'valor' => \App\Support\LimiteDescuento::deRol($rol)]),
+        ]);
+    }
+
+    public function guardarDescuentos(Request $request): RedirectResponse
+    {
+        $reglas = [];
+        $mensajes = [];
+        foreach (\App\Support\LimiteDescuento::NOMBRES as $rol => $nombre) {
+            $reglas["limites.{$rol}"] = ['required', 'numeric', 'min:0', 'max:100', 'decimal:0,2'];
+            $mensajes["limites.{$rol}.required"] = "Escribe el descuento máximo del {$nombre}.";
+            $mensajes["limites.{$rol}.numeric"] = "El descuento máximo del {$nombre} debe ser un número.";
+            $mensajes["limites.{$rol}.min"] = "El descuento máximo del {$nombre} no puede ser negativo.";
+            $mensajes["limites.{$rol}.max"] = "El descuento máximo del {$nombre} puede ser hasta 100 %.";
+            $mensajes["limites.{$rol}.decimal"] = "El descuento máximo del {$nombre} puede tener hasta 2 decimales.";
+        }
+        $datos = $request->validate($reglas, $mensajes);
+
+        DB::transaction(function () use ($request, $datos) {
+            foreach ($datos['limites'] as $rol => $valor) {
+                Configuracion::guardar(\App\Support\LimiteDescuento::clave($rol),
+                    rtrim(rtrim(number_format((float) $valor, 2, '.', ''), '0'), '.'), $request->user());
+            }
+            Bitacora::registrar('EDITAR', 'configuraciones', null, ['seccion' => 'Permisos de descuento'] + $datos['limites']);
+        });
+
+        return redirect()->to(\App\Support\Ruta::a('configuracion.descuentos'))
+            ->with('alerta', ['success', 'Se guardaron los permisos de descuento. Desde ahora, lo que pase del límite pide autorización.']);
+    }
+
     /* 4 · Notificaciones */
     public function notificaciones(Request $request): RedirectResponse
     {

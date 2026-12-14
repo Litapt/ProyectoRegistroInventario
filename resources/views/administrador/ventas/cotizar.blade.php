@@ -32,7 +32,8 @@
             'guardar' => auth()->user()->puede('pedidos.gestionar') ? \App\Support\Ruta::a('ventas.cotizacion.store') : null,
         ],
         'imprimir' => fn ($cotizacion) => \App\Support\Ruta::a('ventas.cotizacion', $cotizacion),
-        'conAutorizacion' => false,
+        // El gerente tiene límite de descuento (el administrador no): si lo pasa, autoriza un administrador
+        'conAutorizacion' => true,
     ])
 @endsection
 
@@ -44,5 +45,7 @@
 
 @push('scripts')
     <script src="{{ asset('javascript/imprimir.js') }}"></script>
+    {{-- pedido.js va ANTES de ventas.js: revisa la autorización del descuento antes de enviar --}}
+    <script src="{{ asset('javascript/vendedor/pedido.js') }}"></script>
     <script src="{{ asset('javascript/administrador/ventas.js') }}"></script>
 @endpush

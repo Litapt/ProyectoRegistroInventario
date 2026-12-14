@@ -247,6 +247,16 @@
                                    placeholder="Efectivo, tarjeta, transferencia">
                             <p class="field-help m-0 mt-1">Separa los métodos de pago con comas.</p>
                         </div>
+                        <div class="col-12">
+                            {{-- Hasta qué % de descuento da cada tipo de usuario sin pedir autorización --}}
+                            <div class="tarjeta-gris d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                <div>
+                                    <div class="fw-semibold text-dark">Permisos de descuento</div>
+                                    <div class="field-help">El descuento máximo de cada tipo de usuario. Si lo pasa, pide autorización.</div>
+                                </div>
+                                <a href="{{ \App\Support\Ruta::a('configuracion.descuentos') }}" class="btn-app btn-app-outline">Configurar descuentos</a>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="config-pie">

@@ -49,7 +49,7 @@
             <div class="notice-title">Pedido con la cotización {{ $cotizacion->folio }} (cotizada en {{ $dinero($cotizacion->total) }})</div>
             <div class="notice-text">
                 Se usan los precios de hoy.
-                {{ (float) $cotizacion->descuentoTotal > 0 ? 'Trae descuento: pide autorización.' : '' }}
+                {{ (float) $cotizacion->descuentoTotal > 0 ? 'Trae descuento: si pasa de tu límite, pide autorización.' : '' }}
                 {{ $cotizacion->estaVigente() ? '' : 'Ojo: su vigencia terminó el ' . $cotizacion->vigencia?->format('d/m/Y') . '.' }}
             </div>
         </div>
@@ -66,7 +66,10 @@
           data-carrito="{{ json_encode($carritoAnterior) }}"
           data-cliente="{{ json_encode($clienteAnterior) }}"
           data-icono-quitar="{{ asset('imagenes/icon-trash.svg') }}"
-          data-descuento-autorizado="{{ $pedido && (float) $pedido->descuentoTotal > 0 && $pedido->descuentoAutorizado() ? $pedido->porcentajeDescuento() : '' }}">
+          data-descuento-autorizado="{{ $pedido && (float) $pedido->descuentoTotal > 0 && $pedido->descuentoAutorizado() ? $pedido->porcentajeDescuento() : '' }}"
+          @php($limite = \App\Support\LimiteDescuento::paraPantalla(auth()->user()))
+          data-descuento-maximo="{{ $limite['maximo'] ?? '' }}"
+          data-quien-autoriza="{{ $limite['quienAutoriza'] }}">
         @csrf
         @if ($pedido)
             @method('PUT')
@@ -167,7 +170,7 @@
                         <div>
                             <div class="d-flex align-items-center justify-content-between">
                                 <label for="descuento" class="fw-semibold text-dark">Descuento sobre el total</label>
-                                <span class="field-help">Necesita autorización</span>
+                                <span class="field-help">Hasta {{ \App\Support\LimiteDescuento::formato($limite['maximo']) }} sin autorización</span>
                             </div>
                             <div class="d-flex gap-2 mt-2">
                                 <div class="input-group">

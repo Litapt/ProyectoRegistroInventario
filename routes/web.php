@@ -139,6 +139,11 @@ $pantallasConMenuLateral = function () {
         ->middleware('permiso:pagos.registrar')->name('ventas.abono');
     Route::get('/ventas/cotizaciones', [VentaController::class, 'cotizaciones'])
         ->middleware('permiso:pedidos.gestionar')->name('ventas.cotizaciones');
+    // Cortes de caja de todas las cajas: las abiertas ahora y los cortes hechos (sólo consulta)
+    Route::get('/ventas/cortes', [\App\Http\Controllers\Administrador\CorteCajaController::class, 'index'])
+        ->middleware('permiso:solicitudes.autorizar')->name('ventas.cortes');
+    Route::get('/ventas/cortes/{turno}/comprobante', [\App\Http\Controllers\Administrador\CorteCajaController::class, 'comprobante'])
+        ->middleware('permiso:solicitudes.autorizar')->name('ventas.cortes.comprobante');
     // Pedidos que mandan los vendedores a caja: cobrarlos aquí mismo o cancelarlos
     Route::get('/ventas/pedidos', [VentaController::class, 'pedidos'])
         ->middleware('permiso:pedidos.gestionar')->name('ventas.pedidos');
@@ -183,6 +188,9 @@ $pantallasConMenuLateral = function () {
         Route::put('/configuracion/tienda', [ConfiguracionController::class, 'tienda'])->name('configuracion.tienda');
         Route::put('/configuracion/inventario', [ConfiguracionController::class, 'inventario'])->name('configuracion.inventario');
         Route::put('/configuracion/ventas', [ConfiguracionController::class, 'ventas'])->name('configuracion.ventas');
+        // Permisos de descuento: hasta qué % da descuento cada tipo de usuario sin pedir autorización
+        Route::get('/configuracion/descuentos', [ConfiguracionController::class, 'descuentos'])->name('configuracion.descuentos');
+        Route::put('/configuracion/descuentos', [ConfiguracionController::class, 'guardarDescuentos'])->name('configuracion.descuentos.guardar');
         Route::put('/configuracion/notificaciones', [ConfiguracionController::class, 'notificaciones'])->name('configuracion.notificaciones');
         Route::put('/configuracion/seguridad', [ConfiguracionController::class, 'seguridad'])->name('configuracion.seguridad');
 

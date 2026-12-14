@@ -79,6 +79,18 @@ class TurnoCaja extends Model
         return 'Caja ' . str_pad((string) $this->numeroCaja, 2, '0', STR_PAD_LEFT) . ' · Turno #' . $this->idTurno;
     }
 
+    /* Del corte: todo lo que se contó (efectivo + tarjeta, transferencia...) */
+    public function totalContado(): float
+    {
+        return round((float) $this->efectivoContado + collect($this->conteoCierre['otros'] ?? [])->sum('contado'), 2);
+    }
+
+    /* Del corte: todo lo que debía haber */
+    public function totalEsperado(): float
+    {
+        return round((float) $this->efectivoEsperado + collect($this->conteoCierre['otros'] ?? [])->sum('esperado'), 2);
+    }
+
     /* Lo que la pagosVenta.referencia guarda para saber en qué turno se cobró */
     public function referencia(): string
     {

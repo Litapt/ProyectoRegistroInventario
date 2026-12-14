@@ -42,13 +42,10 @@
                 <div class="notice-title">Devolución registrada · regresa {{ $dinero($registradas->sum(fn ($s) => $s->reembolso())) }}</div>
                 <div class="notice-text">{{ $registradas->map(fn ($s) => $s->cantidad . ' × ' . $s->producto?->nombre)->implode(' · ') }}</div>
             </div>
-            <div class="d-flex flex-wrap gap-2">
-                @foreach ($registradas as $hecha)
-                    <a href="{{ route('cajero.ventas.devolucion.comprobante', $hecha) }}" class="btn-app btn-app-outline" data-imprimir>
-                        Comprobante {{ $hecha->folio }}
-                    </a>
-                @endforeach
-            </div>
+            {{-- Un solo comprobante con todos los productos que se regresaron; se imprime directo --}}
+            <a href="{{ route('cajero.ventas.devolucion.comprobante', $registradas->first()) }}" class="btn-app btn-app-outline" data-imprimir>
+                Imprimir comprobante
+            </a>
         </div>
     @endif
 
@@ -126,9 +123,7 @@
                                             @endif
                                         </div>
                                         @if ($primera->estado === \App\Models\Solicitud::APROBADA)
-                                            @foreach ($lote['solicitudes'] as $s)
-                                                <a href="{{ route('cajero.ventas.devolucion.comprobante', $s) }}" class="btn-app btn-app-outline btn-app-sm" data-imprimir>Comprobante</a>
-                                            @endforeach
+                                            <a href="{{ route('cajero.ventas.devolucion.comprobante', $primera) }}" class="btn-app btn-app-outline btn-app-sm" data-imprimir>Comprobante</a>
                                         @endif
                                     @else
                                         <button type="button" class="btn-app btn-app-primary btn-app-sm"

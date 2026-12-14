@@ -71,14 +71,23 @@ class DevolucionVentaController extends Controller
             ->with('devolucionRegistrada', $devolucion->idSolicitud);
     }
 
-    /* Comprobante para imprimir (se imprime directo, sin abrir pestaña) */
+    /*
+        Comprobante para imprimir (se imprime directo, sin abrir pestaña).
+        Si la devolución salió junto con otras (las que el vendedor mandó a caja juntas),
+        van todas en el mismo comprobante.
+    */
     public function comprobante(Solicitud $solicitud): View
     {
         abort_unless($solicitud->tipoSolicitud === Solicitud::DEVOLUCION, 404);
-        $solicitud->load(['venta.cliente', 'producto', 'motivoDe', 'solicitante', 'responsable']);
+        $devoluciones = $solicitud->devolucionesDelMismoLote();
+        if ($devoluciones->isEmpty()) {
+            $devoluciones = collect([$solicitud]);
+        }
+        $devoluciones = \Illuminate\Database\Eloquent\Collection::make($devoluciones)
+            ->load(['venta.cliente', 'producto', 'motivoDe', 'solicitante', 'responsable']);
 
         return view('administrador.ventas.comprobanteDevolucion', [
-            'devolucion' => $solicitud,
+            'devoluciones' => $devoluciones,
             'tienda' => \App\Support\Tienda::datos(),
         ]);
     }

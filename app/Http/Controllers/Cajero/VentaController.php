@@ -91,27 +91,19 @@ class VentaController extends VentasDelAdministrador
         return view(static::VISTA_COTIZACIONES, parent::cotizaciones($request)->getData());
     }
 
-    /* "Mostrar cotización" (sin guardar): con descuento, necesita autorización */
-    public function vistaCotizacion(Request $request): View
-    {
-        $datos = RegistroVenta::validar($request, false);
-        Caja::autorizarSiHaceFalta($request, $datos['descuento'] > 0, 'autorizacion', 'Cotizar con descuento');
-
-        return parent::vistaCotizacion($request);
-    }
-
-    /* "Convertir a cotización": se guarda; con descuento, necesita autorización */
+    /* "Convertir a cotización": se guarda; con descuento mayor a su límite, necesita autorización */
     public function guardarCotizacion(Request $request): RedirectResponse
     {
         $datos = RegistroVenta::validar($request, false);
-        $autorizo = Caja::autorizarSiHaceFalta($request, $datos['descuento'] > 0, 'autorizacion', 'Cotizar con descuento');
+        $autorizo = $this->revisarDescuento($request, $datos);
         $cotizacion = RegistroVenta::guardarCotizacion($datos, $request->user());
 
-        if ($autorizo) {
+        // Queda anotado que el descuento está permitido (con quién lo autorizó o porque no pasó del límite)
+        if ((float) $cotizacion->descuentoTotal > 0) {
             \App\Models\Bitacora::registrar('AUTORIZAR_DESCUENTO', 'pedidos', $cotizacion->idPedido, [
                 'descuentoTotal' => (float) $cotizacion->descuentoTotal,
                 'folio' => $cotizacion->folio, 'descuento' => $datos['descuento'],
-            ], $autorizo);
+            ] + ($autorizo ? [] : ['dentroDelLimite' => true]), $autorizo);
         }
 
         return redirect()->route(static::DESPUES_DE_COTIZAR)
