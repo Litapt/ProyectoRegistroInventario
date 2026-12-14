@@ -59,6 +59,10 @@
         <div class="mb-4">@include('partials.errores')</div>
     @endif
 
+    @php
+        // Permisos de descuento: hasta cuánto da descuento sin pedir autorización (null = sin límite)
+        $limite = \App\Support\LimiteDescuento::paraPantalla(auth()->user());
+    @endphp
     <form method="post" action="{{ $pedido ? route('vendedor.pedidos.update', $pedido) : route('vendedor.pedidos.store') }}" id="formVenta" novalidate autocomplete="off"
           data-buscar-clientes="{{ route('vendedor.buscarClientes') }}"
           data-buscar-productos="{{ route('vendedor.buscarProductos') }}"
@@ -67,7 +71,6 @@
           data-cliente="{{ json_encode($clienteAnterior) }}"
           data-icono-quitar="{{ asset('imagenes/icon-trash.svg') }}"
           data-descuento-autorizado="{{ $pedido && (float) $pedido->descuentoTotal > 0 && $pedido->descuentoAutorizado() ? $pedido->porcentajeDescuento() : '' }}"
-          @php($limite = \App\Support\LimiteDescuento::paraPantalla(auth()->user()))
           data-descuento-maximo="{{ $limite['maximo'] ?? '' }}"
           data-quien-autoriza="{{ $limite['quienAutoriza'] }}">
         @csrf

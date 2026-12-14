@@ -82,6 +82,10 @@
         <div class="mb-4">@include('partials.errores')</div>
     @endif
 
+    @php
+        // Permisos de descuento: hasta cuánto da descuento sin pedir autorización (null = sin límite)
+        $limite = \App\Support\LimiteDescuento::paraPantalla(auth()->user());
+    @endphp
     <form method="post" action="{{ \App\Support\Ruta::a('ventas.store') }}" id="formVenta" novalidate
           data-buscar-clientes="{{ \App\Support\Ruta::a('ventas.buscarClientes') }}"
           data-buscar-productos="{{ \App\Support\Ruta::a('ventas.buscarProductos') }}"
@@ -90,7 +94,6 @@
           data-cliente="{{ json_encode($clienteAnterior) }}"
           data-iva="{{ $iva }}"
           data-icono-quitar="{{ asset('imagenes/icon-trash.svg') }}"
-          @php($limite = \App\Support\LimiteDescuento::paraPantalla(auth()->user()))
           {{-- Permisos de descuento: el gerente tiene límite (el administrador no). Si cobra un pedido o
                una cotización con su descuento ya permitido, no se vuelve a pedir --}}
           data-es-venta="1"
