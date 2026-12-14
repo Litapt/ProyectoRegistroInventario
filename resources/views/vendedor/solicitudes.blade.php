@@ -33,7 +33,7 @@
 
     <div class="mb-4">
         <h1 class="page-heading m-0">Consultar solicitudes</h1>
-        <p class="page-description m-0 mt-1">Las devoluciones y cancelaciones que pediste: un gerente o administrador las acepta o las rechaza.</p>
+        <p class="page-description m-0 mt-1">Las devoluciones y cancelaciones que pediste. Las devoluciones las termina el cajero en caja; las cancelaciones las decide un gerente o administrador.</p>
     </div>
 
     <section class="panel">
@@ -91,6 +91,9 @@
                             </td>
                             <td>
                                 <span class="badge-estado {{ $clase }}">{{ $texto }}</span>
+                                @if ($esDevolucion && $solicitud->estaPendiente())
+                                    <div class="cell-sub mt-1">Esperando en caja</div>
+                                @endif
                                 @if ($solicitud->responsable)
                                     <div class="cell-sub mt-1">{{ $solicitud->responsable->nombreCompleto() }} · {{ $solicitud->fechaResolucion?->format('d/m/Y h:i a') }}</div>
                                 @endif

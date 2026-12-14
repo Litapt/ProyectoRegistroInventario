@@ -3,7 +3,9 @@
     Lo manda Cajero\PedidoController@index. Los pedidos los arman los vendedores.
 
     - Pendientes de cobrar (los ve cualquier cajero; el que llegó primero va arriba).
-    - Cobrados y cancelados: sólo los que cobró o canceló ESTE cajero.
+    - Cobrados y cancelados: sólo los que cobró o canceló ESTE cajero. Si el cliente dejó una parte
+      a crédito, sale "Pendiente · Debe $X" con el botón "Abonar" (cambios del sistema, parte seis).
+    - Devoluciones: las que mandan los vendedores (Cajero\DevolucionPendienteController).
     - "Ver" abre el detalle; "Cobrar" lleva a la pantalla de cobro;
       "Cancelar" pide el motivo y la autorización de un gerente o administrador.
 --}}
@@ -116,6 +118,7 @@
                     <a href="{{ route('cajero.pedidos.index', $otrosFiltros + ($clave === 'pendientes' ? [] : ['ver' => $clave])) }}"
                        class="vista-ventas-opcion {{ $vista === $clave ? 'is-active' : '' }}" @if ($vista === $clave) aria-current="page" @endif>{{ $texto }}</a>
                 @endforeach
+                <a href="{{ route('cajero.devoluciones.index') }}" class="vista-ventas-opcion">Devoluciones ({{ $devolucionesPendientes }})</a>
             </nav>
             <a href="{{ request()->fullUrl() }}" class="btn-text">Recargar</a>
         </div>
@@ -162,6 +165,15 @@
                                 {{ $dinero($pedido->venta?->total ?? $pedido->total) }}
                                 @if ($pedido->estadoPedido === \App\Models\Pedido::CANCELADO)
                                     <div class="cell-sub fw-normal text-wrap">{{ \Illuminate\Support\Str::limit($pedido->observaciones, 50) }}</div>
+                                @elseif ($vista === 'cobrados' && $pedido->venta && !$pedido->venta->estaCancelada())
+                                    {{-- Con pago parcial no está pagado: sigue pendiente hasta liquidar --}}
+                                    @if ($pedido->venta->tieneSaldo())
+                                        <div class="mt-1"><span class="badge-estado badge-warning">Pendiente</span></div>
+                                        <div class="cell-sub fw-normal">Pagó {{ $dinero($pedido->venta->pagado()) }}</div>
+                                        <div class="fw-semibold text-dark">Debe {{ $dinero($pedido->venta->saldo()) }}</div>
+                                    @else
+                                        <div class="mt-1"><span class="badge-estado badge-ok">Pagado</span></div>
+                                    @endif
                                 @endif
                             </td>
                             <td>
@@ -186,6 +198,16 @@
                                         </button>
                                     @elseif ($vista === 'cobrados' && $pedido->venta)
                                         <a href="{{ route('cajero.ventas.ticket', $pedido->venta) }}" class="btn-app btn-app-outline btn-app-sm" data-imprimir>Ticket</a>
+                                        @if ($pedido->venta->tieneSaldo() && !$pedido->venta->estaCancelada())
+                                            <button type="button" class="btn-app btn-app-primary btn-app-sm"
+                                                    data-bs-toggle="modal" data-bs-target="#modalAbono"
+                                                    data-url="{{ route('cajero.ventas.abono', $pedido->venta) }}"
+                                                    data-folio="{{ $pedido->venta->folio }}"
+                                                    data-detalle="{{ $pedido->venta->nombreCliente() }} · Total {{ $dinero($pedido->venta->total) }} · Pagado {{ $dinero($pedido->venta->pagado()) }}"
+                                                    data-saldo="{{ number_format($pedido->venta->saldo(), 2, '.', '') }}">
+                                                Abonar
+                                            </button>
+                                        @endif
                                     @elseif ($vista === 'cancelados')
                                         <a href="{{ route('cajero.pedidos.cancelacion', $pedido) }}" class="btn-app btn-app-outline btn-app-sm" data-imprimir>Comprobante</a>
                                     @endif
@@ -218,9 +240,12 @@
 @push('modales')
     @include('compartido.modalDetallePedido')
     @include('cajero.pedidos.modalCancelar')
+    {{-- "Abonar" en los cobrados con saldo: la misma ventana de Ventas, con autorización --}}
+    @include('administrador.ventas.modalAbono', ['abonoConAutorizacion' => true])
 @endpush
 
 @push('scripts')
     <script src="{{ asset('javascript/imprimir.js') }}"></script>
     <script src="{{ asset('javascript/cajero/inicio.js') }}"></script>
+    <script src="{{ asset('javascript/administrador/consultarVentas.js') }}"></script>
 @endpush

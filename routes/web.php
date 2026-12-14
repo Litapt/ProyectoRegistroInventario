@@ -21,6 +21,7 @@ use App\Http\Controllers\Almacenista\SolicitudController as SolicitudAlmacenista
 use App\Http\Controllers\Cajero\ClienteController as ClienteCajero;
 use App\Http\Controllers\Cajero\CorteController as CorteCajero;
 use App\Http\Controllers\Cajero\DevolucionController as DevolucionCajero;
+use App\Http\Controllers\Cajero\DevolucionPendienteController as DevolucionPendienteCajero;
 use App\Http\Controllers\Cajero\VentaController as VentaCajero;
 use App\Http\Controllers\Cajero\InicioController as InicioCajero;
 use App\Http\Controllers\Cajero\PedidoController as PedidoCajero;
@@ -250,6 +251,11 @@ Route::middleware('rol:' . Trabajador::ROL_CAJERO)
             Route::get('/ventas', [VentaCajero::class, 'consultar'])->name('ventas.consultar');
             Route::post('/ventas/{venta}/abono', [VentaCajero::class, 'abonar'])->name('ventas.abono');
             Route::post('/ventas/{venta}/devolucion', [DevolucionCajero::class, 'store'])->name('ventas.devolucion');
+
+            // Devoluciones que mandan los vendedores: el cajero las termina (con autorización) o las rechaza
+            Route::get('/devoluciones', [DevolucionPendienteCajero::class, 'index'])->name('devoluciones.index');
+            Route::post('/devoluciones/{solicitud}/registrar', [DevolucionPendienteCajero::class, 'registrar'])->name('devoluciones.registrar');
+            Route::post('/devoluciones/{solicitud}/rechazar', [DevolucionPendienteCajero::class, 'rechazar'])->name('devoluciones.rechazar');
             Route::patch('/ventas/{venta}/cancelar', [VentaCajero::class, 'cancelar'])->name('ventas.cancelar');
 
             // Pedidos que arman los vendedores: ver, editar antes de cobrar, cobrar o cancelar

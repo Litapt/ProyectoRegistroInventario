@@ -26,7 +26,10 @@ class DevolucionController extends DevolucionesDelAdministrador
     public function comprobante(Solicitud $solicitud): View
     {
         abort_unless($solicitud->venta, 404);
-        VentaController::revisarQueSeaSuya($solicitud->venta, request());
+        // También las devoluciones de los vendedores que ESTE cajero terminó (aunque la venta no sea suya)
+        if ((int) ($solicitud->datosPropuestos['cajero'] ?? 0) !== (int) request()->user()->idTrabajador) {
+            VentaController::revisarQueSeaSuya($solicitud->venta, request());
+        }
 
         return parent::comprobante($solicitud);
     }

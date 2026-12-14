@@ -31,6 +31,8 @@
         $opciones = [
             ['clave' => 'inicio', 'texto' => 'Inicio', 'icono' => 'icon-home.svg', 'permiso' => null, 'ruta' => $rutaInicio],
             ['clave' => 'ventas', 'texto' => 'Ventas', 'icono' => 'icon-cart-2.svg', 'permiso' => 'ventas.registrar', 'ruta' => $rutaDe('ventas.index')],
+            // Lo que antes era la pestaña Ventas › Solicitudes (cambios del sistema, parte seis)
+            ['clave' => 'solicitudes', 'texto' => 'Solicitudes', 'icono' => 'icon-flag.svg', 'permiso' => 'solicitudes.autorizar', 'ruta' => $rutaDe('ventas.solicitudes')],
             ['clave' => 'clientes', 'texto' => 'Clientes', 'icono' => 'icon-users.svg', 'permiso' => 'clientes.gestionar', 'ruta' => $rutaDe('clientes.index')],
             ['clave' => 'productos', 'texto' => 'Productos', 'icono' => 'icon-box.svg', 'permiso' => 'productos.consultar', 'ruta' => $rutaDe('productos.index')],
             ['clave' => 'usuarios', 'texto' => 'Usuarios', 'icono' => 'icon-user-2.svg', 'permiso' => 'usuarios.gestionar', 'ruta' => $rutaDe('usuarios.index')],
@@ -41,6 +43,9 @@
         $pendientesAlertas = $trabajador->puede('solicitudes.autorizar') && $rutaDe('alertas.index')
             ? \App\Models\Producto::requierenAtencion()->count()
                 + \App\Models\Solicitud::where('tipoSolicitud', 'INCIDENCIA')->whereIn('estado', ['PENDIENTE', 'EN_REVISION'])->count()
+            : 0;
+        $pendientesSolicitudes = $trabajador->puede('solicitudes.autorizar') && $rutaDe('ventas.solicitudes')
+            ? \App\Models\Solicitud::pendientes()->whereIn('tipoSolicitud', \App\Models\Solicitud::QUE_DECIDE_UN_SUPERIOR)->count()
             : 0;
     @endphp
 
@@ -84,6 +89,9 @@
                             <span class="flex-grow-1">{{ $opcion['texto'] }}</span>
                             @if ($opcion['clave'] === 'alertas' && $pendientesAlertas > 0)
                                 <span class="sidebar-contador">{{ $pendientesAlertas > 99 ? '99+' : $pendientesAlertas }}</span>
+                            @endif
+                            @if ($opcion['clave'] === 'solicitudes' && $pendientesSolicitudes > 0)
+                                <span class="sidebar-contador">{{ $pendientesSolicitudes > 99 ? '99+' : $pendientesSolicitudes }}</span>
                             @endif
                         </a>
                     @endif

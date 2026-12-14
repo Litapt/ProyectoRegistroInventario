@@ -79,7 +79,7 @@ class Ayuda
                     'titulo' => 'Autorizar lo que te piden',
                     'resumen' => 'Solicitudes de ventas, de inventario e incidencias.',
                     'pasos' => [
-                        'Ventas → Solicitudes: devoluciones, cancelaciones y ediciones de ventas que piden los vendedores.',
+                        '«Solicitudes» (menú lateral): cancelaciones y ediciones de ventas que piden otros trabajadores. Las devoluciones que piden los vendedores las termina el cajero en caja (con tu autorización).',
                         'Productos → Solicitudes: ediciones y eliminaciones de productos que guardó el almacenista.',
                         'Alertas → Incidencias: piezas dañadas o con problemas. Al resolver decides cuántas dar de baja.',
                         'Si estás junto a alguien, también puedes autorizar en su pantalla con tu correo y contraseña.',
@@ -167,6 +167,17 @@ class Ayuda
                         'Presiona «Cobrar», elige la forma de pago y, en efectivo, escribe cuánto te dieron: el sistema calcula el cambio.',
                         'El total va en pesos completos: si salen 50 centavos o más sube al siguiente peso; si son menos, se quitan.',
                         'Al cobrar se imprime el ticket.',
+                        'Si el cliente dejó una parte a crédito, el pedido sale en «Cobrados» como «Pendiente · Debe …» con el botón «Abonar».',
+                    ],
+                ],
+                [
+                    'titulo' => 'Terminar una devolución del vendedor',
+                    'resumen' => 'Pedidos → Devoluciones.',
+                    'pasos' => [
+                        'El vendedor elige los productos que se devuelven y su motivo; la solicitud llega a la pestaña «Devoluciones».',
+                        'Presiona «Revisar»: recibe las piezas y quita la palomita de las que llegaron dañadas (ésas no regresan al inventario).',
+                        'El gerente o administrador escribe su correo y contraseña y presionas «Registrar devolución»: regresas el dinero que dice la ventana.',
+                        'Si no procede, usa «Rechazar» y escribe por qué: el vendedor ve la respuesta.',
                     ],
                 ],
                 [
@@ -247,10 +258,12 @@ class Ayuda
                 ],
                 [
                     'titulo' => 'Pedir una devolución o cancelación',
-                    'resumen' => 'De un pedido ya cobrado.',
+                    'resumen' => 'De un pedido ya cobrado (dentro del plazo de días para devolver).',
                     'pasos' => [
-                        'En «Mis pedidos», en un pedido cobrado, usa «Solicitar devolución» o «Solicitar cancelación».',
-                        'Un gerente o administrador la acepta o la rechaza; la respuesta la ves en «Consultar solicitudes».',
+                        'En «Mis pedidos», en un pedido cobrado, usa «Solicitar devolución»: ves los productos del pedido, marcas los que se devuelven y a cada uno le pones piezas y motivo.',
+                        'La devolución se manda a CAJA: el cajero recibe las piezas y regresa el dinero (con la autorización del gerente).',
+                        '«Solicitar cancelación» la acepta o la rechaza un gerente o administrador.',
+                        'Cómo va cada una lo ves en «Consultar solicitudes».',
                     ],
                 ],
                 self::CAMINO_PEDIDO,

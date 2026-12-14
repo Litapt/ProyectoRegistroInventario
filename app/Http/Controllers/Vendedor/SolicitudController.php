@@ -16,8 +16,10 @@ use Illuminate\View\View;
 
 /*
     Solicitudes del VENDEDOR sobre sus pedidos ya cobrados (Figma: "Solicitar devolución" y
-    "Consultar solicitudes"). No se hacen al momento: llegan a Ventas → Solicitudes y un gerente
-    o administrador las acepta o rechaza. La lógica está en App\Support\SolicitudesVendedor.
+    "Consultar solicitudes"). No se hacen al momento:
+      - la devolución se manda a CAJA: el cajero la termina con la autorización de un gerente o administrador;
+      - la cancelación llega a «Solicitudes» (menú lateral) y un gerente o administrador la acepta o rechaza.
+    La lógica está en App\Support\SolicitudesVendedor.
 */
 class SolicitudController extends Controller
 {
@@ -42,37 +44,50 @@ class SolicitudController extends Controller
         ]);
     }
 
-    /* Ventana "Solicitar devolución" */
+    /*
+        Ventana "Solicitar devolución" (cambios del sistema, parte seis): ve los productos del pedido,
+        marca los que se devuelven y a cada uno le pone piezas y motivo. Se manda a CAJA.
+        Llega: productos[idProducto][devolver|cantidad|motivo|regresaInventario] y comentario.
+    */
     public function devolucion(Request $request, Venta $venta): RedirectResponse
     {
         $this->revisarQueSeaSuya($request, $venta);
 
         try {
-            $datos = validator($request->all(), [
-                'producto' => ['required', 'integer'],
-                'cantidad' => ['required', 'integer', 'min:1', 'max:9999'],
-                'motivo' => ['required', 'integer', Rule::exists('motivos', 'idMotivo')->where('categoriaMotivo', Motivo::DEVOLUCION)->where('activo', true)],
-                'comentario' => ['nullable', 'string', 'max:500'],
-            ], [
-                'producto.required' => 'Elige el producto que se devuelve.',
-                'cantidad.required' => 'Escribe cuántas piezas se devuelven.',
-                'cantidad.min' => 'Se debe devolver al menos 1 pieza.',
-                'cantidad.integer' => 'La cantidad debe ser un número entero.',
-                'motivo.required' => 'Elige el motivo de la devolución.',
-                'motivo.exists' => 'Elige un motivo de la lista.',
-                'comentario.max' => 'El comentario puede tener hasta 500 caracteres.',
-            ])->validate();
+            $marcados = collect($request->input('productos', []))
+                ->filter(fn ($p, $id) => is_array($p) && !empty($p['devolver']) && ctype_digit((string) $id));
 
-            $solicitud = SolicitudesVendedor::solicitarDevolucion($venta, (int) $datos['producto'], (int) $datos['cantidad'],
-                (int) $datos['motivo'], $datos['comentario'] ?? null, $request->boolean('regresaInventario'), $request->user());
+            $motivoValido = Rule::exists('motivos', 'idMotivo')->where('categoriaMotivo', Motivo::DEVOLUCION)->where('activo', true);
+            $productos = $marcados->map(function ($p, $id) use ($motivoValido) {
+                $datos = validator($p, [
+                    'cantidad' => ['required', 'integer', 'min:1', 'max:9999'],
+                    'motivo' => ['required', 'integer', $motivoValido],
+                ], [
+                    'cantidad.required' => 'Escribe cuántas piezas se devuelven de cada producto marcado.',
+                    'cantidad.min' => 'Se debe devolver al menos 1 pieza de cada producto marcado.',
+                    'cantidad.max' => 'Revisa las piezas que se devuelven.',
+                    'cantidad.integer' => 'Las piezas deben ser un número entero.',
+                    'motivo.required' => 'Elige el motivo de cada producto marcado.',
+                    'motivo.exists' => 'Elige un motivo de la lista.',
+                ])->validate();
+
+                return ['producto' => (int) $id, 'cantidad' => (int) $datos['cantidad'], 'motivo' => (int) $datos['motivo'],
+                    'regresaInventario' => !empty($p['regresaInventario'])];
+            })->values()->all();
+
+            $request->validate(['comentario' => ['nullable', 'string', 'max:500']], ['comentario.max' => 'El comentario puede tener hasta 500 caracteres.']);
+
+            $solicitudes = SolicitudesVendedor::solicitarDevoluciones($venta, $productos, $request->input('comentario'), $request->user());
         } catch (ValidationException $e) {
             return redirect()->route('vendedor.inicio')
                 ->withErrors(['devolucion' => collect($e->errors())->flatten()->unique()->values()->all()])
                 ->withInput()->with('modalDevolucion', $venta->idVenta);
         }
 
+        $folios = $solicitudes->pluck('folio')->implode(', ');
+
         return redirect()->route('vendedor.inicio')->with('alerta', ['success',
-            "Solicitud {$solicitud->folio} enviada: un gerente o administrador la revisa. Ve cómo va en «Consultar solicitudes»."]);
+            "Devolución enviada a caja ({$folios}): el cajero recibe las piezas y regresa el dinero. Ve cómo va en «Consultar solicitudes»."]);
     }
 
     /* Ventana "Solicitar cancelación" */

@@ -2,7 +2,7 @@
     Ventana "Editar venta" (Figma: "Modal · Editar venta").
     Cambia cliente, productos y cantidades. NO se aplica sola: se guarda como solicitud.
       - "Autorizar y guardar": un gerente o administrador pone sus datos → se aplica ya.
-      - "Enviar solicitud": queda pendiente en Ventas → Solicitudes.
+      - "Enviar solicitud": queda pendiente en «Solicitudes» (menú lateral).
     La llena javascript/administrador/editarVenta.js con los datos del botón "Editar"
     (Venta::datosParaEditar()). Si el servidor regresa un error, se vuelve a abrir con lo escrito.
 --}}
@@ -110,7 +110,7 @@
                     <p class="fw-semibold text-dark mb-1">Autorización del gerente o administrador</p>
                     <p class="field-help mb-2">
                         Si está aquí, que ponga sus datos y el cambio se aplica ya. Si no, usa «Enviar solicitud»:
-                        la venta cambiará cuando la acepten en Ventas → Solicitudes.
+                        la venta cambiará cuando la acepten en «Solicitudes» (menú lateral).
                     </p>
                     <div class="row g-3">
                         <div class="col-sm-6">

@@ -33,8 +33,11 @@ class Solicitud extends Model
     public const EDITAR_PRODUCTO = 'EDITAR_PRODUCTO';
     public const ELIMINAR_PRODUCTO = 'ELIMINAR_PRODUCTO';
 
-    // Las que se deciden en Ventas → Solicitudes (las incidencias van en Alertas)
+    // Las que se deciden en «Solicitudes» (menú lateral) (las incidencias van en Alertas)
     public const DE_VENTAS = [self::EDITAR_VENTA, self::DEVOLUCION, self::CANCELAR_VENTA];
+    // Las que un gerente o administrador acepta o rechaza ahí. Las DEVOLUCIONES que pide el vendedor
+    // se terminan en CAJA (cambios del sistema, parte seis): el cajero regresa el dinero.
+    public const QUE_DECIDE_UN_SUPERIOR = [self::EDITAR_VENTA, self::CANCELAR_VENTA];
     // Las del almacenista que se autorizan después (App\Support\EdicionProducto)
     public const DE_INVENTARIO = [self::EDITAR_PRODUCTO, self::ELIMINAR_PRODUCTO];
     public const TIPOS = [self::EDITAR_VENTA => 'Editar venta', self::DEVOLUCION => 'Devolución', self::CANCELAR_VENTA => 'Cancelar venta', self::INCIDENCIA => 'Incidencia',
@@ -135,6 +138,15 @@ class Solicitud extends Model
     public function motivoDe(): BelongsTo
     {
         return $this->belongsTo(Motivo::class, 'fk_idMotivo', 'idMotivo');
+    }
+
+    /*
+        Las devoluciones que el vendedor manda juntas (varios productos de una venta) comparten un "lote":
+        en caja se revisan y se terminan juntas. Las viejas (sin lote) son un lote ellas solas.
+    */
+    public function lote(): string
+    {
+        return (string) ($this->datosPropuestos['lote'] ?? 'S' . $this->idSolicitud);
     }
 
     public function reembolso(): float

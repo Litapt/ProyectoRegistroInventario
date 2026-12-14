@@ -14,7 +14,7 @@ use Illuminate\View\View;
       - En almacén (PENDIENTE): el almacenista está juntando las piezas (lo puede editar o cancelar).
       - En caja (SURTIDO): el almacenista ya lo entregó; falta que el cajero lo cobre.
       - Cobrado: el cajero ya lo cobró. De aquí puede "Solicitar devolución" o "Solicitar cancelación"
-        (las decide un gerente o administrador en Ventas → Solicitudes).
+        (la cancelación la decide un gerente o administrador en «Solicitudes»; la devolución se termina en caja).
       - Cancelado.
     El vendedor sólo ve los pedidos que él armó; el gerente y el administrador ven todo.
 */

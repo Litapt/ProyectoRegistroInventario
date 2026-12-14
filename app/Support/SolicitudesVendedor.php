@@ -14,10 +14,14 @@ use Illuminate\Validation\ValidationException;
       - DEVOLUCION:     un producto que el cliente regresa (cantidad, motivo, si las piezas están bien).
       - CANCELAR_VENTA: cancelar toda la venta (motivo).
 
-    Nacen PENDIENTES. En Ventas → Solicitudes un gerente o administrador:
-      - las ACEPTA: se hace la devolución (App\Support\DevolucionVenta) o la cancelación
-        (RegistroVenta::cancelarVenta), con él como quien autorizó;
-      - o las RECHAZA: la venta queda igual y el vendedor ve la respuesta en "Consultar solicitudes".
+    Nacen PENDIENTES.
+      - DEVOLUCION (cambios del sistema, parte seis): el vendedor marca uno o varios productos del pedido,
+        cada uno con sus piezas y su motivo (solicitarDevoluciones). Se van a CAJA juntos (mismo "lote"):
+        el cajero los revisa y, con la autorización de un gerente o administrador, regresa el dinero
+        (terminarEnCaja) o los rechaza (rechazarEnCaja).
+      - CANCELAR_VENTA: en Solicitudes (menú lateral) un gerente o administrador la acepta
+        (RegistroVenta::cancelarVenta, con él como quien autorizó) o la rechaza.
+    Si la rechazan, la venta queda igual y el vendedor ve la respuesta en "Consultar solicitudes".
 */
 class SolicitudesVendedor
 {
@@ -71,6 +75,92 @@ class SolicitudesVendedor
         });
     }
 
+    /*
+        Varios productos de la misma venta en una sola vez. $productos: lista de
+        ['producto' => id, 'cantidad' => n, 'motivo' => id, 'regresaInventario' => bool].
+        Se guardan todos o ninguno, con el mismo lote (el folio de la primera).
+    */
+    public static function solicitarDevoluciones(Venta $venta, array $productos, ?string $comentario, Trabajador $quien): \Illuminate\Support\Collection
+    {
+        if (count($productos) === 0) {
+            throw ValidationException::withMessages(['devolucion' => 'Marca al menos un producto para devolver.']);
+        }
+        if (count(array_unique(array_column($productos, 'producto'))) !== count($productos)) {
+            throw ValidationException::withMessages(['devolucion' => 'Cada producto va una sola vez.']);
+        }
+
+        return DB::transaction(function () use ($venta, $productos, $comentario, $quien) {
+            $solicitudes = collect($productos)->map(fn ($p) => self::solicitarDevolucion($venta, (int) $p['producto'], (int) $p['cantidad'],
+                (int) $p['motivo'], $comentario, (bool) $p['regresaInventario'], $quien));
+
+            $lote = $solicitudes->first()->folio;
+            $solicitudes->each(fn ($s) => $s->forceFill(['datosPropuestos' => array_merge($s->datosPropuestos ?? [], ['lote' => $lote])])->save());
+
+            return $solicitudes;
+        });
+    }
+
+    /* Las devoluciones PENDIENTES del mismo lote que $una (las que el vendedor mandó juntas) */
+    public static function loteDe(Solicitud $una): \Illuminate\Support\Collection
+    {
+        abort_unless($una->tipoSolicitud === Solicitud::DEVOLUCION, 404);
+
+        return Solicitud::where('tipoSolicitud', Solicitud::DEVOLUCION)->pendientes()
+            ->where('fk_idVenta', $una->fk_idVenta)->orderBy('idSolicitud')->get()
+            ->filter(fn ($s) => $s->lote() === $una->lote())->values();
+    }
+
+    /*
+        CAJA: el cajero termina la devolución que mandó el vendedor (todo el lote), con la autorización
+        de un gerente o administrador ($autorizo). En $regresan (idSolicitud => bool) dice si las piezas
+        que recibió están bien y vuelven al inventario. Se registra con App\Support\DevolucionVenta.
+    */
+    public static function terminarEnCaja(Solicitud $una, array $regresan, Trabajador $cajero, Trabajador $autorizo): \Illuminate\Support\Collection
+    {
+        return DB::transaction(function () use ($una, $regresan, $cajero, $autorizo) {
+            $lote = self::loteDe($una);
+            if ($lote->isEmpty()) {
+                throw ValidationException::withMessages(['devolucion' => "La solicitud {$una->folio} ya se había resuelto."]);
+            }
+
+            return $lote->map(function (Solicitud $s) use ($regresan, $cajero, $autorizo) {
+                $loteDeEsta = $s->lote();
+                $hecha = DevolucionVenta::registrar(
+                    $s->venta,
+                    (int) $s->fk_idProducto,
+                    (int) $s->cantidad,
+                    (int) $s->fk_idMotivo,
+                    $s->comentario,
+                    (bool) ($regresan[$s->idSolicitud] ?? ($s->datosPropuestos['regresaInventario'] ?? true)),
+                    Trabajador::find($s->fk_idTrabajadorSolicitante) ?? $cajero,
+                    $autorizo,
+                    $s,
+                );
+                $hecha->forceFill(['datosPropuestos' => array_merge($hecha->datosPropuestos ?? [], ['lote' => $loteDeEsta, 'cajero' => $cajero->idTrabajador])])->save();
+
+                return $hecha;
+            });
+        });
+    }
+
+    /* CAJA: el cajero rechaza todo el lote (la venta queda igual; el vendedor ve la respuesta) */
+    public static function rechazarEnCaja(Solicitud $una, Trabajador $cajero, ?string $respuesta): \Illuminate\Support\Collection
+    {
+        return DB::transaction(function () use ($una, $cajero, $respuesta) {
+            $lote = self::loteDe($una);
+            if ($lote->isEmpty()) {
+                throw ValidationException::withMessages(['devolucion' => "La solicitud {$una->folio} ya se había resuelto."]);
+            }
+
+            return $lote->map(function (Solicitud $s) use ($cajero, $respuesta) {
+                $hecha = self::rechazar($s, $cajero, $respuesta);
+                $hecha->forceFill(['datosPropuestos' => array_merge($hecha->datosPropuestos ?? [], ['cajero' => $cajero->idTrabajador])])->save();
+
+                return $hecha;
+            });
+        });
+    }
+
     public static function solicitarCancelacion(Venta $venta, int $idMotivo, ?string $comentario, Trabajador $quien): Solicitud
     {
         return DB::transaction(function () use ($venta, $idMotivo, $comentario, $quien) {
@@ -100,24 +190,10 @@ class SolicitudesVendedor
         });
     }
 
-    /* "Aceptar" en Ventas → Solicitudes: se hace lo que se pidió, con $responsable como quien autorizó */
+    /* "Aceptar" en Solicitudes: se hace lo que se pidió, con $responsable como quien autorizó */
     public static function aprobar(Solicitud $solicitud, Trabajador $responsable): Solicitud
     {
         $solicitante = Trabajador::find($solicitud->fk_idTrabajadorSolicitante) ?? $responsable;
-
-        if ($solicitud->tipoSolicitud === Solicitud::DEVOLUCION) {
-            return DevolucionVenta::registrar(
-                $solicitud->venta,
-                (int) $solicitud->fk_idProducto,
-                (int) $solicitud->cantidad,
-                (int) $solicitud->fk_idMotivo,
-                $solicitud->comentario,
-                (bool) ($solicitud->datosPropuestos['regresaInventario'] ?? true),
-                $solicitante,
-                $responsable,
-                $solicitud,
-            );
-        }
 
         if ($solicitud->tipoSolicitud === Solicitud::CANCELAR_VENTA) {
             return DB::transaction(function () use ($solicitud, $solicitante, $responsable) {
@@ -139,7 +215,9 @@ class SolicitudesVendedor
             });
         }
 
-        throw ValidationException::withMessages(['solicitud' => 'Esa solicitud no se resuelve aquí.']);
+        throw ValidationException::withMessages(['solicitud' => $solicitud->tipoSolicitud === Solicitud::DEVOLUCION
+            ? 'Las devoluciones que piden los vendedores se terminan en caja.'
+            : 'Esa solicitud no se resuelve aquí.']);
     }
 
     /* "Rechazar": la venta queda igual; la respuesta la ve el vendedor */

@@ -63,17 +63,22 @@ class SolicitudVentaController extends Controller
 
         return $volver->with('alerta', $autorizo
             ? ['success', "La venta {$venta->folio} se actualizó (solicitud {$solicitud->folio}). Nuevo total: " . Producto::formatoPrecio($venta->total) . '.']
-            : ['success', "Se guardó la solicitud {$solicitud->folio}. La venta cambiará cuando un gerente o administrador la acepte en Ventas → Solicitudes."]);
+            : ['success', "Se guardó la solicitud {$solicitud->folio}. La venta cambiará cuando un gerente o administrador la acepte en «Solicitudes» (menú lateral)."]);
     }
 
-    /* Pestaña "Solicitudes": pendientes (y aparte, las ya resueltas) */
+    /*
+        "Solicitudes" (opción del menú lateral): pendientes (y aparte, las ya resueltas).
+        Las devoluciones que piden los vendedores se terminan en caja (cambios del sistema, parte seis):
+        aquí sólo se ven ya resueltas.
+    */
     public function index(Request $request): View
     {
         $verResueltas = $request->query('ver') === 'resueltas';
-        $tipo = in_array($request->query('tipo'), Solicitud::DE_VENTAS, true) ? $request->query('tipo') : '';
+        $deEstaVista = $verResueltas ? Solicitud::DE_VENTAS : Solicitud::QUE_DECIDE_UN_SUPERIOR;
+        $tipo = in_array($request->query('tipo'), $deEstaVista, true) ? $request->query('tipo') : '';
 
         $solicitudes = Solicitud::with(['venta.cliente', 'solicitante.rol', 'responsable', 'producto', 'motivoDe'])
-            ->whereIn('tipoSolicitud', $tipo !== '' ? [$tipo] : Solicitud::DE_VENTAS)
+            ->whereIn('tipoSolicitud', $tipo !== '' ? [$tipo] : $deEstaVista)
             ->when($verResueltas,
                 fn ($q) => $q->where('estado', '!=', Solicitud::PENDIENTE)->orderByDesc('fechaResolucion'),
                 fn ($q) => $q->where('estado', Solicitud::PENDIENTE)->orderBy('fechaSolicitud'))
@@ -89,9 +94,9 @@ class SolicitudVentaController extends Controller
             'solicitudes' => $solicitudes,
             'verResueltas' => $verResueltas,
             'tipo' => $tipo,
-            'pendientesPorTipo' => Solicitud::pendientes()->whereIn('tipoSolicitud', Solicitud::DE_VENTAS)
+            'pendientesPorTipo' => Solicitud::pendientes()->whereIn('tipoSolicitud', Solicitud::QUE_DECIDE_UN_SUPERIOR)
                 ->selectRaw('tipoSolicitud, COUNT(*) AS cuantas')->groupBy('tipoSolicitud')->pluck('cuantas', 'tipoSolicitud'),
-            'totalPendientes' => Solicitud::pendientes()->whereIn('tipoSolicitud', Solicitud::DE_VENTAS)->count(),
+            'totalPendientes' => Solicitud::pendientes()->whereIn('tipoSolicitud', Solicitud::QUE_DECIDE_UN_SUPERIOR)->count(),
             'productos' => Producto::whereKey($idsProductos)->get()->keyBy('idProducto'),
             'clientes' => Cliente::whereKey($idsClientes)->get()->keyBy('idCliente'),
         ]);
@@ -100,7 +105,8 @@ class SolicitudVentaController extends Controller
     /* "Aceptar": se aplica la edición con quien tiene la sesión como responsable */
     public function aprobar(Request $request, Solicitud $solicitud): RedirectResponse
     {
-        abort_unless(in_array($solicitud->tipoSolicitud, Solicitud::DE_VENTAS, true), 404);
+        // Las devoluciones de los vendedores se terminan en caja
+        abort_unless(in_array($solicitud->tipoSolicitud, Solicitud::QUE_DECIDE_UN_SUPERIOR, true), 404);
         $volver = redirect()->to(url()->previous(\App\Support\Ruta::a('ventas.solicitudes')));
 
         try {
@@ -126,7 +132,8 @@ class SolicitudVentaController extends Controller
     {
         $request->validate(['comentario' => ['nullable', 'string', 'max:500']]);
 
-        abort_unless(in_array($solicitud->tipoSolicitud, Solicitud::DE_VENTAS, true), 404);
+        // Las devoluciones de los vendedores se terminan (o se rechazan) en caja
+        abort_unless(in_array($solicitud->tipoSolicitud, Solicitud::QUE_DECIDE_UN_SUPERIOR, true), 404);
         $volver = redirect()->to(url()->previous(\App\Support\Ruta::a('ventas.solicitudes')));
 
         try {

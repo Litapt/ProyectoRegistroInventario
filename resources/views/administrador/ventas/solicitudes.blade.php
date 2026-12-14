@@ -1,15 +1,16 @@
 {{--
-    Ventas · pestaña "Solicitudes" (Figma: "Solicitudes pendientes").
+    "Solicitudes" (opción del menú lateral; antes era una pestaña de Ventas: cambios del sistema, parte seis).
     Lo que otros piden y un gerente o administrador decide:
       - Editar venta (se mandó sin autorización en el momento),
-      - Devolución y Cancelar venta (las pide el vendedor).
+      - Cancelar venta (la pide el vendedor).
+    Las devoluciones que pide el vendedor se terminan en CAJA: aquí sólo se ven en "Ver resueltas".
     Aceptar = se hace lo que se pidió. Rechazar = la venta no cambia (y quien la pidió ve la respuesta).
     Todo lo manda Administrador\SolicitudVentaController@index.
 --}}
 @extends('layouts.panel')
 
 @section('titulo', 'Solicitudes de ventas')
-@section('menu', 'ventas')
+@section('menu', 'solicitudes')
 
 @push('estilos')
     <link rel="stylesheet" href="{{ asset('css/administrador/ventas.css') }}">
@@ -22,11 +23,9 @@
     @endphp
 
     <div class="mb-3">
-        <h1 class="page-heading m-0">Ventas</h1>
-        <p class="page-description m-0 mt-1">Ediciones de venta, devoluciones y cancelaciones que piden otros trabajadores: no se hacen hasta que un gerente o administrador las acepta.</p>
+        <h1 class="page-heading m-0">Solicitudes</h1>
+        <p class="page-description m-0 mt-1">Ediciones y cancelaciones de ventas que piden otros trabajadores: no se hacen hasta que un gerente o administrador las acepta. Las devoluciones de los vendedores se terminan en caja.</p>
     </div>
-
-    @include('administrador.ventas.pestanas', ['activa' => 'solicitudes'])
 
     <section class="panel">
         <div class="panel-body d-flex flex-wrap align-items-center justify-content-between gap-2">
@@ -37,7 +36,10 @@
                 </p>
             </div>
             @php
-                $tipos = ['' => 'Todas', \App\Models\Solicitud::EDITAR_VENTA => 'Editar venta', \App\Models\Solicitud::DEVOLUCION => 'Devoluciones', \App\Models\Solicitud::CANCELAR_VENTA => 'Cancelaciones'];
+                // Las devoluciones se terminan en caja: sólo salen entre las resueltas
+                $tipos = $verResueltas
+                    ? ['' => 'Todas', \App\Models\Solicitud::EDITAR_VENTA => 'Editar venta', \App\Models\Solicitud::DEVOLUCION => 'Devoluciones', \App\Models\Solicitud::CANCELAR_VENTA => 'Cancelaciones']
+                    : ['' => 'Todas', \App\Models\Solicitud::EDITAR_VENTA => 'Editar venta', \App\Models\Solicitud::CANCELAR_VENTA => 'Cancelaciones'];
             @endphp
             <nav class="vista-ventas w-100 order-last" aria-label="Tipo de solicitud">
                 @foreach ($tipos as $clave => $texto)
@@ -145,7 +147,7 @@
                                             Ver cambios
                                         </button>
                                     @endif
-                                    @if ($solicitud->estaPendiente())
+                                    @if ($solicitud->estaPendiente() && in_array($solicitud->tipoSolicitud, \App\Models\Solicitud::QUE_DECIDE_UN_SUPERIOR, true))
                                         <button type="button" class="btn-app btn-app-primary btn-app-sm"
                                                 data-bs-toggle="modal" data-bs-target="#modalConfirmar"
                                                 data-confirmar-url="{{ \App\Support\Ruta::a('ventas.solicitudes.aprobar', $solicitud) }}"

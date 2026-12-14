@@ -3,7 +3,8 @@
     SUS pedidos con filtros (folio, cliente, estado, fecha) y sus estados:
     En almacén (lo surte el almacenista) · En caja (por cobrar) · Cobrado · Cancelado.
     Los que siguen en almacén se pueden ver, editar o cancelar.
-    De los cobrados puede "Solicitar devolución" o "Solicitar cancelación" (las decide un superior).
+    De los cobrados puede "Solicitar devolución" (se manda a CAJA: marca los productos del pedido que se
+    devuelven, con piezas y motivo) o "Solicitar cancelación" (la decide un gerente o administrador).
 --}}
 @extends('layouts.barraSuperior')
 
@@ -117,7 +118,8 @@
                             }
                             $esperando = $venta ? ($pendientesPorVenta[$venta->idVenta] ?? collect()) : collect();
                             $puedePedir = $venta && !$venta->estaCancelada();
-                            $paraDevolver = $puedePedir && !$venta->tieneSaldo() ? $venta->datosParaDevolucion() : null;
+                            // Sin las piezas que ya están en una devolución esperando en caja
+                            $paraDevolver = $puedePedir && !$venta->tieneSaldo() ? $venta->datosParaDevolucion(true) : null;
                             // Pasado el plazo de Configuración (30 días si no se ha cambiado) ya no se puede pedir
                             $enPlazo = $venta?->dentroDelPlazo() ?? false;
                             $fueraDePlazo = 'Pasaron más de ' . \App\Models\Venta::diasParaDevolver() . ' días desde la venta';
@@ -178,7 +180,7 @@
                                     @elseif ($puedePedir)
                                         @if ($paraDevolver && count($paraDevolver['renglones']) > 0)
                                             <button type="button" class="btn-app btn-app-soft btn-app-sm" @disabled(!$enPlazo) @unless ($enPlazo) title="{{ $fueraDePlazo }}" @endunless
-                                                    data-bs-toggle="modal" data-bs-target="#modalDevolucion"
+                                                    data-bs-toggle="modal" data-bs-target="#modalSolicitarDevolucion"
                                                     data-url="{{ route('vendedor.ventas.devolucion', $venta) }}"
                                                     data-devolucion="{{ json_encode($paraDevolver) }}">
                                                 Solicitar devolución
@@ -215,12 +217,13 @@
 @push('modales')
     @include('compartido.modalDetallePedido')
     @include('vendedor.pedidos.modalCancelar')
-    {{-- Las mismas ventanas de Ventas, como SOLICITUD (sin contraseña) --}}
-    @include('administrador.ventas.modalDevolucion', ['comoSolicitud' => true])
+    {{-- Devolución: varios productos, se manda a caja. Cancelación: la misma ventana de Ventas, como SOLICITUD --}}
+    @include('vendedor.modalDevolucion')
     @include('administrador.ventas.modalCancelarVenta', ['comoSolicitud' => true])
 @endpush
 
 @push('scripts')
     <script src="{{ asset('javascript/vendedor/inicio.js') }}"></script>
     <script src="{{ asset('javascript/administrador/consultarVentas.js') }}"></script>
+    <script src="{{ asset('javascript/vendedor/devolucion.js') }}"></script>
 @endpush

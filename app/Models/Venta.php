@@ -93,9 +93,20 @@ class Venta extends Model
     }
 
     /* Lo que la ventana "Registrar devolución" necesita */
-    public function datosParaDevolucion(): array
+    /*
+        Con $restarPedidas (ventana del vendedor) también se quitan las piezas que ya están en una
+        solicitud de devolución esperando en caja, para no pedirlas dos veces.
+    */
+    public function datosParaDevolucion(bool $restarPedidas = false): array
     {
         $devueltas = $this->piezasDevueltas();
+        if ($restarPedidas) {
+            $pedidas = Solicitud::where('tipoSolicitud', Solicitud::DEVOLUCION)->pendientes()->where('fk_idVenta', $this->idVenta)
+                ->selectRaw('fk_idProducto, SUM(cantidad) AS piezas')->groupBy('fk_idProducto')->pluck('piezas', 'fk_idProducto');
+            foreach ($pedidas as $id => $piezas) {
+                $devueltas[$id] = ($devueltas[$id] ?? 0) + (int) $piezas;
+            }
+        }
 
         return [
             'folio' => $this->folio,

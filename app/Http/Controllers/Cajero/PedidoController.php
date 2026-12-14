@@ -74,7 +74,7 @@ class PedidoController extends Controller
         $consulta = $suyos($consulta, self::VISTAS[$vista]);
 
         $pedidos = $consulta->where('estadoPedido', self::VISTAS[$vista])
-            ->with(['cliente', 'trabajador.rol', 'detalles.producto', 'venta'])
+            ->with(['cliente', 'trabajador.rol', 'detalles.producto', 'venta.pagos'])
             ->when(in_array($vista, ['pendientes', 'almacen'], true),
                 fn ($q) => $q->orderBy('fechaPedido')->orderBy('idPedido'),          // el que llegó primero, primero
                 fn ($q) => $q->orderByDesc('fechaPedido')->orderByDesc('idPedido'))
@@ -95,6 +95,11 @@ class PedidoController extends Controller
             'pedidoACancelar' => session('modalCancelarPedido') ? Pedido::find(session('modalCancelarPedido')) : null,
             'ventaCobrada' => session('ventaCobrada') ? Venta::with('pagos')->find(session('ventaCobrada')) : null,
             'pedidoCancelado' => session('pedidoCancelado') ? Pedido::find(session('pedidoCancelado')) : null,
+            // Pestaña "Devoluciones": las que mandan los vendedores (cambios del sistema, parte seis)
+            'devolucionesPendientes' => DevolucionPendienteController::cuantasPendientes(),
+            // "Abonar" en los cobrados con saldo (la misma ventana de Ventas, con autorización)
+            'metodosPago' => MetodoPago::activos()->get(),
+            'ventaAAbonar' => session('modalAbono') ? Venta::with('pagos')->find(session('modalAbono')) : null,
         ]);
     }
 
