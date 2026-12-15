@@ -41,7 +41,8 @@
         ];
         // Número rojo junto a "Alertas": productos por reponer + incidencias abiertas
         $pendientesAlertas = $trabajador->puede('solicitudes.autorizar') && $rutaDe('alertas.index')
-            ? \App\Models\Producto::requierenAtencion()->count()
+            // Con "Alertas de stock bajo" Desactivadas (Configuración → Notificaciones) sólo cuentan las incidencias
+            ? (\App\Models\Configuracion::valor('alertasStockBajo', '1') === '1' ? \App\Models\Producto::requierenAtencion()->count() : 0)
                 + \App\Models\Solicitud::where('tipoSolicitud', 'INCIDENCIA')->whereIn('estado', ['PENDIENTE', 'EN_REVISION'])->count()
             : 0;
         $pendientesSolicitudes = $trabajador->puede('solicitudes.autorizar') && $rutaDe('ventas.solicitudes')

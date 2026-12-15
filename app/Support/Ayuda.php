@@ -104,6 +104,15 @@ class Ayuda
                     ],
                 ],
                 [
+                    'titulo' => 'Avisos de stock por correo',
+                    'resumen' => 'Configuración → Notificaciones.',
+                    'pasos' => [
+                        'Activa «Alertas de stock bajo» y «Notificaciones por correo», escribe el correo y presiona «Guardar cambios».',
+                        'Presiona «Mandar correo de prueba» para comprobar que sí llega (revisa también la carpeta de spam).',
+                        'Desde entonces, cuando un producto llega a su mínimo o se agota, te llega un correo. No se repite mientras siga abajo.',
+                    ],
+                ],
+                [
                     'titulo' => 'Permisos de descuento',
                     'resumen' => 'Configuración → Ventas → Configurar descuentos.',
                     'pasos' => [

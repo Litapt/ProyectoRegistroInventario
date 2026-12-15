@@ -291,7 +291,7 @@
                                 <option value="1" @selected($alertas === '1')>Activadas</option>
                                 <option value="0" @selected($alertas === '0')>Desactivadas</option>
                             </select>
-                            <p class="field-help m-0 mt-1">Avisa al llegar al stock mínimo de cada producto.</p>
+                            <p class="field-help m-0 mt-1">Avisa al llegar al stock mínimo de cada producto (en el menú, en Alertas y por correo).</p>
                         </div>
                         <div class="col-md-6">
                             <label for="cfgPorCorreo" class="field-label-app">Notificaciones por correo</label>
@@ -299,7 +299,7 @@
                                 <option value="1" @selected($porCorreo === '1')>Activadas</option>
                                 <option value="0" @selected($porCorreo === '0')>Desactivadas</option>
                             </select>
-                            <p class="field-help m-0 mt-1">Envía las alertas al correo configurado.</p>
+                            <p class="field-help m-0 mt-1">Manda un correo cuando un producto llega a su mínimo o se agota.</p>
                         </div>
                         <div class="col-md-6">
                             <label for="cfgCorreo" class="field-label-app">Correo para notificaciones</label>
@@ -310,15 +310,20 @@
                         </div>
                         <div class="col-md-6 d-flex align-items-end">
                             <p class="field-help m-0">
-                                Recibirás aquí los avisos de stock bajo. Para que de verdad salgan los correos,
-                                el servidor (VPS) necesita configurado un servicio de correo en el <code>.env</code>.
+                                Llega un aviso por producto cada vez que baja a su mínimo o se agota (no se repite mientras
+                                siga abajo). Si en una venta bajan varios, van juntos en un solo correo.
                             </p>
                         </div>
                     </div>
 
-                    <div class="config-pie">
+                    <div class="config-pie d-flex flex-wrap justify-content-end gap-2">
+                        {{-- Manda con lo GUARDADO: el botón es del formulario de abajo (no se pueden meter formularios uno en otro) --}}
+                        <button type="submit" form="formCorreoPrueba" class="btn-app btn-app-outline">Mandar correo de prueba</button>
                         <button type="submit" class="btn-app btn-app-primary">Guardar cambios</button>
                     </div>
+                </form>
+                <form method="post" action="{{ \App\Support\Ruta::a('configuracion.notificaciones.prueba') }}" id="formCorreoPrueba" class="d-none">
+                    @csrf
                 </form>
             </section>
 

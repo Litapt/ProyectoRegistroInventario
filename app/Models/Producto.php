@@ -48,6 +48,11 @@ class Producto extends Model
         static::creating(function (self $modelo) {
             $modelo->fechaCreacion ??= now();
         });
+
+        // Si al guardar llegó a su mínimo o se agotó, avisa por correo (App\Support\AvisoStock; nunca falla)
+        static::updated(function (self $modelo) {
+            \App\Support\AvisoStock::revisar($modelo);
+        });
     }
 
     protected function casts(): array

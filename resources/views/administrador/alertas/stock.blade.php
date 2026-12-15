@@ -18,7 +18,7 @@
     @if (!$alertasActivadas)
         <div class="notice notice-warning mb-4">
             <div class="notice-title">Las alertas de stock bajo están desactivadas</div>
-            <div class="notice-text">La lista se sigue mostrando aquí. Puedes activarlas en Configuración → Notificaciones.</div>
+            <div class="notice-text">La lista se sigue mostrando aquí, pero no se cuentan en el menú ni llegan por correo. Puedes activarlas en Configuración → Notificaciones.</div>
         </div>
     @endif
 

@@ -8,6 +8,7 @@ use App\Models\Categoria;
 use App\Models\Configuracion;
 use App\Models\Marca;
 use App\Models\MetodoPago;
+use App\Models\Producto;
 use App\Support\Folios;
 use App\Support\Tienda;
 use Illuminate\Database\Eloquent\Model;
@@ -244,6 +245,40 @@ class ConfiguracionController extends Controller
         Bitacora::registrar('EDITAR', 'configuraciones', null, ['seccion' => 'Notificaciones']);
 
         return $this->listo('notificaciones', 'Se guardaron las notificaciones.');
+    }
+
+    /*
+        4 · Notificaciones → "Mandar correo de prueba": comprueba que los avisos de stock sí llegan.
+        Usa lo GUARDADO (primero hay que guardar). Lleva los productos que hoy están en su mínimo.
+    */
+    public function pruebaNotificaciones(Request $request): RedirectResponse
+    {
+        $correo = \App\Support\AvisoStock::correoDestino();
+        if ($correo === null) {
+            return $this->aviso('warning', 'Para mandar la prueba, activa «Alertas de stock bajo» y «Notificaciones por correo», escribe el correo y presiona «Guardar cambios».');
+        }
+
+        $productos = Producto::with(['ubicacion', 'unidad'])->requierenAtencion()
+            ->orderByRaw('CASE WHEN existencia = 0 THEN 0 ELSE 1 END')->orderBy('nombre')->limit(20)->get();
+
+        try {
+            \Illuminate\Support\Facades\Mail::to($correo)->send(new \App\Mail\CorreoStockBajo(\App\Support\AvisoStock::renglones($productos), true));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Correo de prueba de notificaciones: no se pudo mandar.', ['error' => $e->getMessage()]);
+
+            return $this->aviso('danger', 'No se pudo mandar el correo de prueba. Revisa los datos de correo (MAIL_...) del .env del servidor; el detalle quedó en storage/logs/laravel.log.');
+        }
+
+        if (config('mail.default') === 'log') {
+            return $this->aviso('warning', 'El servidor tiene MAIL_MAILER=log: el correo NO sale, sólo se escribe en storage/logs/laravel.log. Configura el servicio de correo en el .env.');
+        }
+
+        return $this->aviso('success', "Se mandó un correo de prueba a {$correo}. Si no llega en unos minutos, revisa la carpeta de spam.");
+    }
+
+    private function aviso(string $tipo, string $mensaje): RedirectResponse
+    {
+        return redirect()->to(\App\Support\Ruta::a('configuracion.index') . '#notificaciones')->with('alerta', [$tipo, $mensaje]);
     }
 
     /* 5 · Seguridad: cambiar MI contraseña y el cierre de sesión automático */

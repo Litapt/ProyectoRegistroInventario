@@ -192,6 +192,8 @@ $pantallasConMenuLateral = function () {
         Route::get('/configuracion/descuentos', [ConfiguracionController::class, 'descuentos'])->name('configuracion.descuentos');
         Route::put('/configuracion/descuentos', [ConfiguracionController::class, 'guardarDescuentos'])->name('configuracion.descuentos.guardar');
         Route::put('/configuracion/notificaciones', [ConfiguracionController::class, 'notificaciones'])->name('configuracion.notificaciones');
+        Route::post('/configuracion/notificaciones/prueba', [ConfiguracionController::class, 'pruebaNotificaciones'])
+            ->middleware('throttle:5,1')->name('configuracion.notificaciones.prueba');
         Route::put('/configuracion/seguridad', [ConfiguracionController::class, 'seguridad'])->name('configuracion.seguridad');
 
         // Catálogos: categorías, marcas, unidades de medida, vehículos y motivos (se agregan, renombran, desactivan)
