@@ -58,6 +58,8 @@ class SolicitudController extends Controller
 
         $pendientes = $mias()->whereIn('estado', self::ESTADOS['pendientes'])
             ->selectRaw('tipoSolicitud, COUNT(*) AS cuantas')->groupBy('tipoSolicitud')->pluck('cuantas', 'tipoSolicitud');
+        // Todas las que ha mandado (cualquier estado), para que la tarjeta diga "de N en total"
+        $todas = $mias()->selectRaw('tipoSolicitud, COUNT(*) AS cuantas')->groupBy('tipoSolicitud')->pluck('cuantas', 'tipoSolicitud');
 
         return view('almacenista.solicitudes', [
             'solicitudes' => $solicitudes,
@@ -68,6 +70,12 @@ class SolicitudController extends Controller
                 'ediciones' => (int) ($pendientes[Solicitud::EDITAR_PRODUCTO] ?? 0),
                 'eliminaciones' => (int) ($pendientes[Solicitud::ELIMINAR_PRODUCTO] ?? 0),
                 'incidencias' => (int) ($pendientes[Solicitud::INCIDENCIA] ?? 0),
+            ],
+            'enTotal' => [
+                'pendientes' => (int) $todas->sum(),
+                'ediciones' => (int) ($todas[Solicitud::EDITAR_PRODUCTO] ?? 0),
+                'eliminaciones' => (int) ($todas[Solicitud::ELIMINAR_PRODUCTO] ?? 0),
+                'incidencias' => (int) ($todas[Solicitud::INCIDENCIA] ?? 0),
             ],
         ]);
     }

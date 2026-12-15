@@ -188,3 +188,23 @@ test('cada almacenista sólo ve y autoriza sus solicitudes', function () {
     $this->patch(route('almacenista.solicitudes.autorizar', $solicitud), $this->conJefe)->assertNotFound();
     expect($this->pieza->refresh()->activo)->toBeTrue();
 });
+
+test('las tarjetas de Consultar solicitudes filtran la lista, se marcan y avisan cuando no hay', function () {
+    $this->put(route('almacenista.productos.update', $this->pieza), edicionDeBalatas($this->pieza, ['accion' => 'solicitud']));
+    $solicitud = Solicitud::firstWhere('tipoSolicitud', Solicitud::EDITAR_PRODUCTO);
+
+    // Sin filtro: cuentan 1 edición pendiente de 1 en total; ninguna tarjeta marcada
+    $this->get(route('almacenista.solicitudes.index'))->assertOk()
+        ->assertSee('de 1 en total')->assertDontSee('tarjeta-filtro is-active', false)
+        ->assertSee(route('almacenista.solicitudes.index', ['estado' => 'pendientes', 'tipo' => 'edicion']) . '#listaSolicitudes');
+
+    // Tarjeta "Ediciones": sale la solicitud y la tarjeta queda marcada (picarla otra vez quita el filtro)
+    $this->get(route('almacenista.solicitudes.index', ['estado' => 'pendientes', 'tipo' => 'edicion']))
+        ->assertSee($solicitud->folio)->assertSee('tarjeta-filtro is-active', false)
+        ->assertSee('Mostrando: <strong>ediciones pendientes</strong>', false);
+
+    // Tarjeta "Eliminaciones": no hay; lo dice claro
+    $this->get(route('almacenista.solicitudes.index', ['estado' => 'pendientes', 'tipo' => 'eliminacion']))
+        ->assertDontSee($solicitud->folio)->assertSee('No tienes eliminaciones pendientes: todo está al día.')
+        ->assertSee('Ver todas mis solicitudes');
+});

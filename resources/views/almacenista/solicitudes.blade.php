@@ -26,12 +26,20 @@
             \App\Models\Solicitud::RESUELTA => ['badge-ok', 'Resuelta'],
             \App\Models\Solicitud::RECHAZADA => ['badge-danger', 'Rechazada'],
         ];
+        // Cada tarjeta filtra la lista de abajo (sus pendientes). La que está elegida se marca;
+        // si se vuelve a picar, quita el filtro. "de N en total" = todas las que ha mandado de ese tipo.
         $tarjetas = [
-            ['P', 'Pendientes', $totales['pendientes'], ['estado' => 'pendientes']],
-            ['E', 'Ediciones', $totales['ediciones'], ['estado' => 'pendientes', 'tipo' => 'edicion']],
-            ['B', 'Eliminaciones', $totales['eliminaciones'], ['estado' => 'pendientes', 'tipo' => 'eliminacion']],
-            ['I', 'Incidencias', $totales['incidencias'], ['estado' => 'pendientes', 'tipo' => 'incidencia']],
+            ['P', 'Pendientes', $totales['pendientes'], $enTotal['pendientes'], 'pendientes', ['estado' => 'pendientes'], 'solicitudes pendientes'],
+            ['E', 'Ediciones', $totales['ediciones'], $enTotal['ediciones'], 'ediciones', ['estado' => 'pendientes', 'tipo' => 'edicion'], 'ediciones pendientes'],
+            ['B', 'Eliminaciones', $totales['eliminaciones'], $enTotal['eliminaciones'], 'eliminaciones', ['estado' => 'pendientes', 'tipo' => 'eliminacion'], 'eliminaciones pendientes'],
+            ['I', 'Incidencias', $totales['incidencias'], $enTotal['incidencias'], 'incidencias', ['estado' => 'pendientes', 'tipo' => 'incidencia'], 'incidencias pendientes'],
         ];
+        $tarjetaActiva = null;
+        foreach ($tarjetas as $t) {
+            if ($filtros['estado'] === 'pendientes' && $filtros['tipo'] === ($t[5]['tipo'] ?? '') && !$filtros['fecha']) {
+                $tarjetaActiva = $t;
+            }
+        }
     @endphp
 
     <a href="{{ route('almacenista.inicio') }}" class="btn-text d-inline-block mb-2">← Volver a la pantalla principal</a>
@@ -41,13 +49,21 @@
     </div>
 
     <div class="row g-3 mb-4">
-        @foreach ($tarjetas as [$letra, $texto, $cuantas, $enlace])
+        @foreach ($tarjetas as $tarjeta)
+            @php
+                [$letra, $texto, $cuantas, $total, $clave, $enlace] = $tarjeta;
+                $activa = $tarjetaActiva === $tarjeta;
+            @endphp
             <div class="col-6 col-lg-3">
-                <a href="{{ route('almacenista.solicitudes.index', $enlace) }}" class="panel panel-body d-flex align-items-center gap-3 text-decoration-none h-100">
+                {{-- Lleva a la lista (#listaSolicitudes) para que se vea el resultado; elegida otra vez, quita el filtro --}}
+                <a href="{{ route('almacenista.solicitudes.index', $activa ? [] : $enlace) }}#listaSolicitudes"
+                   class="panel panel-body d-flex align-items-center gap-3 text-decoration-none h-100 tarjeta-filtro {{ $activa ? 'is-active' : '' }}"
+                   @if ($activa) aria-current="true" title="Picar otra vez para ver todas" @endif>
                     <span class="icono-letra">{{ $letra }}</span>
                     <span>
                         <span class="d-block btn-text">{{ $texto }}</span>
                         <span class="d-block fs-5 fw-semibold text-dark">{{ $cuantas }}</span>
+                        <span class="d-block field-help">{{ $cuantas === 1 ? 'pendiente' : 'pendientes' }} · de {{ $total }} en total</span>
                     </span>
                 </a>
             </div>
@@ -93,9 +109,18 @@
         </form>
     </section>
 
-    <section class="panel">
-        <div class="panel-body pb-0">
-            <p class="panel-text m-0">Puedes combinar los filtros para afinar tu consulta.</p>
+    <section class="panel" id="listaSolicitudes">
+        <div class="panel-body pb-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <p class="panel-text m-0">
+                @if ($tarjetaActiva)
+                    Mostrando: <strong>{{ $tarjetaActiva[6] }}</strong>.
+                @else
+                    Puedes combinar los filtros para afinar tu consulta.
+                @endif
+            </p>
+            @if ($hayFiltros)
+                <a href="{{ route('almacenista.solicitudes.index') }}#listaSolicitudes" class="btn-text">Ver todas mis solicitudes</a>
+            @endif
         </div>
         <div class="table-responsive">
             <table class="data-table">
@@ -167,7 +192,14 @@
                     @empty
                         <tr>
                             <td colspan="7" class="text-center py-5 text-muted">
-                                {{ $hayFiltros ? 'Ninguna solicitud coincide con estos filtros.' : 'No tienes solicitudes. Se guardan desde Editar, Eliminar o Incidencia cuando no hay un gerente disponible.' }}
+                                @if ($tarjetaActiva)
+                                    No tienes {{ $tarjetaActiva[6] }}: todo está al día.
+                                    @if ($tarjetaActiva[3] > 0)
+                                        <a href="{{ route('almacenista.solicitudes.index', array_filter(['tipo' => $tarjetaActiva[5]['tipo'] ?? null])) }}#listaSolicitudes" class="btn-text">Ver las {{ $tarjetaActiva[3] }} que ya se resolvieron</a>
+                                    @endif
+                                @else
+                                    {{ $hayFiltros ? 'Ninguna solicitud coincide con estos filtros.' : 'No tienes solicitudes. Se guardan desde Editar, Eliminar o Incidencia cuando no hay un gerente disponible.' }}
+                                @endif
                             </td>
                         </tr>
                     @endforelse

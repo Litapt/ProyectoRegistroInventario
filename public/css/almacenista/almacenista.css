@@ -104,5 +104,10 @@
   font-weight: 600;
 }
 
+/* Tarjetas que filtran la lista: se marca la elegida */
+.tarjeta-filtro { transition: border-color .15s, background-color .15s; }
+.tarjeta-filtro:hover { border-color: var(--c-primary); }
+.tarjeta-filtro.is-active { border-color: var(--c-primary); background: var(--c-primary-soft); }
+
 /* El aviso "Edición pendiente" ocupa los dos lugares de Editar y Eliminar */
 .opciones-pieza-completo { grid-column: 1 / -1; }
