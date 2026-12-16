@@ -32,13 +32,6 @@
 
                 <div>
                     <h2 class="modal-app-title m-0" id="cancelarVentaTitulo">{{ $comoSolicitud ? 'Solicitar cancelación de' : 'Cancelar venta' }} <span id="cancelarFolio"></span></h2>
-                    <p class="panel-text fs-6 m-0 mt-2">
-                        @if ($comoSolicitud)
-                            La solicitud llega a un gerente o administrador. Si la acepta, las piezas regresan al inventario y la venta queda «Cancelada».
-                        @else
-                            Las piezas regresan al inventario y la venta queda como «Cancelada». No se borra: sigue en el historial.
-                        @endif
-                    </p>
                 </div>
 
                 <div class="tarjeta-gris small text-muted" id="cancelarDetalle"></div>

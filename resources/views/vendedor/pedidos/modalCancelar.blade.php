@@ -29,7 +29,6 @@
 
                 <div>
                     <h2 class="modal-app-title m-0" id="cancelarPedidoTitulo">Cancelar pedido <span id="cancelarPedidoFolio"></span></h2>
-                    <p class="panel-text fs-6 m-0 mt-2">El almacén ya no lo surtirá y la caja no lo podrá cobrar. No se borra: queda como «Cancelado».</p>
                 </div>
 
                 <div class="tarjeta-gris small text-muted" id="cancelarPedidoDetalle"></div>

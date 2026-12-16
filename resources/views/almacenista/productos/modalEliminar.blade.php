@@ -24,7 +24,6 @@
                         <h2 class="modal-app-title m-0" id="eliminarTitulo">Eliminar producto</h2>
                     </div>
                     <p class="fs-5 fw-semibold text-dark m-0">¿Seguro que deseas eliminar <span data-eliminar-nombre></span>?</p>
-                    <p class="panel-text m-0">Sale del inventario y ya no se puede vender. Un administrador lo puede reactivar después.</p>
                     @include('almacenista.productos.tarjeta', ['producto' => null, 'idNombre' => 'eliminarNombre', 'idCodigo' => 'eliminarCodigo'])
                     <div class="notice notice-danger m-0">Antes de eliminar, deberás indicar el motivo y obtener la autorización de un gerente o administrador.</div>
                     <div class="d-flex justify-content-end gap-3 pt-3 border-top">

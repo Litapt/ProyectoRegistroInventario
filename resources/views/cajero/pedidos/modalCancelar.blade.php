@@ -28,7 +28,6 @@
 
                 <div>
                     <h2 class="modal-app-title m-0" id="cancelarPedidoTitulo">Cancelar pedido <span id="cancelarPedidoFolio"></span></h2>
-                    <p class="panel-text fs-6 m-0 mt-2">El pedido sale de «Pendientes» y pasa a «Cancelados». No se borra.</p>
                 </div>
 
                 <div class="tarjeta-gris small text-muted" id="cancelarPedidoDetalle"></div>

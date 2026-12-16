@@ -62,7 +62,6 @@
                 <div class="d-flex flex-column gap-2">
                     <div class="d-flex align-items-center justify-content-between gap-3">
                         <h3 class="panel-title m-0">Productos</h3>
-                        <span class="field-help">Los que ya estaban conservan su precio de venta</span>
                     </div>
                     <div>
                         <input type="search" id="editarBuscarProducto" maxlength="60" class="form-control input-app"
@@ -106,11 +105,7 @@
                 </div>
 
                 <div class="tarjeta-gris">
-                    <p class="fw-semibold text-dark mb-1">Autorización del gerente o administrador</p>
-                    <p class="field-help mb-2">
-                        Si está aquí, que ponga sus datos y el cambio se aplica ya. Si no, usa «Enviar solicitud»:
-                        la venta cambiará cuando la acepten en «Solicitudes» (menú lateral).
-                    </p>
+                    <p class="fw-semibold text-dark mb-2">Autorización del gerente o administrador</p>
                     <div class="row g-3">
                         <div class="col-sm-6">
                             <label for="editarCorreo" class="field-label-app">Correo</label>

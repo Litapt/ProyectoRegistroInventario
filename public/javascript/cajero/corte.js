@@ -59,7 +59,8 @@
 
     if (diferencia !== 0) {
       $('bloqueAutorizacionCorte').classList.remove('d-none');
-      $('ayudaAutorizacionCorte').textContent = 'Diferencia de ' + conSigno(diferencia)
+      // El texto de ayuda ya no se muestra (cambios del sistema): sólo si la pantalla lo trae
+      if ($('ayudaAutorizacionCorte')) $('ayudaAutorizacionCorte').textContent = 'Diferencia de ' + conSigno(diferencia)
         + ': un gerente o administrador autoriza el corte y se escribe qué pasó.';
     }
   }

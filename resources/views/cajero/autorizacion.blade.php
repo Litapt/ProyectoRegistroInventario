@@ -3,16 +3,14 @@
     descuentos, saldo pendiente, abonos, devoluciones y cancelaciones los autoriza un superior).
         @include('cajero.autorizacion', ['prefijo' => 'venta', 'reabrir' => true, 'titulo' => '...'])
     La contraseña nunca se regresa a la pantalla.
+    Sin texto de ayuda debajo del título (cambios del sistema): 'ayuda' e 'idAyuda' ya no se muestran.
 --}}
 @php
     $prefijo = $prefijo ?? 'autoriza';
     $reabrir = $reabrir ?? true;
 @endphp
 <div class="autorizacion-caja">
-    <p class="fw-semibold text-dark mb-1">{{ $titulo ?? 'Autorización del gerente o administrador' }}</p>
-    @isset($ayuda)
-        <p class="field-help m-0 mb-2" @isset($idAyuda) id="{{ $idAyuda }}" @endisset>{{ $ayuda }}</p>
-    @endisset
+    <p class="fw-semibold text-dark mb-2">{{ $titulo ?? 'Autorización del gerente o administrador' }}</p>
     <div class="row g-3">
         <div class="col-sm-6">
             <label for="{{ $prefijo }}Correo" class="field-label-app">Correo</label>

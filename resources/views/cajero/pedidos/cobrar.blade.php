@@ -60,7 +60,7 @@
                     <div class="d-flex align-items-start justify-content-between gap-3">
                         <div>
                             <h2 class="panel-title m-0">Detalles de la venta</h2>
-                            <p class="panel-text m-0 mt-1">{{ $pedido->piezas() }} {{ $pedido->piezas() === 1 ? 'pieza' : 'piezas' }} · precios de hoy</p>
+                            <p class="panel-text m-0 mt-1">{{ $pedido->piezas() }} {{ $pedido->piezas() === 1 ? 'pieza' : 'piezas' }}</p>
                         </div>
                         <span class="badge-folio">{{ $pedido->folio }}</span>
                     </div>

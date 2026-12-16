@@ -46,7 +46,8 @@
       const motivos = [];
       if (cuentas.descuento > 0) { motivos.push('tiene ' + cuentas.descuento + ' % de descuento'); }
       if (cuentas.credito && cuentas.pagaAhora < cuentas.total) { motivos.push('deja ' + dinero(cuentas.total - cuentas.pagaAhora) + ' pendiente'); }
-      $('ayudaAutorizacion').textContent = 'Esta venta ' + motivos.join(' y ') + ': no es un pago directo.';
+      // El texto de ayuda ya no se muestra (cambios del sistema): sólo si la pantalla lo trae
+      if ($('ayudaAutorizacion')) $('ayudaAutorizacion').textContent = 'Esta venta ' + motivos.join(' y ') + ': no es un pago directo.';
     }
   }
 

@@ -26,7 +26,8 @@
     $('bloqueAutorizacion').classList.toggle('d-none', !necesita() && !pedidaPorServidor);
     if (necesita()) {
       const que = form.dataset.modo === 'cotizar' ? 'Esta cotización tiene ' : (form.dataset.esVenta ? 'Esta venta tiene ' : 'Este pedido tiene ');
-      $('ayudaAutorizacion').textContent = que + descuento + ' % de descuento y tu límite es ' + maximo + ' %: lo autoriza ' + quien + '.';
+      // El texto de ayuda ya no se muestra (cambios del sistema): sólo si la pantalla lo trae
+      if ($('ayudaAutorizacion')) $('ayudaAutorizacion').textContent = que + descuento + ' % de descuento y tu límite es ' + maximo + ' %: lo autoriza ' + quien + '.';
     }
   }
 

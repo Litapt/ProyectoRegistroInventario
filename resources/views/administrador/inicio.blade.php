@@ -147,11 +147,9 @@
                     </div>
                     <div class="aviso-inventario aviso-bajo">
                         <div class="fw-semibold text-dark">{{ $bajos }} {{ $bajos === 1 ? 'producto' : 'productos' }} con stock bajo</div>
-                        <div class="small text-muted">Planea tu próxima reposición.</div>
                     </div>
                     <div class="aviso-inventario aviso-agotado">
                         <div class="fw-semibold text-dark">{{ $agotados }} {{ $agotados === 1 ? 'producto agotado' : 'productos agotados' }}</div>
-                        <div class="small text-muted">Repón las piezas más solicitadas.</div>
                     </div>
                     @if (\App\Support\Ruta::existe('alertas.index') && auth()->user()->puede('solicitudes.autorizar'))
                         <a href="{{ \App\Support\Ruta::a('alertas.index') }}" class="btn-text mt-auto">Ver todas las alertas →</a>

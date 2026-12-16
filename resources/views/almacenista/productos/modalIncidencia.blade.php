@@ -19,7 +19,6 @@
                 <section data-paso="1" class="d-flex flex-column gap-3">
                     <h2 class="modal-app-title m-0" id="incidenciaPiezaTitulo">Registrar incidencia</h2>
                     <p class="fs-5 fw-semibold text-dark m-0">¿Seguro que deseas registrar una incidencia?</p>
-                    <p class="panel-text m-0">Quedará registrada en el historial y la recibirán el gerente y el administrador.</p>
                     <div class="tarjeta-gris">
                         <div class="fw-semibold text-dark" data-pieza-nombre></div>
                         <div class="small text-muted"><span data-pieza-codigo></span> · <span data-pieza-existencia></span> en existencia</div>
