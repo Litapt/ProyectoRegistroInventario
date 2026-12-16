@@ -211,7 +211,7 @@ class Ayuda
                     'titulo' => 'Lo que necesita permiso',
                     'resumen' => 'Correo y contraseña del gerente o administrador.',
                     'pasos' => [
-                        'Descuentos que no estén autorizados, dejar saldo pendiente, abonos, devoluciones, cancelar ventas o pedidos e imprimir tus ventas del día.',
+                        'Descuentos que no estén autorizados, dejar saldo pendiente, abonos, terminar las devoluciones de los vendedores, cancelar ventas o pedidos e imprimir tus ventas del día.',
                         'El gerente o el administrador escribe su correo y su contraseña en tu pantalla.',
                     ],
                 ],

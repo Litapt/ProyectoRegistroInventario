@@ -41,14 +41,14 @@ function ventaDeCaja($test, array $cambios = []): Venta
 
 // ---------- Ventas ----------
 
-test('el cajero ve sus ventas con ticket, devolución y cancelar', function () {
+test('el cajero ve sus ventas con ticket y cancelar; ya no hace devoluciones', function () {
     $venta = ventaDeCaja($this);
     $this->get(route('cajero.pedidos.index'));   // se "come" el aviso verde
 
     $this->get(route('cajero.ventas.consultar'))
         ->assertOk()->assertSee($venta->folio)
         ->assertSee(route('cajero.ventas.ticket', $venta), false)
-        ->assertSee(route('cajero.ventas.devolucion', $venta), false)
+        ->assertDontSee('data-bs-target="#modalDevolucion"', false)   // sólo termina las del vendedor
         ->assertSee(route('cajero.ventas.cancelar', $venta), false)
         ->assertDontSee(url('/administrador') . '/', false);
 });
@@ -68,25 +68,20 @@ test('un abono necesita autorización', function () {
     expect($venta->refresh()->saldo())->toBe(1472.0);
 });
 
-test('devolución y cancelación necesitan autorización', function () {
+test('el cajero no hace devoluciones directas; la cancelación necesita autorización', function () {
     $venta = ventaDeCaja($this);
-    $devolver = [
-        'producto' => $this->balatas->idProducto, 'cantidad' => 1, 'regresaInventario' => '1',
-        'motivo' => Motivo::de(Motivo::DEVOLUCION)->value('idMotivo'),
-    ];
-
-    $this->post(route('cajero.ventas.devolucion', $venta), $devolver)->assertSessionHasErrors('devolucion');
-    $this->post(route('cajero.ventas.devolucion', $venta), $devolver + $this->autoriza)->assertSessionHasNoErrors();
-    $devolucion = Solicitud::where('tipoSolicitud', Solicitud::DEVOLUCION)->first();
-    expect($devolucion->cantidad)->toBe(1)->and($this->balatas->refresh()->existencia)->toBe(9);
-    $this->get(route('cajero.ventas.devolucion.comprobante', $devolucion))->assertOk();
+    expect(\Illuminate\Support\Facades\Route::has('cajero.ventas.devolucion'))->toBeFalse();
+    $this->post('/cajero/ventas/' . $venta->idVenta . '/devolucion', [
+        'producto' => $this->balatas->idProducto, 'cantidad' => 1, 'motivo' => Motivo::de(Motivo::DEVOLUCION)->value('idMotivo'),
+    ] + $this->autoriza)->assertNotFound();
+    expect(Solicitud::count())->toBe(0)->and($this->balatas->refresh()->existencia)->toBe(8);
 
     $otra = ventaDeCaja($this);
     $cancelar = ['motivo' => Motivo::de(Motivo::CANCELACION)->value('idMotivo')];
     $this->patch(route('cajero.ventas.cancelar', $otra), $cancelar);
     expect($otra->refresh()->estaCancelada())->toBeFalse();
     $this->patch(route('cajero.ventas.cancelar', $otra), $cancelar + $this->autoriza);
-    expect($otra->refresh()->estaCancelada())->toBeTrue()->and($this->balatas->refresh()->existencia)->toBe(9);
+    expect($otra->refresh()->estaCancelada())->toBeTrue()->and($this->balatas->refresh()->existencia)->toBe(8);
 });
 
 // ---------- Cada cajero sólo ve lo suyo ----------
@@ -115,7 +110,6 @@ test('cada cajero sólo ve y toca sus ventas y pedidos cobrados; el gerente ve t
     $this->get(route('cajero.ventas.ticket', $ajena))->assertNotFound();
     $this->post(route('cajero.ventas.abono', $ajena), ['monto' => '1', 'metodoPago' => $this->efectivo] + $this->autoriza)->assertNotFound();
     $this->patch(route('cajero.ventas.cancelar', $ajena), ['motivo' => Motivo::de(Motivo::CANCELACION)->value('idMotivo')] + $this->autoriza)->assertNotFound();
-    $this->post(route('cajero.ventas.devolucion', $ajena), [])->assertNotFound();
     expect($ajena->refresh()->estaCancelada())->toBeFalse();
 
     // El gerente ve todo

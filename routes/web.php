@@ -260,7 +260,7 @@ Route::middleware('rol:' . Trabajador::ROL_CAJERO)
             // Ventas: consultar, abonar (con autorización), devolución y cancelar (con autorización)
             Route::get('/ventas', [VentaCajero::class, 'consultar'])->name('ventas.consultar');
             Route::post('/ventas/{venta}/abono', [VentaCajero::class, 'abonar'])->name('ventas.abono');
-            Route::post('/ventas/{venta}/devolucion', [DevolucionCajero::class, 'store'])->name('ventas.devolucion');
+            // El cajero ya no hace devoluciones directas: sólo termina las que manda el vendedor (abajo)
 
             // Devoluciones que mandan los vendedores: el cajero las termina (con autorización) o las rechaza
             Route::get('/devoluciones', [DevolucionPendienteCajero::class, 'index'])->name('devoluciones.index');

@@ -88,12 +88,16 @@ test('si falta dinero, pide autorización de un superior y observaciones', funct
     $this->get(route('cajero.corte.comprobante', $turno))->assertSee('#B91C1C">$-50.00', false)->assertSee('Se dio mal un cambio');
 });
 
-test('las devoluciones en efectivo se restan de lo esperado; las ventas canceladas no cuentan', function () {
+test('las devoluciones que el cajero paga se restan de lo esperado; las ventas canceladas no cuentan', function () {
     [$primera, $segunda] = Venta::orderBy('idVenta')->get()->all();
-    $this->post(route('cajero.ventas.devolucion', $primera), $this->autoriza + [
-        'producto' => $this->balatas->idProducto, 'cantidad' => 1, 'regresaInventario' => '1',
+    // El vendedor de ese pedido manda la devolución a caja y el cajero la termina (regresa $1,160 en efectivo)
+    $vendedor = Trabajador::find(\App\Models\Pedido::where('fk_idVenta', $primera->idVenta)->value('fk_idTrabajador'));
+    $solicitud = \App\Support\SolicitudesVendedor::solicitarDevoluciones($primera, [[
+        'producto' => $this->balatas->idProducto, 'cantidad' => 1, 'regresaInventario' => true,
         'motivo' => Motivo::de(Motivo::DEVOLUCION)->value('idMotivo'),
-    ])->assertSessionHasNoErrors();
+    ]], null, $vendedor)->first();
+    $this->post(route('cajero.devoluciones.registrar', $solicitud), $this->autoriza + ['regresa' => [$solicitud->idSolicitud => '1']])
+        ->assertSessionHasNoErrors();
     $this->patch(route('cajero.ventas.cancelar', $segunda), $this->autoriza + ['motivo' => Motivo::de(Motivo::CANCELACION)->value('idMotivo')]);
 
     $esperado = \App\Support\Caja::esperado($this->turno->refresh());

@@ -10,9 +10,10 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /*
-    "Registrar devolución" desde Ventas del cajero. Las mismas reglas que el administrador
-    (App\Support\DevolucionVenta): motivo y autorización de un gerente o administrador.
-    El cajero sólo puede hacerlo en SUS ventas.
+    Comprobantes de devolución del cajero (ruta cajero.ventas.devolucion.comprobante).
+    El cajero YA NO hace devoluciones directas (cambios del sistema): sólo termina las que manda el
+    vendedor (Cajero\DevolucionPendienteController). Por eso store() ya no tiene ruta; se queda por si
+    se vuelve a necesitar.
 */
 class DevolucionController extends DevolucionesDelAdministrador
 {

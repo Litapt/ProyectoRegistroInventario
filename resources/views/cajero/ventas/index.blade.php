@@ -1,7 +1,8 @@
 {{--
     Cajero · "Ventas". Lo manda Cajero\VentaController@consultar (los mismos datos que
     Consultar ventas del administrador) y reusa sus ventanas: detalle, abono, devolución y cancelar.
-    Abonos, devoluciones y cancelaciones piden la autorización de un gerente o administrador.
+    Abonos y cancelaciones piden la autorización de un gerente o administrador. Las devoluciones no se hacen
+    aquí: el cajero sólo termina las que manda el vendedor (Pedidos → Devoluciones).
     Sólo salen las ventas que hizo ESTE cajero (por eso no hay filtro ni columna de trabajador).
     Cuatro listas separadas: Realizadas · Con saldo · Devoluciones · Canceladas.
 --}}
@@ -282,19 +283,11 @@
                                         </button>
                                     @endif
                                     @php
-                                        $paraDevolver = $puedeCancelar && !$venta->tieneSaldo() && !$venta->estaCancelada() ? $venta->datosParaDevolucion() : null;
                                         // Pasado el plazo de Configuración (30 días si no se ha cambiado) ya no se puede devolver ni cancelar
                                         $enPlazo = $venta->dentroDelPlazo();
                                         $fueraDePlazo = 'Pasaron más de ' . \App\Models\Venta::diasParaDevolver() . ' días desde la venta';
                                     @endphp
-                                    @if ($paraDevolver && count($paraDevolver['renglones']) > 0)
-                                        <button type="button" class="btn-app btn-app-soft btn-app-sm" @disabled(!$enPlazo) @unless ($enPlazo) title="{{ $fueraDePlazo }}" @endunless
-                                                data-bs-toggle="modal" data-bs-target="#modalDevolucion"
-                                                data-url="{{ \App\Support\Ruta::a('ventas.devolucion', $venta) }}"
-                                                data-devolucion="{{ json_encode($paraDevolver) }}">
-                                            Devolución
-                                        </button>
-                                    @endif
+                                    {{-- El cajero no hace devoluciones: sólo termina las que manda el vendedor (Pedidos → Devoluciones) --}}
                                     @if ($puedeEditar && !$venta->estaCancelada() && !$venta->solicitudPendiente && $venta->devoluciones->isEmpty())
                                         <button type="button" class="btn-app btn-app-outline btn-app-sm"
                                                 data-bs-toggle="modal" data-bs-target="#modalEditarVenta"
@@ -340,7 +333,6 @@
     @include('administrador.ventas.modalDetalleVenta')
     @include('administrador.ventas.modalAbono', ['abonoConAutorizacion' => true])
     @include('administrador.ventas.modalCancelarVenta')
-    @include('administrador.ventas.modalDevolucion')
 @endpush
 
 @push('scripts')
