@@ -67,20 +67,40 @@ test('si no alcanzan las piezas no se entrega', function () {
     expect($this->pedido->refresh()->estadoPedido)->toBe(Pedido::PENDIENTE);
 });
 
-test('puede cancelarlo con su motivo mientras sigue en almacén', function () {
+test('puede cancelarlo con su motivo y SIEMPRE con autorización mientras sigue en almacén', function () {
     $motivo = Motivo::de(Motivo::CANCELACION)->first();
+    $gerente = Trabajador::factory()->conRol(Trabajador::ROL_GERENTE)->create(['correoElectronico' => 'gerente@prueba.mx']);
+    $autoriza = ['correo_autoriza' => 'gerente@prueba.mx', 'contrasena_autoriza' => 'password'];
+
+    // La ventana pide el correo y la contraseña de un gerente o administrador (parte 41)
+    $this->get(route('almacenista.pedidos.index'))->assertSee('id="cancelarPedidoCorreo"', false)->assertSee('name="contrasena_autoriza"', false);
 
     $this->patch(route('almacenista.pedidos.cancelar', $this->pedido), [])->assertSessionHasErrors('cancelar');
+
+    // Sin autorización no se cancela (y la contraseña no regresa a la pantalla)
     $this->patch(route('almacenista.pedidos.cancelar', $this->pedido), ['motivo' => $motivo->idMotivo, 'comentario' => 'No hay piezas'])
+        ->assertSessionHasErrors('cancelar')->assertSessionHas('modalCancelarPedido', $this->pedido->idPedido);
+    $this->patch(route('almacenista.pedidos.cancelar', $this->pedido), ['motivo' => $motivo->idMotivo, 'correo_autoriza' => 'gerente@prueba.mx', 'contrasena_autoriza' => 'mala'])
+        ->assertSessionHasErrors('cancelar')->assertSessionMissing('_old_input.contrasena_autoriza');
+    expect($this->pedido->refresh()->estadoPedido)->toBe(Pedido::PENDIENTE);
+
+    // Un almacenista no se puede autorizar a sí mismo
+    $this->patch(route('almacenista.pedidos.cancelar', $this->pedido), ['motivo' => $motivo->idMotivo,
+        'correo_autoriza' => $this->almacenista->correoElectronico, 'contrasena_autoriza' => 'password'])->assertSessionHasErrors('cancelar');
+    expect($this->pedido->refresh()->estadoPedido)->toBe(Pedido::PENDIENTE);
+
+    // Con la autorización del gerente, sí; queda anotado quién autorizó
+    $this->patch(route('almacenista.pedidos.cancelar', $this->pedido), ['motivo' => $motivo->idMotivo, 'comentario' => 'No hay piezas'] + $autoriza)
         ->assertSessionHas('alerta', fn ($a) => $a[0] === 'success');
 
-    expect($this->pedido->refresh()->estadoPedido)->toBe(Pedido::CANCELADO);
+    expect($this->pedido->refresh()->estadoPedido)->toBe(Pedido::CANCELADO)
+        ->and(Bitacora::where('accion', 'CANCELAR')->where('idRegistro', $this->pedido->idPedido)->value('fk_idTrabajadorAutoriza'))->toBe($gerente->idTrabajador);
     $this->get(route('almacenista.pedidos.index', ['ver' => 'cancelados']))->assertSee($this->pedido->folio)->assertSee('No hay piezas');
 
     // Ya entregado a caja, lo cancela la caja
     $otro = RegistroVenta::guardarPedido(['cliente' => null, 'pedidos' => [$this->balatas->idProducto => 1], 'descuento' => 0, 'totalEsperado' => null], $this->vendedor);
     $this->patch(route('almacenista.pedidos.surtir', $otro));
-    $this->patch(route('almacenista.pedidos.cancelar', $otro), ['motivo' => $motivo->idMotivo])->assertSessionHas('alerta', fn ($a) => $a[0] === 'warning');
+    $this->patch(route('almacenista.pedidos.cancelar', $otro), ['motivo' => $motivo->idMotivo] + $autoriza)->assertSessionHas('alerta', fn ($a) => $a[0] === 'warning');
     expect($otro->refresh()->estadoPedido)->toBe(Pedido::SURTIDO);
 });
 

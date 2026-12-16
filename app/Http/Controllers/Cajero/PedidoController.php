@@ -248,10 +248,10 @@ class PedidoController extends Controller
                 'comentario.max' => 'El comentario puede tener hasta 300 caracteres.',
             ])->validate();
 
-            Caja::autorizarSiHaceFalta($request, true, 'cancelar', 'Cancelar un pedido');
+            $autorizo = Caja::autorizarSiHaceFalta($request, true, 'cancelar', 'Cancelar un pedido');
 
             $motivo = Motivo::find($datos['motivo'])->nombre;
-            $pedido = RegistroVenta::cancelarPedido($pedido, $motivo, $datos['comentario'] ?? null, $request->user());
+            $pedido = RegistroVenta::cancelarPedido($pedido, $motivo, $datos['comentario'] ?? null, $request->user(), $autorizo);
         } catch (ValidationException $e) {
             return $volver->withErrors(['cancelar' => collect($e->errors())->flatten()->unique()->values()->all()])
                 ->withInput($request->except('contrasena_autoriza'))->with('modalCancelarPedido', $pedido->idPedido);

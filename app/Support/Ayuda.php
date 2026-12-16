@@ -305,7 +305,7 @@ class Ayuda
                     'pasos' => [
                         'En «Pedidos» están los que mandaron los vendedores; el más viejo va arriba.',
                         '«Ver detalles del pedido» dice qué piezas juntar, cuántas hay y en qué zona, anaquel y rack están.',
-                        'Cuando las tengas, presiona «Entregar a caja». Si no alcanzan, avisa al vendedor o cancela el pedido con su motivo.',
+                        'Cuando las tengas, presiona «Entregar a caja». Si no alcanzan, avisa al vendedor o cancela el pedido con su motivo y la autorización de un gerente o administrador (su correo y contraseña).',
                     ],
                 ],
                 [

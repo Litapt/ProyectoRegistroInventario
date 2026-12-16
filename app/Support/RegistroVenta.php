@@ -447,9 +447,9 @@ class RegistroVenta
     }
 
     /* Cancela un pedido que no se ha cobrado (no movió inventario ni dinero: no pide autorización) */
-    public static function cancelarPedido(Pedido $pedido, string $motivo, ?string $comentario, Trabajador $quien): Pedido
+    public static function cancelarPedido(Pedido $pedido, string $motivo, ?string $comentario, Trabajador $quien, ?Trabajador $autorizo = null): Pedido
     {
-        return DB::transaction(function () use ($pedido, $motivo, $comentario, $quien) {
+        return DB::transaction(function () use ($pedido, $motivo, $comentario, $quien, $autorizo) {
             $pedido = Pedido::whereKey($pedido->idPedido)->where('tipoPedido', Pedido::PEDIDO)->lockForUpdate()->firstOrFail();
             if (!in_array($pedido->estadoPedido, Pedido::ABIERTOS, true)) {
                 throw ValidationException::withMessages(['cancelar' => "El pedido {$pedido->folio} ya "
@@ -463,7 +463,7 @@ class RegistroVenta
 
             Bitacora::registrar('CANCELAR', 'pedidos', $pedido->idPedido, [
                 'folio' => $pedido->folio, 'motivo' => $motivo, 'comentario' => $comentario, 'cancelo' => $quien->idTrabajador,
-            ]);
+            ], $autorizo);   // quién lo autorizó (almacenista y cajero lo necesitan)
 
             return $pedido;
         });

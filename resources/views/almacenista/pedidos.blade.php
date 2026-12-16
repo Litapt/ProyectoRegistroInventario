@@ -210,7 +210,7 @@
 
 @push('modales')
     @include('almacenista.modalSurtirPedido')
-    @include('vendedor.pedidos.modalCancelar', ['rutaCancelar' => 'almacenista.pedidos.cancelar'])
+    @include('vendedor.pedidos.modalCancelar', ['rutaCancelar' => 'almacenista.pedidos.cancelar', 'conAutorizacion' => true])
 @endpush
 
 @push('scripts')

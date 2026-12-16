@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Motivo;
 use App\Models\Pedido;
 use App\Models\Trabajador;
+use App\Support\Caja;
 use App\Support\RegistroVenta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -127,11 +128,15 @@ class PedidoController extends Controller
                 'comentario.max' => 'El comentario puede tener hasta 300 caracteres.',
             ])->validate();
 
-            $pedido = RegistroVenta::cancelarPedido($pedido, Motivo::find($datos['motivo'])->nombre, $datos['comentario'] ?? null, $request->user());
+            // Cambios del sistema, parte 41: el almacenista SIEMPRE necesita la autorización
+            // de un gerente o administrador (correo y contraseña) para cancelar un pedido
+            $autorizo = Caja::autorizarSiHaceFalta($request, true, 'cancelar', 'Cancelar un pedido');
+
+            $pedido = RegistroVenta::cancelarPedido($pedido, Motivo::find($datos['motivo'])->nombre, $datos['comentario'] ?? null, $request->user(), $autorizo);
         } catch (ValidationException $e) {
             return redirect()->route('almacenista.pedidos.index')
                 ->withErrors(['cancelar' => collect($e->errors())->flatten()->unique()->values()->all()])
-                ->withInput()->with('modalCancelarPedido', $pedido->idPedido);
+                ->withInput($request->except('contrasena_autoriza'))->with('modalCancelarPedido', $pedido->idPedido);
         }
 
         return redirect()->route('almacenista.pedidos.index')->with('alerta', ['success', "Pedido {$pedido->folio} cancelado."]);

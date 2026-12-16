@@ -1,7 +1,9 @@
 {{--
     Ventana "Cancelar pedido" del vendedor (sólo SUS pedidos que siguen en almacén) y del almacenista
-    (@include(..., ['rutaCancelar' => 'almacenista.pedidos.cancelar'])).
-    No movieron dinero ni inventario, así que sólo se pide el motivo.
+    (@include(..., ['rutaCancelar' => 'almacenista.pedidos.cancelar', 'conAutorizacion' => true])).
+    El vendedor sólo pone el motivo. El almacenista, además, la autorización de un gerente o
+    administrador (cambios del sistema, parte 41).
+    La contraseña nunca se regresa a la pantalla.
     Si algo falla, se vuelve a abrir sola con lo que se había escrito.
 --}}
 @php
@@ -55,6 +57,10 @@
                     <textarea id="cancelarPedidoComentario" name="comentario" rows="2" maxlength="300" class="form-control input-app"
                               placeholder="Ej. el cliente ya no regresó">{{ $reabrir ? old('comentario') : '' }}</textarea>
                 </div>
+
+                @if ($conAutorizacion ?? false)
+                    @include('cajero.autorizacion', ['prefijo' => 'cancelarPedido', 'reabrir' => $reabrir])
+                @endif
             </div>
 
             <div class="modal-footer justify-content-end gap-3">
