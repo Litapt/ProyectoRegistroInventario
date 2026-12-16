@@ -110,6 +110,8 @@ class SolicitudVentaController extends Controller
 
         return view('administrador.ventas.solicitudes', [
             'solicitudes' => $solicitudes,
+            // Acceso a las solicitudes de productos (cambios del sistema, parte 42)
+            'pendientesProductos' => Solicitud::whereIn('tipoSolicitud', Solicitud::DE_INVENTARIO)->pendientes()->count(),
             'verResueltas' => $verResueltas,
             'tipo' => $tipo,
             'soloDevoluciones' => $soloDevoluciones,

@@ -79,7 +79,7 @@ class Ayuda
                     'titulo' => 'Autorizar lo que te piden',
                     'resumen' => 'Solicitudes de ventas, de inventario e incidencias.',
                     'pasos' => [
-                        '«Solicitudes» (menú lateral): cancelaciones y ediciones de ventas que piden otros trabajadores. Las devoluciones que piden los vendedores las termina el cajero en caja (con tu autorización).',
+                        '«Solicitudes» (menú lateral): cancelaciones y ediciones de ventas que piden otros trabajadores; arriba, «Productos» muestra las ediciones y eliminaciones de productos que guardó el almacenista. Las devoluciones que piden los vendedores las termina el cajero en caja (con tu autorización).',
                         'Productos → Solicitudes: ediciones y eliminaciones de productos que guardó el almacenista.',
                         'Alertas → Incidencias: piezas dañadas o con problemas. Al resolver decides cuántas dar de baja.',
                         'Si estás junto a alguien, también puedes autorizar en su pantalla con tu correo y contraseña.',

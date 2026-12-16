@@ -7,6 +7,8 @@
     Aceptar = se hace lo que se pidió. Rechazar = la venta no cambia (y quien la pidió ve la respuesta).
     Filtros (cambios del sistema, parte 39): folio de la solicitud, quién la hizo y estado.
     Con un estado elegido se busca entre pendientes y resueltas a la vez.
+    Arriba: «Ventas | Productos» (parte 42). «Productos» abre las solicitudes de cambios en productos
+    (administrador/productos/solicitudes) sin salir de «Solicitudes».
     Todo lo manda Administrador\SolicitudVentaController@index.
 --}}
 @extends('layouts.panel')
@@ -35,6 +37,12 @@
     <div class="mb-3">
         <h1 class="page-heading m-0">Solicitudes</h1>
     </div>
+
+    {{-- Ventas | Productos: las dos clases de solicitudes desde el mismo lugar (cambios del sistema, parte 42) --}}
+    <nav class="vista-ventas mb-3" aria-label="Clase de solicitudes" id="claseSolicitudes">
+        <a href="{{ \App\Support\Ruta::a('ventas.solicitudes') }}" class="vista-ventas-opcion is-active">Ventas</a>
+        <a href="{{ \App\Support\Ruta::a('productos.solicitudes', ['desde' => 'solicitudes']) }}" class="vista-ventas-opcion">Productos{{ $pendientesProductos > 0 ? ' (' . $pendientesProductos . ')' : '' }}</a>
+    </nav>
 
     <section class="panel mb-4">
         <form method="get" action="{{ \App\Support\Ruta::a('ventas.solicitudes') }}" class="panel-body d-flex flex-column gap-3" id="filtrosSolicitudes">

@@ -208,3 +208,29 @@ test('las tarjetas de Consultar solicitudes filtran la lista, se marcan y avisan
         ->assertDontSee($solicitud->folio)->assertSee('No tienes eliminaciones pendientes: todo está al día.')
         ->assertSee('Ver todas mis solicitudes');
 });
+
+test('desde «Solicitudes» (menú lateral) también se llega a las solicitudes de productos', function () {
+    // Cambios del sistema, parte 42
+    $this->put(route('almacenista.productos.update', $this->pieza), edicionDeBalatas($this->pieza, ['accion' => 'solicitud']));
+    $edicion = Solicitud::firstWhere('tipoSolicitud', Solicitud::EDITAR_PRODUCTO);
+    $admin = Trabajador::factory()->administrador()->create();
+    $this->actingAs($admin);
+
+    $desde = route('administrador.productos.solicitudes', ['desde' => 'solicitudes']);
+    // En «Solicitudes» está «Ventas | Productos (1)», y el menú lateral ya cuenta la de productos
+    $this->get(route('administrador.ventas.solicitudes'))->assertOk()
+        ->assertSee('id="claseSolicitudes"', false)->assertSee(e($desde), false)->assertSee('Productos (1)')
+        ->assertSee('<span class="sidebar-contador">1</span>', false);
+
+    // Ahí se ven las mismas solicitudes que en Productos → Solicitudes, dentro de «Solicitudes»
+    $this->get($desde)->assertOk()->assertSee($edicion->folio)
+        ->assertSee('<h1 class="page-heading m-0">Solicitudes</h1>', false)
+        ->assertSee('name="desde" value="solicitudes"', false)
+        ->assertDontSee('← Volver a Productos');
+
+    // Entrando desde Productos sigue como antes
+    $this->get(route('administrador.productos.solicitudes'))->assertSee('← Volver a Productos')->assertDontSee('id="claseSolicitudes"', false);
+
+    // El gerente también
+    $this->actingAs($this->gerente)->get(route('gerente.ventas.solicitudes'))->assertSee(e(route('gerente.productos.solicitudes', ['desde' => 'solicitudes'])), false);
+});

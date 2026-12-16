@@ -3,11 +3,13 @@
     Lo manda Administrador\SolicitudInventarioController@index.
     Ediciones y eliminaciones de productos que el almacenista guardó sin autorización en el momento.
     Aceptar = se hace (tú quedas como quien autorizó). Rechazar = el producto no cambia.
+    Con ?desde=solicitudes (parte 42) se abre como parte del menú «Solicitudes»: arriba «Ventas | Productos»,
+    el menú lateral marca «Solicitudes» y «Volver» regresa ahí. El "desde" se conserva en filtros y pestañas.
 --}}
 @extends('layouts.panel')
 
 @section('titulo', 'Solicitudes de inventario')
-@section('menu', 'productos')
+@section('menu', request()->query('desde') === 'solicitudes' ? 'solicitudes' : 'productos')
 
 @push('estilos')
     <link rel="stylesheet" href="{{ asset('css/administrador/ventas.css') }}">
@@ -16,7 +18,8 @@
 
 @section('pagina')
     @php
-        $ruta = fn (array $extra = []) => \App\Support\Ruta::a('productos.solicitudes', array_filter($extra + ['ver' => $verResueltas ? 'resueltas' : null, 'tipo' => $tipo ?: null, 'trabajador' => $solicitante ?: null]));
+        $desdeSolicitudes = request()->query('desde') === 'solicitudes';
+        $ruta = fn (array $extra = []) => \App\Support\Ruta::a('productos.solicitudes', array_filter($extra + ['ver' => $verResueltas ? 'resueltas' : null, 'tipo' => $tipo ?: null, 'trabajador' => $solicitante ?: null, 'desde' => $desdeSolicitudes ? 'solicitudes' : null]));
         $tipos = ['' => 'Todas (' . $totales['pendientes'] . ')', \App\Models\Solicitud::EDITAR_PRODUCTO => 'Ediciones (' . $totales['ediciones'] . ')', \App\Models\Solicitud::ELIMINAR_PRODUCTO => 'Eliminaciones (' . $totales['eliminaciones'] . ')'];
         $insignias = [
             \App\Models\Solicitud::PENDIENTE => ['badge-warning', 'Pendiente'],
@@ -25,10 +28,20 @@
         ];
     @endphp
 
-    <a href="{{ \App\Support\Ruta::a('productos.index') }}" class="btn-text d-inline-block mb-2">← Volver a Productos</a>
-    <div class="mb-4">
-        <h1 class="page-heading m-0">Solicitudes de inventario</h1>
-    </div>
+    @if ($desdeSolicitudes)
+        <div class="mb-3">
+            <h1 class="page-heading m-0">Solicitudes</h1>
+        </div>
+        <nav class="vista-ventas mb-3" aria-label="Clase de solicitudes" id="claseSolicitudes">
+            <a href="{{ \App\Support\Ruta::a('ventas.solicitudes') }}" class="vista-ventas-opcion">Ventas</a>
+            <a href="{{ \App\Support\Ruta::a('productos.solicitudes', ['desde' => 'solicitudes']) }}" class="vista-ventas-opcion is-active">Productos{{ $totales['pendientes'] > 0 ? ' (' . $totales['pendientes'] . ')' : '' }}</a>
+        </nav>
+    @else
+        <a href="{{ \App\Support\Ruta::a('productos.index') }}" class="btn-text d-inline-block mb-2">← Volver a Productos</a>
+        <div class="mb-4">
+            <h1 class="page-heading m-0">Solicitudes de inventario</h1>
+        </div>
+    @endif
 
     <section class="panel">
         <div class="panel-body d-flex flex-column gap-3">
@@ -41,6 +54,7 @@
                 <form method="get" action="{{ \App\Support\Ruta::a('productos.solicitudes') }}" class="d-flex flex-wrap align-items-end gap-2">
                     @if ($verResueltas) <input type="hidden" name="ver" value="resueltas"> @endif
                     @if ($tipo) <input type="hidden" name="tipo" value="{{ $tipo }}"> @endif
+                    @if ($desdeSolicitudes) <input type="hidden" name="desde" value="solicitudes"> @endif
                     <div>
                         <label for="filtroTrabajador" class="field-label-app">Solicitado por</label>
                         <select id="filtroTrabajador" name="trabajador" class="form-select input-app" onchange="this.form.submit()">

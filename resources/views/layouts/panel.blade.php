@@ -46,7 +46,8 @@
                 + \App\Models\Solicitud::where('tipoSolicitud', 'INCIDENCIA')->whereIn('estado', ['PENDIENTE', 'EN_REVISION'])->count()
             : 0;
         $pendientesSolicitudes = $trabajador->puede('solicitudes.autorizar') && $rutaDe('ventas.solicitudes')
-            ? \App\Models\Solicitud::pendientes()->whereIn('tipoSolicitud', \App\Models\Solicitud::QUE_DECIDE_UN_SUPERIOR)->count()
+            // Ventas + productos (parte 42: las de productos también se ven desde «Solicitudes»)
+            ? \App\Models\Solicitud::pendientes()->whereIn('tipoSolicitud', array_merge(\App\Models\Solicitud::QUE_DECIDE_UN_SUPERIOR, \App\Models\Solicitud::DE_INVENTARIO))->count()
             : 0;
     @endphp
 
