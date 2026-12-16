@@ -72,7 +72,8 @@
       $('detalleDescuento').textContent = v.descuento || '';
       $('detalleIva').textContent = v.iva;
       $('detalleTotal').textContent = v.total;
-      $('detalleImprimir').href = boton.dataset.ticket;
+      // En la pantalla del cajero no hay botón de imprimir (sólo consulta)
+      if ($('detalleImprimir')) $('detalleImprimir').href = boton.dataset.ticket;
     });
   }
 

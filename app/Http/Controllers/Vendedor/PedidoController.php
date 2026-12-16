@@ -31,7 +31,7 @@ use Illuminate\View\View;
 */
 class PedidoController extends Controller
 {
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
         return $this->formulario($request, null);
     }
@@ -39,6 +39,8 @@ class PedidoController extends Controller
     public function store(Request $request): RedirectResponse
     {
         [$datos, $autorizo] = $this->datos($request);
+        // Una cotización con faltantes no se manda a caja (cambios del sistema, parte 39)
+        RegistroVenta::revisarCotizacion($datos['cotizacion'] ?? null);
         $pedido = RegistroVenta::guardarPedido($datos, $request->user());
         $this->anotarAutorizacion($pedido, $autorizo, $datos['descuento']);
 
@@ -118,7 +120,7 @@ class PedidoController extends Controller
 
     // ---------- Ayudantes ----------
 
-    private function formulario(Request $request, ?Pedido $pedido): View
+    private function formulario(Request $request, ?Pedido $pedido): View|RedirectResponse
     {
         $pedido?->load(['detalles', 'cliente']);
         $productos = old('productos');
@@ -131,6 +133,11 @@ class PedidoController extends Controller
         if ($idCotizacion) {
             $cotizacion = Pedido::with('detalles')->where('tipoPedido', Pedido::COTIZACION)->where('estadoPedido', Pedido::PENDIENTE)
                 ->where('fk_idTrabajador', $request->user()->idTrabajador)->find((int) $idCotizacion);
+            // Si a la cotización le faltan existencias, no se puede hacer el pedido (cambios del sistema, parte 39)
+            if ($cotizacion && $cotizacion->faltantes()->isNotEmpty()) {
+                return redirect()->route('vendedor.ventas.cotizaciones')
+                    ->with('alerta', ['danger', RegistroVenta::mensajeFaltantes($cotizacion)]);
+            }
             if ($cotizacion && $productos === null) {
                 $productos = $cotizacion->detalles->map(fn ($d) => ['id' => $d->fk_idProducto, 'cantidad' => $d->cantidad])->all();
                 $idCliente = $cotizacion->fk_idCliente;

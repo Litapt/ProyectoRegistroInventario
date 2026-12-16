@@ -34,7 +34,7 @@ class VentaController extends Controller
     protected const VISTA_COTIZAR = 'administrador.ventas.cotizar';
 
     /* Pestaña "Registrar venta" */
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $ventaRegistrada = session('ventaRegistrada') ? Venta::with('pagos')->find(session('ventaRegistrada')) : null;
         $cotizacionGuardada = session('cotizacionGuardada') ? Pedido::with('cliente')->find(session('cotizacionGuardada')) : null;
@@ -48,6 +48,11 @@ class VentaController extends Controller
         if ($idCotizacion) {
             $cotizacion = Pedido::with('detalles')->where('tipoPedido', Pedido::COTIZACION)
                 ->where('estadoPedido', Pedido::PENDIENTE)->find((int) $idCotizacion);
+            // Si a la cotización le faltan existencias, no se puede cobrar (cambios del sistema, parte 39)
+            if ($cotizacion && $cotizacion->faltantes()->isNotEmpty()) {
+                return redirect()->to(\App\Support\Ruta::a('ventas.cotizaciones'))
+                    ->with('alerta', ['danger', RegistroVenta::mensajeFaltantes($cotizacion)]);
+            }
             if ($cotizacion && !old('productos')) {
                 $productos = $cotizacion->detalles->map(fn ($d) => ['id' => $d->fk_idProducto, 'cantidad' => $d->cantidad])->all();
                 $idCliente = $cotizacion->fk_idCliente;
@@ -232,7 +237,7 @@ class VentaController extends Controller
         $soloDe = $this->soloDe($request);
         $suyas = fn ($q) => $q->where('tipoPedido', Pedido::COTIZACION)->when($soloDe, fn ($w) => $w->where('fk_idTrabajador', $soloDe));
 
-        $cotizaciones = Pedido::with(['cliente', 'trabajador', 'venta'])
+        $cotizaciones = Pedido::with(['cliente', 'trabajador', 'venta', 'detalles.producto'])
             ->where($suyas)
             ->where('estadoPedido', $verCobradas ? Pedido::CONVERTIDA : Pedido::PENDIENTE)
             ->when($buscar !== '', fn ($q) => $q->where(fn ($q) => $q

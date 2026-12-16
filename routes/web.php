@@ -241,8 +241,8 @@ Route::middleware('rol:' . Trabajador::ROL_GERENTE)
     Pantallas con barra superior (sin menú lateral). Ya NO vende directo ni cotiza (cambios del
     sistema, parte cinco): sólo cobra los pedidos de los vendedores. Para cobrar
     primero abre su turno de caja (middleware "turno"). Sólo hace pagos directos:
-    descuentos, saldo pendiente, abonos, devoluciones y cancelaciones los autoriza un gerente
-    o administrador. Algunas rutas se llaman igual que las del administrador (cajero.ventas.abono...)
+    descuentos, saldo pendiente, abonos, devoluciones y cancelaciones de pedidos los autoriza un gerente
+    o administrador. Sus ventas sólo las CONSULTA (parte 39): no las cancela ni imprime sus tickets ahí. Algunas rutas se llaman igual que las del administrador (cajero.ventas.abono...)
     para reusar sus ventanas (App\Support\Ruta).
 */
 Route::middleware('rol:' . Trabajador::ROL_CAJERO)
@@ -257,8 +257,9 @@ Route::middleware('rol:' . Trabajador::ROL_CAJERO)
             Route::get('/corte', [CorteCajero::class, 'index'])->name('corte.index');
             Route::post('/corte', [CorteCajero::class, 'store'])->name('corte.store');
 
-            // Ventas: consultar, abonar (con autorización), devolución y cancelar (con autorización)
+            // Ventas: SÓLO consultar (cambios del sistema, parte 39: ahí no imprime tickets, no abona ni cancela)
             Route::get('/ventas', [VentaCajero::class, 'consultar'])->name('ventas.consultar');
+            // Abonar (con autorización): desde Pedidos → Cobrados, en los que quedaron debiendo
             Route::post('/ventas/{venta}/abono', [VentaCajero::class, 'abonar'])->name('ventas.abono');
             // El cajero ya no hace devoluciones directas: sólo termina las que manda el vendedor (abajo)
 
@@ -266,7 +267,6 @@ Route::middleware('rol:' . Trabajador::ROL_CAJERO)
             Route::get('/devoluciones', [DevolucionPendienteCajero::class, 'index'])->name('devoluciones.index');
             Route::post('/devoluciones/{solicitud}/registrar', [DevolucionPendienteCajero::class, 'registrar'])->name('devoluciones.registrar');
             Route::post('/devoluciones/{solicitud}/rechazar', [DevolucionPendienteCajero::class, 'rechazar'])->name('devoluciones.rechazar');
-            Route::patch('/ventas/{venta}/cancelar', [VentaCajero::class, 'cancelar'])->name('ventas.cancelar');
 
             // Pedidos que arman los vendedores: ver, editar antes de cobrar, cobrar o cancelar
             Route::get('/pedidos', [PedidoCajero::class, 'index'])->name('pedidos.index');
@@ -280,9 +280,6 @@ Route::middleware('rol:' . Trabajador::ROL_CAJERO)
             Route::get('/buscar-productos', [PedidoCajero::class, 'buscarProductos'])->name('buscarProductos');
             Route::post('/clientes', [ClienteCajero::class, 'store'])->name('clientes.store');
         });
-
-        // Imprimir mis ventas del día (con autorización; no necesita turno abierto)
-        Route::post('/ventas/del-dia', [VentaCajero::class, 'ventasDelDia'])->name('ventas.delDia');
 
         // Consultar productos (sólo ver; la ventana lo pide sin salir de la pantalla)
         Route::get('/productos', [ProductoCajero::class, 'consultar'])->name('productos.consultar');

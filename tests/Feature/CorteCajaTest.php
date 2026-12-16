@@ -98,7 +98,11 @@ test('las devoluciones que el cajero paga se restan de lo esperado; las ventas c
     ]], null, $vendedor)->first();
     $this->post(route('cajero.devoluciones.registrar', $solicitud), $this->autoriza + ['regresa' => [$solicitud->idSolicitud => '1']])
         ->assertSessionHasNoErrors();
-    $this->patch(route('cajero.ventas.cancelar', $segunda), $this->autoriza + ['motivo' => Motivo::de(Motivo::CANCELACION)->value('idMotivo')]);
+    // La cancela un administrador (el cajero ya no cancela ventas: parte 39)
+    $this->actingAs(Trabajador::factory()->conRol(Trabajador::ROL_ADMINISTRADOR)->create())
+        ->patch(route('administrador.ventas.cancelar', $segunda), $this->autoriza + ['motivo' => Motivo::de(Motivo::CANCELACION)->value('idMotivo')])
+        ->assertSessionHasNoErrors();
+    expect($segunda->refresh()->estaCancelada())->toBeTrue();
 
     $esperado = \App\Support\Caja::esperado($this->turno->refresh());
     expect($esperado['efectivo'])->toBe(1000.0)   // 1000 + 1160 − 1160 de la devolución

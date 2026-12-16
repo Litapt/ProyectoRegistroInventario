@@ -124,7 +124,7 @@ class Ayuda
             ],
             'preguntas' => [
                 ['pregunta' => '¿Puedo borrar un producto o un usuario?', 'respuesta' => 'No se borran: se desactivan. Así no se pierde el historial de ventas y movimientos, y se pueden volver a activar.'],
-                ['pregunta' => '¿Cómo hago una cotización?', 'respuesta' => 'En Ventas → «Cotizar». Ahí no hay límite de existencias: puedes cotizar más piezas de las que hay y productos agotados. «Mostrar cotización» sólo la imprime; «Convertir a cotización» la guarda con folio.'],
+                ['pregunta' => '¿Cómo hago una cotización?', 'respuesta' => 'En Ventas → «Cotizar». Ahí no hay límite de existencias: puedes cotizar más piezas de las que hay y productos agotados. «Mostrar cotización» sólo la imprime; «Convertir a cotización» la guarda con folio. Para cobrarla, todos sus productos deben tener existencias suficientes.'],
                 ['pregunta' => '¿Hasta cuándo se puede devolver o cancelar una venta?', 'respuesta' => 'Hasta 30 días después de la venta (el administrador lo cambia en Configuración → Ventas). Pasado ese plazo, los botones «Devolución» y «Cancelar» se ven apagados y nadie puede hacerlo.'],
                 ['pregunta' => '¿Cuánto debe pagar un cliente que «paga una parte»?', 'respuesta' => 'Por lo menos el 15 % del total; el resto queda a su cuenta y lo va abonando.'],
                 ['pregunta' => '¿Dónde salen los datos para que el cliente transfiera?', 'respuesta' => 'Al elegir «Transferencia» como método de pago aparecen el banco, el titular y el número de cuenta. El administrador los escribe en Configuración → Datos de la tienda.'],
@@ -211,7 +211,7 @@ class Ayuda
                     'titulo' => 'Lo que necesita permiso',
                     'resumen' => 'Correo y contraseña del gerente o administrador.',
                     'pasos' => [
-                        'Descuentos que no estén autorizados, dejar saldo pendiente, abonos, terminar las devoluciones de los vendedores, cancelar ventas o pedidos e imprimir tus ventas del día.',
+                        'Descuentos que no estén autorizados, dejar saldo pendiente, abonos (desde «Pedidos» → «Cobrados»), terminar las devoluciones de los vendedores y cancelar pedidos.',
                         'El gerente o el administrador escribe su correo y su contraseña en tu pantalla.',
                     ],
                 ],
@@ -230,7 +230,8 @@ class Ayuda
             'preguntas' => [
                 ['pregunta' => '¿Puedo vender sin pedido o hacer cotizaciones?', 'respuesta' => 'No. Toda venta empieza con un pedido del vendedor, y las cotizaciones las hacen los vendedores, gerentes y administradores.'],
                 ['pregunta' => '¿Por qué no veo las ventas de otros cajeros?', 'respuesta' => 'Cada cajero ve sólo sus ventas y los pedidos que cobró. Los gerentes y administradores ven todo.'],
-                ['pregunta' => 'Me equivoqué en una venta, ¿qué hago?', 'respuesta' => 'Busca la venta en «Ventas» y usa devolución o cancelación: te pedirá la autorización del gerente.'],
+                ['pregunta' => '¿Qué hago en «Ventas»?', 'respuesta' => 'Sólo consultas tus ventas, su estado y sus detalles («Ver»). Desde ahí no se imprimen tickets, no se abona ni se cancela.'],
+                ['pregunta' => 'Me equivoqué en una venta, ¿qué hago?', 'respuesta' => 'Avísale al vendedor para que pida la devolución, o a un gerente o administrador para que la cancele.'],
             ],
         ];
     }
@@ -287,7 +288,7 @@ class Ayuda
                 self::CAMINO_PEDIDO,
             ],
             'preguntas' => [
-                ['pregunta' => '¿Puedo hacer cotizaciones?', 'respuesta' => 'Sí, en «Cotizar»: puedes poner más piezas de las que hay, y también productos agotados. Las guardadas están en «Cotizaciones»; el cliente puede regresar con el folio y la conviertes en pedido.'],
+                ['pregunta' => '¿Puedo hacer cotizaciones?', 'respuesta' => 'Sí, en «Cotizar»: puedes poner más piezas de las que hay, y también productos agotados. Las guardadas están en «Cotizaciones»; el cliente puede regresar con el folio y la conviertes en pedido, siempre que haya existencias suficientes de todos sus productos.'],
                 ['pregunta' => '¿Cuándo se descuenta el inventario?', 'respuesta' => 'Hasta que el cajero cobra el pedido. Mandarlo al almacén no descuenta nada.'],
             ],
         ];

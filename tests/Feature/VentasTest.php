@@ -122,6 +122,24 @@ test('registrar un cliente desde Ventas responde en JSON', function () {
         ->assertStatus(422)->assertJsonStructure(['errores']);
 });
 
+test('la ventana de registrar cliente en Ventas es igual a la de Clientes y guarda todos los datos', function () {
+    // Mismo título, mismos campos y mismo botón que la pestaña Clientes (cambios del sistema, parte 40)
+    $this->actingAs($this->admin)->get(route('administrador.ventas.index'))->assertOk()
+        ->assertSee('id="clienteRapidoTitulo">Registrar cliente</h2>', false)
+        ->assertSee('id="clienteRapidoRfc"', false)->assertSee('id="clienteRapidoDireccion"', false)->assertSee('id="clienteRapidoNotas"', false)
+        ->assertSee('id="clienteRapidoGuardar">Guardar</button>', false);
+
+    $this->actingAs($this->admin)->postJson(route('administrador.clientes.store'), [
+        'nombre' => 'Rosa Mendoza', 'telefono' => '6121112233', 'correo' => 'rosa@correo.mx',
+        'rfc' => 'MERR800101AB1', 'direccion' => 'Calle 5 #10, Centro', 'notas' => 'Paga con transferencia',
+    ])->assertCreated();
+
+    $cliente = Cliente::where('nombres', 'Rosa Mendoza')->first();
+    expect($cliente->RFC)->toBe('MERR800101AB1')
+        ->and($cliente->direccion)->toBe('Calle 5 #10, Centro')
+        ->and($cliente->notas)->toBe('Paga con transferencia');
+});
+
 // ---------- Registrar venta ----------
 
 test('registrar la venta del diseño: folio, totales, renglones, pago, inventario y movimientos', function () {

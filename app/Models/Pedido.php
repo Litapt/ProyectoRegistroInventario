@@ -77,6 +77,26 @@ class Pedido extends Model
     }
 
     /*
+        Renglones a los que NO les alcanzan las existencias (cambios del sistema, parte 39):
+        el producto ya no existe, está desactivado o pide más piezas de las que hay.
+        Una cotización con faltantes no se puede cobrar ni convertir en pedido.
+    */
+    public function faltantes(): \Illuminate\Support\Collection
+    {
+        $this->loadMissing('detalles.producto');
+
+        return $this->detalles->filter(fn ($d) => !$d->producto || !$d->producto->activo || $d->cantidad > $d->producto->existencia)->values();
+    }
+
+    /* Los faltantes en palabras: "Balatas (pide 5 pzas, hay 2 pzas), …" */
+    public function textoFaltantes(): string
+    {
+        return $this->faltantes()->map(fn ($d) => $d->producto
+            ? "{$d->producto->nombre} (pide {$d->producto->conUnidad($d->cantidad)}, hay {$d->producto->conUnidad($d->producto->activo ? $d->producto->existencia : 0)})"
+            : 'un producto que ya no existe')->implode(', ');
+    }
+
+    /*
         Quién entregó cada pedido a caja y cuándo (bitácora SURTIR), por idPedido.
         Así la caja ve que el pedido sí pasó por el almacén.
     */

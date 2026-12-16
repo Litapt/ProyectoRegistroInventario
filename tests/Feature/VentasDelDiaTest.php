@@ -84,7 +84,7 @@ test('incluye los abonos que cobró ese día y descuenta las devoluciones', func
         ->assertSee('$1,660.00');   // efectivo a entregar: 2320 + 500 − 1160
 });
 
-test('el gerente y el cajero imprimen las suyas', function () {
+test('el gerente imprime las suyas; el cajero ya no (sólo consulta sus ventas)', function () {
     $delGerente = ventaDelTrabajador($this, $this->gerente);
     $delCajero = ventaDelTrabajador($this, $this->cajero);
 
@@ -93,7 +93,8 @@ test('el gerente y el cajero imprimen las suyas', function () {
 
     $this->actingAs($this->cajero);
     $this->get(route('cajero.ventas.consultar'))->assertRedirect(route('cajero.inicio'));   // sin turno
-    $this->post(route('cajero.ventas.delDia'), $this->autoriza)->assertOk()->assertSee($delCajero->folio)->assertDontSee($delGerente->folio);
+    expect(\Illuminate\Support\Facades\Route::has('cajero.ventas.delDia'))->toBeFalse();   // parte 39
+    $this->post('/cajero/ventas/del-dia', $this->autoriza)->assertDontSee($delCajero->folio);
 });
 
 test('no se puede pedir un día que no ha llegado', function () {

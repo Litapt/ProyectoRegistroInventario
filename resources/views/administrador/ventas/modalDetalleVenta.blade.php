@@ -61,7 +61,10 @@
 
             <div class="modal-footer justify-content-end gap-3">
                 <button type="button" class="btn-app btn-app-outline" data-bs-dismiss="modal">Cerrar</button>
-                <a href="#" class="btn-app btn-app-primary" id="detalleImprimir" data-imprimir>Imprimir ticket</a>
+                {{-- El cajero sólo consulta: su pantalla «Ventas» la incluye con 'sinImprimir' (parte 39) --}}
+                @unless ($sinImprimir ?? false)
+                    <a href="#" class="btn-app btn-app-primary" id="detalleImprimir" data-imprimir>Imprimir ticket</a>
+                @endunless
             </div>
         </div>
     </div>

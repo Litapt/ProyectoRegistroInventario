@@ -2,7 +2,7 @@
 
 /*
     Pruebas automáticas del CAJERO · Ventas:
-    abonos, devoluciones y cancelaciones con autorización. Sus ventas salen de cobrar pedidos
+    sólo consulta (parte 39: sin ticket, abono ni cancelar ahí); los abonos se hacen desde Pedidos con autorización. Sus ventas salen de cobrar pedidos
     (ya no vende directo ni cotiza: cambios del sistema, parte cinco).
     php artisan test — usan una base de datos temporal; NO tocan tus datos reales.
 */
@@ -41,15 +41,19 @@ function ventaDeCaja($test, array $cambios = []): Venta
 
 // ---------- Ventas ----------
 
-test('el cajero ve sus ventas con ticket y cancelar; ya no hace devoluciones', function () {
+test('el cajero sólo consulta sus ventas: ve el detalle, sin ticket, abono ni cancelar', function () {
     $venta = ventaDeCaja($this);
     $this->get(route('cajero.pedidos.index'));   // se "come" el aviso verde
 
     $this->get(route('cajero.ventas.consultar'))
         ->assertOk()->assertSee($venta->folio)
-        ->assertSee(route('cajero.ventas.ticket', $venta), false)
-        ->assertDontSee('data-bs-target="#modalDevolucion"', false)   // sólo termina las del vendedor
-        ->assertSee(route('cajero.ventas.cancelar', $venta), false)
+        ->assertSee('data-bs-target="#modalDetalleVenta"', false)
+        ->assertDontSee(route('cajero.ventas.ticket', $venta), false)
+        ->assertDontSee('id="detalleImprimir"', false)
+        ->assertDontSee('data-bs-target="#modalDevolucion"', false)
+        ->assertDontSee('data-bs-target="#modalCancelarVenta"', false)
+        ->assertDontSee('data-bs-target="#modalAbono"', false)
+        ->assertDontSee('Imprimir mis ventas del día')
         ->assertDontSee(url('/administrador') . '/', false);
 });
 
@@ -57,7 +61,9 @@ test('un abono necesita autorización', function () {
     $venta = ventaDeCaja($this, ['cliente' => $this->cliente->idCliente, 'condicion' => 'CREDITO', 'pagoInicial' => '348', 'recibido' => '348'] + $this->autoriza);
     expect($venta->saldo())->toBe(1972.0);   // 2320 − 348 (el 15 %)
 
-    $this->get(route('cajero.ventas.consultar', ['saldo' => 1]))->assertSee(route('cajero.ventas.abono', $venta), false)->assertSee('abonoCorreo', false);
+    // En «Ventas» sólo se consulta; el botón «Abonar» está en Pedidos → Cobrados
+    $this->get(route('cajero.ventas.consultar', ['saldo' => 1]))->assertSee($venta->folio)->assertDontSee(route('cajero.ventas.abono', $venta), false);
+    $this->get(route('cajero.pedidos.index', ['ver' => 'cobrados']))->assertSee(route('cajero.ventas.abono', $venta), false)->assertSee('abonoCorreo', false);
 
     $this->post(route('cajero.ventas.abono', $venta), ['monto' => '500', 'metodoPago' => $this->efectivo])
         ->assertSessionHasErrors('abono')->assertSessionHas('modalAbono', $venta->idVenta);
@@ -68,7 +74,7 @@ test('un abono necesita autorización', function () {
     expect($venta->refresh()->saldo())->toBe(1472.0);
 });
 
-test('el cajero no hace devoluciones directas; la cancelación necesita autorización', function () {
+test('el cajero no hace devoluciones directas ni cancela ventas', function () {
     $venta = ventaDeCaja($this);
     expect(\Illuminate\Support\Facades\Route::has('cajero.ventas.devolucion'))->toBeFalse();
     $this->post('/cajero/ventas/' . $venta->idVenta . '/devolucion', [
@@ -76,12 +82,11 @@ test('el cajero no hace devoluciones directas; la cancelación necesita autoriza
     ] + $this->autoriza)->assertNotFound();
     expect(Solicitud::count())->toBe(0)->and($this->balatas->refresh()->existencia)->toBe(8);
 
-    $otra = ventaDeCaja($this);
-    $cancelar = ['motivo' => Motivo::de(Motivo::CANCELACION)->value('idMotivo')];
-    $this->patch(route('cajero.ventas.cancelar', $otra), $cancelar);
-    expect($otra->refresh()->estaCancelada())->toBeFalse();
-    $this->patch(route('cajero.ventas.cancelar', $otra), $cancelar + $this->autoriza);
-    expect($otra->refresh()->estaCancelada())->toBeTrue()->and($this->balatas->refresh()->existencia)->toBe(8);
+    // Ni con autorización: la ruta ya no existe (parte 39)
+    expect(\Illuminate\Support\Facades\Route::has('cajero.ventas.cancelar'))->toBeFalse()
+        ->and(\Illuminate\Support\Facades\Route::has('cajero.ventas.delDia'))->toBeFalse();
+    $this->patch('/cajero/ventas/' . $venta->idVenta . '/cancelar', ['motivo' => Motivo::de(Motivo::CANCELACION)->value('idMotivo')] + $this->autoriza);
+    expect($venta->refresh()->estaCancelada())->toBeFalse();
 });
 
 // ---------- Cada cajero sólo ve lo suyo ----------
@@ -109,8 +114,6 @@ test('cada cajero sólo ve y toca sus ventas y pedidos cobrados; el gerente ve t
     // La dirección de algo ajeno: "no existe"
     $this->get(route('cajero.ventas.ticket', $ajena))->assertNotFound();
     $this->post(route('cajero.ventas.abono', $ajena), ['monto' => '1', 'metodoPago' => $this->efectivo] + $this->autoriza)->assertNotFound();
-    $this->patch(route('cajero.ventas.cancelar', $ajena), ['motivo' => Motivo::de(Motivo::CANCELACION)->value('idMotivo')] + $this->autoriza)->assertNotFound();
-    expect($ajena->refresh()->estaCancelada())->toBeFalse();
 
     // El gerente ve todo
     $this->actingAs(Trabajador::where('correoElectronico', 'gerente@prueba.mx')->first());

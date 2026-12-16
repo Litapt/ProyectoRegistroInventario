@@ -80,15 +80,26 @@ class SolicitudVentaController extends Controller
     {
         $tipo = in_array($request->query('tipo'), Solicitud::DE_VENTAS, true) ? $request->query('tipo') : '';
         $soloDevoluciones = $tipo === Solicitud::DEVOLUCION;
-        $verResueltas = $request->query('ver') === 'resueltas' && !$soloDevoluciones;
-        $deEstaVista = $verResueltas ? Solicitud::DE_VENTAS : Solicitud::QUE_DECIDE_UN_SUPERIOR;
+
+        // Filtros (cambios del sistema, parte 39): folio de la solicitud, quién la hizo y estado
+        $folio = mb_strtoupper(mb_substr(trim((string) $request->query('folio', '')), 0, 30));
+        $trabajador = (int) $request->query('trabajador', 0);
+        $estado = in_array($request->query('estado'), [Solicitud::PENDIENTE, Solicitud::APROBADA, Solicitud::RECHAZADA], true)
+            ? (string) $request->query('estado') : '';
+
+        // Con un estado elegido se busca en TODAS (pendientes y resueltas); si no, como antes
+        $verResueltas = $estado !== '' ? $estado !== Solicitud::PENDIENTE : ($request->query('ver') === 'resueltas' && !$soloDevoluciones);
+        $deEstaVista = $estado !== '' ? Solicitud::DE_VENTAS : ($verResueltas ? Solicitud::DE_VENTAS : Solicitud::QUE_DECIDE_UN_SUPERIOR);
 
         $solicitudes = Solicitud::with(['venta.cliente', 'solicitante.rol', 'responsable', 'producto', 'motivoDe'])
             ->whereIn('tipoSolicitud', $tipo !== '' ? [$tipo] : $deEstaVista)
-            ->when(!$soloDevoluciones, fn ($q) => $q->when($verResueltas,
+            ->when($folio !== '', fn ($q) => $q->where('folio', 'like', '%' . str_replace(['%', '_'], ['\\%', '\\_'], $folio) . '%'))
+            ->when($trabajador > 0, fn ($q) => $q->where('fk_idTrabajadorSolicitante', $trabajador))
+            ->when($estado !== '', fn ($q) => $q->where('estado', $estado)->orderByDesc('fechaSolicitud'))
+            ->when($estado === '' && !$soloDevoluciones, fn ($q) => $q->when($verResueltas,
                 fn ($q) => $q->where('estado', '!=', Solicitud::PENDIENTE)->orderByDesc('fechaResolucion'),
                 fn ($q) => $q->where('estado', Solicitud::PENDIENTE)->orderBy('fechaSolicitud')))
-            ->when($soloDevoluciones, fn ($q) => $q->orderByDesc('fechaSolicitud'))
+            ->when($estado === '' && $soloDevoluciones, fn ($q) => $q->orderByDesc('fechaSolicitud'))
             ->orderByDesc('idSolicitud')
             ->paginate(10)->withQueryString();
 
@@ -102,6 +113,12 @@ class SolicitudVentaController extends Controller
             'verResueltas' => $verResueltas,
             'tipo' => $tipo,
             'soloDevoluciones' => $soloDevoluciones,
+            'filtros' => ['folio' => $folio, 'trabajador' => $trabajador, 'estado' => $estado],
+            'hayFiltros' => $folio !== '' || $trabajador > 0 || $estado !== '',
+            // Para la lista «Solicitado por»: sólo quienes han hecho alguna solicitud de ventas
+            'trabajadores' => \App\Models\Trabajador::whereIn('idTrabajador',
+                Solicitud::whereIn('tipoSolicitud', Solicitud::DE_VENTAS)->select('fk_idTrabajadorSolicitante'))
+                ->orderBy('nombres')->get(),
             'devolucionesEnCaja' => Solicitud::pendientes()->where('tipoSolicitud', Solicitud::DEVOLUCION)->count(),
             'pendientesPorTipo' => Solicitud::pendientes()->whereIn('tipoSolicitud', Solicitud::QUE_DECIDE_UN_SUPERIOR)
                 ->selectRaw('tipoSolicitud, COUNT(*) AS cuantas')->groupBy('tipoSolicitud')->pluck('cuantas', 'tipoSolicitud'),

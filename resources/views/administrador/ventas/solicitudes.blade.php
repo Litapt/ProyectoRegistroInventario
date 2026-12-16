@@ -5,6 +5,8 @@
       - Cancelar venta (la pide el vendedor).
     Las devoluciones que pide el vendedor se terminan en CAJA: aquí sólo se ven en "Ver resueltas".
     Aceptar = se hace lo que se pidió. Rechazar = la venta no cambia (y quien la pidió ve la respuesta).
+    Filtros (cambios del sistema, parte 39): folio de la solicitud, quién la hizo y estado.
+    Con un estado elegido se busca entre pendientes y resueltas a la vez.
     Todo lo manda Administrador\SolicitudVentaController@index.
 --}}
 @extends('layouts.panel')
@@ -20,16 +22,70 @@
     @php
         $dinero = fn ($n) => \App\Models\Producto::formatoPrecio($n);
         $nombreCliente = fn ($id) => $id ? ($clientes[$id]?->nombre() ?? 'Cliente #' . $id) : 'Público en general';
+        // Los filtros escritos se conservan al cambiar de pestaña
+        $filtrosActivos = array_filter($filtros, fn ($v) => $v !== '' && $v !== 0);
+        $sinEstado = array_diff_key($filtrosActivos, ['estado' => true]);
+        $estados = [
+            \App\Models\Solicitud::PENDIENTE => 'Pendientes',
+            \App\Models\Solicitud::APROBADA => 'Aceptadas',
+            \App\Models\Solicitud::RECHAZADA => 'Rechazadas',
+        ];
     @endphp
 
     <div class="mb-3">
         <h1 class="page-heading m-0">Solicitudes</h1>
     </div>
 
+    <section class="panel mb-4">
+        <form method="get" action="{{ \App\Support\Ruta::a('ventas.solicitudes') }}" class="panel-body d-flex flex-column gap-3" id="filtrosSolicitudes">
+            <div>
+                <h2 class="panel-title m-0">Buscar</h2>
+            </div>
+            @if ($tipo !== '')
+                <input type="hidden" name="tipo" value="{{ $tipo }}">
+            @endif
+            @if ($verResueltas && $filtros['estado'] === '')
+                <input type="hidden" name="ver" value="resueltas">
+            @endif
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="filtroFolio" class="field-label-app">Folio de la solicitud</label>
+                    <input type="search" id="filtroFolio" name="folio" value="{{ $filtros['folio'] }}" maxlength="30"
+                           class="form-control input-app mayusculas" placeholder="Ej. SOL-2026-…">
+                </div>
+                <div class="col-md-4">
+                    <label for="filtroTrabajador" class="field-label-app">Solicitado por</label>
+                    <select id="filtroTrabajador" name="trabajador" class="form-select input-app">
+                        <option value="">Todos los trabajadores</option>
+                        @foreach ($trabajadores as $quien)
+                            <option value="{{ $quien->idTrabajador }}" @selected($filtros['trabajador'] === (int) $quien->idTrabajador)>{{ $quien->nombreCompleto() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="filtroEstado" class="field-label-app">Estado</label>
+                    <select id="filtroEstado" name="estado" class="form-select input-app">
+                        <option value="">Todos</option>
+                        @foreach ($estados as $clave => $texto)
+                            <option value="{{ $clave }}" @selected($filtros['estado'] === $clave)>{{ $texto }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-12 d-flex flex-wrap align-items-end justify-content-end gap-3">
+                    @if ($hayFiltros)
+                        <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['tipo' => $tipo ?: null])) }}" class="btn-app btn-app-soft">Limpiar filtros</a>
+                    @endif
+                    <button type="submit" class="btn-app btn-app-primary">Buscar solicitudes</button>
+                </div>
+            </div>
+        </form>
+    </section>
+
     <section class="panel">
         <div class="panel-body d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
-                <h2 class="panel-title m-0">{{ $soloDevoluciones ? 'Devoluciones' : ($verResueltas ? 'Solicitudes resueltas' : 'Solicitudes pendientes') }}</h2>
+                <h2 class="panel-title m-0">{{ $soloDevoluciones ? 'Devoluciones' : ($filtros['estado'] !== '' ? 'Solicitudes ' . mb_strtolower($estados[$filtros['estado']]) : ($verResueltas ? 'Solicitudes resueltas' : 'Solicitudes pendientes')) }}</h2>
             </div>
             @php
                 // "Devoluciones" siempre se puede consultar (todas, pendientes en caja y resueltas)
@@ -44,16 +100,16 @@
                             ? ($cuantas > 0 ? " ({$cuantas} en caja)" : '')
                             : (!$verResueltas && $cuantas > 0 ? " ({$cuantas})" : '');
                     @endphp
-                    <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['ver' => $verResueltas && !$esDevoluciones ? 'resueltas' : null, 'tipo' => $clave ?: null])) }}"
+                    <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['ver' => $verResueltas && !$esDevoluciones && $filtros['estado'] === '' ? 'resueltas' : null, 'tipo' => $clave ?: null]) + $filtrosActivos) }}"
                        class="vista-ventas-opcion {{ $tipo === $clave ? 'is-active' : '' }}">{{ $texto }}{{ $etiqueta }}</a>
                 @endforeach
             </nav>
-            @if ($soloDevoluciones)
-                {{-- Aquí ya salen todas: no hace falta "Ver resueltas" --}}
+            @if ($soloDevoluciones || $filtros['estado'] !== '')
+                {{-- Aquí ya salen todas o las del estado elegido: no hace falta "Ver resueltas" --}}
             @elseif ($verResueltas)
-                <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['tipo' => $tipo ?: null])) }}" class="btn-text">Ver pendientes ({{ $totalPendientes }})</a>
+                <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['tipo' => $tipo ?: null]) + $sinEstado) }}" class="btn-text">Ver pendientes ({{ $totalPendientes }})</a>
             @else
-                <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['ver' => 'resueltas', 'tipo' => $tipo ?: null])) }}" class="btn-text">Ver resueltas</a>
+                <a href="{{ \App\Support\Ruta::a('ventas.solicitudes', array_filter(['ver' => 'resueltas', 'tipo' => $tipo ?: null]) + $sinEstado) }}" class="btn-text">Ver resueltas</a>
             @endif
         </div>
 
@@ -241,7 +297,11 @@
                     @empty
                         <tr>
                             <td colspan="9" class="text-center py-5 text-muted">
-                                {{ $soloDevoluciones ? 'Todavía no hay devoluciones.' : ($verResueltas ? 'Todavía no hay solicitudes resueltas.' : 'No hay solicitudes pendientes. 🎉') }}
+                                @if ($hayFiltros)
+                                    Ninguna solicitud coincide con estos filtros.
+                                @else
+                                    {{ $soloDevoluciones ? 'Todavía no hay devoluciones.' : ($verResueltas ? 'Todavía no hay solicitudes resueltas.' : 'No hay solicitudes pendientes. 🎉') }}
+                                @endif
                             </td>
                         </tr>
                     @endforelse

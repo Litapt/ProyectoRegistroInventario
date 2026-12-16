@@ -83,13 +83,21 @@
                                 @else
                                     <span class="badge-estado badge-danger">Venció {{ $cotizacion->vigencia?->format('d/m/Y') }}</span>
                                 @endif
+                                @if (!$verCobradas && $cotizacion->faltantes()->isNotEmpty())
+                                    <div class="cell-sub text-danger mt-1" title="{{ $cotizacion->textoFaltantes() }}">Sin existencias suficientes</div>
+                                @endif
                             </td>
                             <td class="text-end text-nowrap fw-semibold text-dark">{{ $dinero($cotizacion->total) }}</td>
                             <td>
                                 <div class="d-flex justify-content-end flex-wrap gap-2">
                                     <a href="{{ \App\Support\Ruta::a('ventas.cotizacion', $cotizacion) }}" class="btn-app btn-app-outline btn-app-sm" data-imprimir>Imprimir</a>
                                     @if (!$verCobradas && $puedeCobrar)
-                                        <a href="{{ route('vendedor.pedidos.create', ['cotizacion' => $cotizacion->idPedido]) }}" class="btn-app btn-app-primary btn-app-sm">Hacer pedido</a>
+                                        {{-- Sin existencias suficientes no se puede pasar a venta (cambios del sistema, parte 39) --}}
+                                        @if ($cotizacion->faltantes()->isNotEmpty())
+                                            <button type="button" class="btn-app btn-app-primary btn-app-sm" disabled title="No hay existencias suficientes de: {{ $cotizacion->textoFaltantes() }}">Hacer pedido</button>
+                                        @else
+                                            <a href="{{ route('vendedor.pedidos.create', ['cotizacion' => $cotizacion->idPedido]) }}" class="btn-app btn-app-primary btn-app-sm">Hacer pedido</a>
+                                        @endif
                                     @endif
                                 </div>
                             </td>

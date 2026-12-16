@@ -103,6 +103,28 @@ class RegistroVenta
     }
 
     /*
+        Cambios del sistema, parte 39: una cotización sólo se cobra o se convierte en pedido si TODOS
+        sus productos tienen existencias suficientes. Si falta alguno, no se deja pasar.
+    */
+    public static function revisarCotizacion(?int $idCotizacion): void
+    {
+        if (!$idCotizacion) {
+            return;
+        }
+
+        $cotizacion = Pedido::with('detalles.producto')->where('tipoPedido', Pedido::COTIZACION)->find($idCotizacion);
+        if ($cotizacion && $cotizacion->faltantes()->isNotEmpty()) {
+            throw ValidationException::withMessages(['cotizacion' => self::mensajeFaltantes($cotizacion)]);
+        }
+    }
+
+    public static function mensajeFaltantes(Pedido $cotizacion): string
+    {
+        return "La cotización {$cotizacion->folio} no se puede pasar a venta: no hay existencias suficientes de "
+            . $cotizacion->textoFaltantes() . '.';
+    }
+
+    /*
         Registra la venta: descuenta el inventario, guarda renglones, pago y movimientos.
         Todo o nada (si algo falla, no se guarda nada).
     */
@@ -124,6 +146,9 @@ class RegistroVenta
                         : 'Ese pedido no existe.']);
                 }
             }
+
+            // Una cotización con faltantes no se cobra (parte 39)
+            self::revisarCotizacion($datos['cotizacion'] ?? null);
 
             // Productos BLOQUEADOS (en orden de id para que dos cajas no se atoren entre sí)
             $productos = Producto::whereKey(array_keys($datos['pedidos']))

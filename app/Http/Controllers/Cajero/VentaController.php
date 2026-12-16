@@ -18,9 +18,9 @@ use Illuminate\View\View;
     (hereda de Administrador\VentaController) pero con sus propias pantallas (resources/views/cajero/ventas)
     y con la regla del cajero: sólo los pagos directos los hace solo.
 
-      - Consultar ventas: ver, ticket, abonar, devolución y cancelar.
-      - Abonar: necesita autorización de un gerente o administrador (no es un pago directo).
-      - Devolución y cancelar: piden autorización igual que para todos (lo revisa el administrador).
+      - Consultar ventas: SÓLO ver la lista, el estado y el detalle (cambios del sistema, parte 39:
+        ya no imprime tickets, no abona ni cancela desde esa pantalla; sus rutas se quitaron).
+      - Abonar: desde Pedidos → Cobrados; necesita autorización de un gerente o administrador.
       - Cotizaciones: el CAJERO ya no cotiza (cambios del sistema, parte cinco: sus rutas se quitaron).
         El código de cotizaciones se queda aquí porque el VENDEDOR hereda este controlador y sí cotiza.
 
@@ -67,14 +67,6 @@ class VentaController extends VentasDelAdministrador
         }
 
         return parent::abonar($request, $venta);
-    }
-
-    /* Cancelar: sólo sus ventas (motivo y autorización, como el administrador) */
-    public function cancelar(Request $request, Venta $venta): RedirectResponse
-    {
-        self::revisarQueSeaSuya($venta, $request);
-
-        return parent::cancelar($request, $venta);
     }
 
     /* Reimprimir una cotización: sólo las suyas */

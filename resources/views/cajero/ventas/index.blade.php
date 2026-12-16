@@ -1,8 +1,9 @@
 {{--
     Cajero · "Ventas". Lo manda Cajero\VentaController@consultar (los mismos datos que
-    Consultar ventas del administrador) y reusa sus ventanas: detalle, abono, devolución y cancelar.
-    Abonos y cancelaciones piden la autorización de un gerente o administrador. Las devoluciones no se hacen
-    aquí: el cajero sólo termina las que manda el vendedor (Pedidos → Devoluciones).
+    Consultar ventas del administrador) y reusa su ventana de detalle.
+    Cambios del sistema, parte 39: aquí el cajero SÓLO CONSULTA sus ventas, su estado y sus detalles.
+    No imprime tickets, no abona ni cancela desde esta pantalla (los abonos se hacen en Pedidos → Cobrados;
+    las devoluciones las termina en Pedidos → Devoluciones).
     Sólo salen las ventas que hizo ESTE cajero (por eso no hay filtro ni columna de trabajador).
     Cuatro listas separadas: Realizadas · Con saldo · Devoluciones · Canceladas.
 --}}
@@ -21,10 +22,6 @@
 
 @section('pagina')
     @php
-        // El cajero lo puede pedir todo, pero cada cosa la autoriza un superior en la ventana
-        $puedeCancelar = true;
-        $puedeEditar = false;
-        $puedeAbonar = true;
         $dinero = fn ($n) => \App\Models\Producto::formatoPrecio($n);
     @endphp
 
@@ -32,38 +29,7 @@
         <div>
             <h1 class="page-heading m-0">Ventas</h1>
         </div>
-        <button type="button" class="btn-app btn-app-outline" data-bs-toggle="modal" data-bs-target="#modalVentasDelDia">
-            Imprimir mis ventas del día
-        </button>
     </div>
-
-    @if ($ventaAbonada)
-        <div class="notice notice-ok d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-            <div>
-                <div class="notice-title">Abono a la venta {{ $ventaAbonada->folio }}</div>
-                <div class="notice-text">
-                    Pagado {{ $dinero($ventaAbonada->pagado()) }} de {{ $dinero($ventaAbonada->total) }}
-                    · {{ $ventaAbonada->tieneSaldo() ? 'Debe ' . $dinero($ventaAbonada->saldo()) : 'Liquidada' }}
-                </div>
-            </div>
-            <a href="{{ \App\Support\Ruta::a('ventas.ticket', $ventaAbonada) }}" class="btn-app btn-app-outline" data-imprimir>Imprimir ticket</a>
-        </div>
-    @endif
-
-    @if ($devolucionRegistrada)
-        <div class="notice notice-ok d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-            <div>
-                <div class="notice-title">Devolución {{ $devolucionRegistrada->folio }} · venta {{ $devolucionRegistrada->venta?->folio }}</div>
-                <div class="notice-text">
-                    {{ $devolucionRegistrada->cantidad }} × {{ $devolucionRegistrada->producto?->nombre }} ·
-                    Reembolso {{ $dinero($devolucionRegistrada->reembolso()) }}
-                </div>
-            </div>
-            <a href="{{ \App\Support\Ruta::a('ventas.devolucion.comprobante', $devolucionRegistrada) }}" class="btn-app btn-app-outline" data-imprimir>
-                Imprimir comprobante
-            </a>
-        </div>
-    @endif
 
     <section class="panel mb-4">
         <form method="get" action="{{ \App\Support\Ruta::a('ventas.consultar') }}" class="panel-body d-flex flex-column gap-3" id="filtrosVentas">
@@ -154,7 +120,6 @@
                             <th>Fecha</th>
                             <th class="text-end">Reembolso</th>
                             <th>Inventario</th>
-                            <th class="text-end">Opciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -188,17 +153,10 @@
                                     @endif
                                     <div class="cell-sub mt-1">Autorizó {{ $devolucion->responsable?->nombreCompleto() }}</div>
                                 </td>
-                                <td>
-                                    <div class="d-flex justify-content-end">
-                                        <a href="{{ \App\Support\Ruta::a('ventas.devolucion.comprobante', $devolucion) }}" class="btn-app btn-app-outline btn-app-sm" data-imprimir>
-                                            Comprobante
-                                        </a>
-                                    </div>
-                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-5 text-muted">
+                                <td colspan="7" class="text-center py-5 text-muted">
                                     {{ $hayFiltros ? 'Ninguna devolución coincide con estos filtros.' : 'Todavía no hay devoluciones.' }}
                                 </td>
                             </tr>
@@ -263,48 +221,12 @@
                             </td>
                             <td>
                                 <div class="d-flex justify-content-end flex-wrap gap-2">
+                                    {{-- Sólo consultar: sin ticket, abono ni cancelar (cambios del sistema, parte 39) --}}
                                     <button type="button" class="btn-app btn-app-outline btn-app-sm"
                                             data-bs-toggle="modal" data-bs-target="#modalDetalleVenta"
-                                            data-venta="{{ json_encode($venta->datosParaDetalle()) }}"
-                                            data-ticket="{{ \App\Support\Ruta::a('ventas.ticket', $venta) }}">
+                                            data-venta="{{ json_encode($venta->datosParaDetalle()) }}">
                                         Ver
                                     </button>
-                                    <a href="{{ \App\Support\Ruta::a('ventas.ticket', $venta) }}" class="btn-app btn-app-outline btn-app-sm" data-imprimir>
-                                        Ticket
-                                    </a>
-                                    @if ($puedeAbonar && $venta->tieneSaldo())
-                                        <button type="button" class="btn-app btn-app-primary btn-app-sm"
-                                                data-bs-toggle="modal" data-bs-target="#modalAbono"
-                                                data-url="{{ \App\Support\Ruta::a('ventas.abono', $venta) }}"
-                                                data-folio="{{ $venta->folio }}"
-                                                data-detalle="{{ $venta->nombreCliente() }} · Total {{ $dinero($venta->total) }} · Pagado {{ $dinero($venta->pagado()) }}"
-                                                data-saldo="{{ number_format($venta->saldo(), 2, '.', '') }}">
-                                            Abonar
-                                        </button>
-                                    @endif
-                                    @php
-                                        // Pasado el plazo de Configuración (30 días si no se ha cambiado) ya no se puede devolver ni cancelar
-                                        $enPlazo = $venta->dentroDelPlazo();
-                                        $fueraDePlazo = 'Pasaron más de ' . \App\Models\Venta::diasParaDevolver() . ' días desde la venta';
-                                    @endphp
-                                    {{-- El cajero no hace devoluciones: sólo termina las que manda el vendedor (Pedidos → Devoluciones) --}}
-                                    @if ($puedeEditar && !$venta->estaCancelada() && !$venta->solicitudPendiente && $venta->devoluciones->isEmpty())
-                                        <button type="button" class="btn-app btn-app-outline btn-app-sm"
-                                                data-bs-toggle="modal" data-bs-target="#modalEditarVenta"
-                                                data-url="{{ \App\Support\Ruta::a('ventas.editar', $venta) }}"
-                                                data-editar="{{ json_encode($venta->datosParaEditar()) }}">
-                                            Editar
-                                        </button>
-                                    @endif
-                                    @if ($puedeCancelar && !$venta->estaCancelada())
-                                        <button type="button" class="btn-app btn-app-danger btn-app-sm" @disabled(!$enPlazo) @unless ($enPlazo) title="{{ $fueraDePlazo }}" @endunless
-                                                data-bs-toggle="modal" data-bs-target="#modalCancelarVenta"
-                                                data-url="{{ \App\Support\Ruta::a('ventas.cancelar', $venta) }}"
-                                                data-folio="{{ $venta->folio }}"
-                                                data-detalle="{{ $venta->nombreCliente() }} · {{ $dinero($venta->total) }} · {{ $venta->fechaVenta->format('d/m/Y h:i a') }}">
-                                            Cancelar
-                                        </button>
-                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -329,14 +251,9 @@
 @endsection
 
 @push('modales')
-    @include('compartido.modalVentasDelDia')
-    @include('administrador.ventas.modalDetalleVenta')
-    @include('administrador.ventas.modalAbono', ['abonoConAutorizacion' => true])
-    @include('administrador.ventas.modalCancelarVenta')
+    @include('administrador.ventas.modalDetalleVenta', ['sinImprimir' => true])
 @endpush
 
 @push('scripts')
-    <script src="{{ asset('javascript/imprimir.js') }}"></script>
     <script src="{{ asset('javascript/administrador/consultarVentas.js') }}"></script>
-    <script src="{{ asset('javascript/ventasDelDia.js') }}"></script>
 @endpush
