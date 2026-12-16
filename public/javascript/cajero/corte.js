@@ -10,13 +10,15 @@
     const n = Number(String(texto).trim());
     return String(texto).trim() !== '' && Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;
   };
+  // La diferencia en dinero: lo que falta va con menos y en rojo ($-80.00); cuadra ($0.00) o sobra ($50.00), en verde
+  const conSigno = (c) => (c < 0 ? '$-' : '$') + (Math.abs(c) / 100).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const esperadoEfectivo = parseInt(form.dataset.esperadoEfectivo, 10) || 0;
   let diferencia = 0;
 
   function pintarDiferencia(celda, contado, esperado) {
     const d = contado - esperado;
-    celda.textContent = d === 0 ? 'Cuadra' : (d < 0 ? 'Faltan ' : 'Sobran ') + dinero(Math.abs(d));
-    celda.className = 'text-end fw-semibold ' + (d === 0 ? 'text-success' : 'text-danger');
+    celda.textContent = conSigno(d);
+    celda.className = 'text-end fw-semibold ' + (d < 0 ? 'text-danger' : 'text-success');
   }
 
   function calcular() {
@@ -50,14 +52,14 @@
 
     diferencia = total - esperadoTotal;
     $('corteTotal').textContent = dinero(total);
-    $('corteDiferencia').textContent = diferencia === 0 ? 'Cuadra' : dinero(Math.abs(diferencia));
-    $('corteDiferenciaTexto').textContent = diferencia === 0 ? 'Diferencia' : (diferencia < 0 ? 'Faltan' : 'Sobran');
-    $('corteDiferenciaCaja').classList.toggle('resumen-corte-mal', diferencia !== 0);
-    $('corteDiferenciaCaja').classList.toggle('resumen-corte-bien', diferencia === 0);
+    $('corteDiferencia').textContent = conSigno(diferencia);
+    $('corteDiferenciaTexto').textContent = 'Diferencia';
+    $('corteDiferenciaCaja').classList.toggle('resumen-corte-mal', diferencia < 0);
+    $('corteDiferenciaCaja').classList.toggle('resumen-corte-bien', diferencia >= 0);
 
     if (diferencia !== 0) {
       $('bloqueAutorizacionCorte').classList.remove('d-none');
-      $('ayudaAutorizacionCorte').textContent = (diferencia < 0 ? 'Faltan ' : 'Sobran ') + dinero(Math.abs(diferencia))
+      $('ayudaAutorizacionCorte').textContent = 'Diferencia de ' + conSigno(diferencia)
         + ': un gerente o administrador autoriza el corte y se escribe qué pasó.';
     }
   }

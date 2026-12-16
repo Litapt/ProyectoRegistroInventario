@@ -30,7 +30,6 @@
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
         <div>
             <h1 class="page-heading m-0">Ventas</h1>
-            <p class="page-description m-0 mt-1">Tus ventas: reimprime tickets, registra abonos y devoluciones, o cancela una venta (con autorización).</p>
         </div>
         <button type="button" class="btn-app btn-app-outline" data-bs-toggle="modal" data-bs-target="#modalVentasDelDia">
             Imprimir mis ventas del día
@@ -69,7 +68,6 @@
         <form method="get" action="{{ \App\Support\Ruta::a('ventas.consultar') }}" class="panel-body d-flex flex-column gap-3" id="filtrosVentas">
             <div>
                 <h2 class="panel-title m-0">Consultar</h2>
-                <p class="panel-text m-0 mt-1">Puedes combinar los filtros para afinar tu consulta.</p>
             </div>
 
             @if ($verCanceladas || $verDevoluciones)

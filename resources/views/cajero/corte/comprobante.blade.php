@@ -73,9 +73,10 @@
     <table class="totales" style="margin-top: 8px">
         <tr><td>Corte total</td><td class="derecha">{{ $dinero($totalContado) }}</td></tr>
         <tr><td>Corte esperado</td><td class="derecha">{{ $dinero($totalEsperado) }}</td></tr>
+        {{-- La diferencia con signo: $-80.00 (falta, rojo) · $0.00 · $50.00 (sobra), en verde --}}
         <tr class="total">
-            <td>{{ abs($diferencia) < 0.005 ? 'CUADRA' : ($diferencia < 0 ? 'FALTAN' : 'SOBRAN') }}</td>
-            <td class="derecha">{{ $dinero(abs($diferencia)) }}</td>
+            <td>DIFERENCIA</td>
+            <td class="derecha" style="color: {{ $diferencia < -0.004 ? '#B91C1C' : '#047857' }}">{{ ($diferencia < -0.004 ? '$-' : '$') . number_format(abs($diferencia), 2) }}</td>
         </tr>
     </table>
     @if ($turno->observacionesCierre)

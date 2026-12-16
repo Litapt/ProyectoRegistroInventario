@@ -138,7 +138,6 @@
 
                     <div>
                         <h2 class="panel-title m-0">Importe</h2>
-                        <p class="panel-text m-0 mt-1">Captura lo que te entrega el cliente.</p>
                     </div>
 
                     <div class="d-flex align-items-center justify-content-between">

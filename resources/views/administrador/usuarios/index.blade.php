@@ -23,7 +23,6 @@
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
         <div>
             <h1 class="page-heading m-0">Usuarios</h1>
-            <p class="page-description m-0 mt-1">Administra a las personas que pueden entrar al sistema y su rol.</p>
         </div>
         @if (!$verInactivos)
             <button type="button" class="btn-app btn-app-primary" data-bs-toggle="modal" data-bs-target="#modalUsuario" data-modo="registrar">
@@ -39,9 +38,6 @@
             @endif
             <div>
                 <h2 class="panel-title m-0">{{ $verInactivos ? 'Usuarios inactivos' : 'Consultar' }}</h2>
-                <p class="panel-text m-0 mt-1">
-                    {{ $verInactivos ? 'No pueden iniciar sesión. Puedes reactivarlos con autorización.' : 'Encuentra a un usuario por nombre, correo o RFC.' }}
-                </p>
             </div>
             <div>
                 <label for="buscar" class="field-label-app">Buscar usuario</label>

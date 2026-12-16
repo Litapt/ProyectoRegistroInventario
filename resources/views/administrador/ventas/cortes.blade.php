@@ -22,7 +22,6 @@
 
     <div class="mb-3">
         <h1 class="page-heading m-0">Ventas</h1>
-        <p class="page-description m-0 mt-1">Los cortes de caja de todas las cajas: las que están abiertas ahora y los cortes que ya se hicieron.</p>
     </div>
 
     @include('administrador.ventas.pestanas', ['activa' => 'cortes'])
@@ -31,7 +30,6 @@
     <section class="panel mb-4">
         <div class="panel-body pb-0">
             <h2 class="panel-title m-0">Cajas abiertas ahora ({{ $abiertas->count() }})</h2>
-            <p class="panel-text m-0 mt-1">Lo que debería haber en cada caja hasta este momento (el fondo, más lo cobrado, menos las devoluciones en efectivo).</p>
         </div>
         <div class="table-responsive">
             <table class="data-table">
@@ -78,7 +76,6 @@
     {{-- ---------- Filtros ---------- --}}
     <section class="panel mb-4">
         <form method="get" action="{{ \App\Support\Ruta::a('ventas.cortes') }}" class="panel-body d-flex flex-column gap-3">
-            <p class="panel-text m-0">Busca los cortes por caja, cajero o fecha del corte.</p>
             <div class="row g-3 align-items-end">
                 <div class="col-md-6 col-xl-2">
                     <label for="filtroCaja" class="field-label-app">Caja</label>
@@ -152,12 +149,11 @@
                             <td class="text-end text-nowrap">{{ $dinero($corte->totalEsperado()) }}</td>
                             <td class="text-end text-nowrap fw-semibold text-dark">{{ $dinero($corte->totalContado()) }}</td>
                             <td class="text-end">
-                                @if (abs($diferencia) < 0.005)
-                                    <span class="badge-estado badge-ok">Cuadró</span>
-                                @else
-                                    <span class="badge-estado {{ $diferencia < 0 ? 'badge-danger' : 'badge-warning' }}">
-                                        {{ $diferencia < 0 ? 'Faltan' : 'Sobran' }} {{ $dinero(abs($diferencia)) }}
-                                    </span>
+                                {{-- Con signo: $-80.00 (falta) en rojo · $0.00 y $50.00 (sobra) en verde --}}
+                                <span class="fw-semibold text-nowrap {{ $diferencia < -0.004 ? 'text-danger' : 'text-success' }}">
+                                    {{ ($diferencia < -0.004 ? '$-' : '$') . number_format(abs($diferencia), 2) }}
+                                </span>
+                                @if (abs($diferencia) >= 0.005)
                                     @if ($corte->autorizoCierre)
                                         <div class="cell-sub mt-1">Autorizó {{ $corte->autorizoCierre->nombreCompleto() }}</div>
                                     @endif

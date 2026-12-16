@@ -17,7 +17,6 @@
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
         <div>
             <h1 class="page-heading m-0">Clientes</h1>
-            <p class="page-description m-0 mt-1">Consulta y administra los datos de tus clientes.</p>
         </div>
         @if ($puedeGestionar && !$verDesactivados)
             <button type="button" class="btn-app btn-app-primary" data-bs-toggle="modal" data-bs-target="#modalCliente" data-modo="registrar">
@@ -33,9 +32,6 @@
             @endif
             <div>
                 <h2 class="panel-title m-0">{{ $verDesactivados ? 'Clientes desactivados' : 'Consultar' }}</h2>
-                <p class="panel-text m-0 mt-1">
-                    {{ $verDesactivados ? 'No aparecen al registrar ventas. Puedes reactivarlos.' : 'Encuentra a tus clientes por nombre, teléfono, correo, RFC o código.' }}
-                </p>
             </div>
             <div>
                 <label for="buscar" class="field-label-app">Buscar cliente</label>

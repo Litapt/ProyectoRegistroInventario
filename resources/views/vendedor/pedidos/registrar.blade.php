@@ -31,7 +31,6 @@
 
     <div class="mb-4">
         <h1 class="page-heading m-0">{{ $pedido ? 'Editar pedido ' . $pedido->folio : 'Registrar nuevo pedido' }}</h1>
-        <p class="page-description m-0 mt-1">Arma el pedido y mándalo al almacén: el almacenista junta las piezas y las lleva a caja, donde lo cobran.</p>
     </div>
 
     @if ($cotizacionGuardada)

@@ -72,7 +72,6 @@
                         @method('PUT')
                         <div>
                             <h2 class="panel-title m-0">Mis datos</h2>
-                            <p class="panel-text m-0 mt-1">Si cambias tu correo, desde ese momento inicias sesión con el nuevo.</p>
                         </div>
 
                         @if ($errors->datos->any())
@@ -131,7 +130,6 @@
                         @method('PUT')
                         <div>
                             <h2 class="panel-title m-0">Cambiar contraseña</h2>
-                            <p class="panel-text m-0 mt-1">Usa al menos 8 caracteres, con letras y números.</p>
                         </div>
 
                         @if ($errors->contrasena->any())

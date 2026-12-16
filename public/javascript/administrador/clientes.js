@@ -35,7 +35,6 @@
     metodo.value = 'POST';
     form.dataset.nombreOriginal = '';
     campo('modalClienteTitulo').textContent = 'Registrar cliente';
-    campo('modalClienteSubtitulo').textContent = 'Agrega los datos del nuevo cliente.';
     campo('clienteCodigo').textContent = '';
     guardar.textContent = 'Guardar';
   }
@@ -47,7 +46,6 @@
     form.dataset.nombreOriginal = datos.nombre;
     form.dataset.codigo = datos.codigo;
     campo('modalClienteTitulo').textContent = 'Editar cliente';
-    campo('modalClienteSubtitulo').textContent = 'Actualiza la información de ' + datos.nombre + '.';
     campo('clienteCodigo').textContent = 'Cliente ' + datos.codigo;
     guardar.textContent = 'Guardar cambios';
     campo('clienteNombre').value = datos.nombre || '';

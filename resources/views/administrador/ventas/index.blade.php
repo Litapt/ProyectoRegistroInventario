@@ -23,7 +23,6 @@
 
     <div class="mb-3">
         <h1 class="page-heading m-0">Ventas</h1>
-        <p class="page-description m-0 mt-1">Registra una venta y actualiza tu inventario.</p>
     </div>
 
     @include('administrador.ventas.pestanas', ['activa' => 'registrar'])

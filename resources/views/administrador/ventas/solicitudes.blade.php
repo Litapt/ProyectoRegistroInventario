@@ -24,18 +24,12 @@
 
     <div class="mb-3">
         <h1 class="page-heading m-0">Solicitudes</h1>
-        <p class="page-description m-0 mt-1">Ediciones y cancelaciones de ventas que piden otros trabajadores: no se hacen hasta que un gerente o administrador las acepta. Las devoluciones de los vendedores se terminan en caja.</p>
     </div>
 
     <section class="panel">
         <div class="panel-body d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
                 <h2 class="panel-title m-0">{{ $soloDevoluciones ? 'Devoluciones' : ($verResueltas ? 'Solicitudes resueltas' : 'Solicitudes pendientes') }}</h2>
-                <p class="panel-text m-0 mt-1">
-                    {{ $soloDevoluciones
-                        ? 'Todas las devoluciones: las que esperan en caja y las ya registradas o rechazadas. Las de los vendedores las termina el cajero.'
-                        : ($verResueltas ? 'Las que ya se aceptaron o rechazaron.' : 'Revisa antes de aceptar: al aceptar, la venta, el dinero y el inventario cambian.') }}
-                </p>
             </div>
             @php
                 // "Devoluciones" siempre se puede consultar (todas, pendientes en caja y resueltas)
@@ -71,7 +65,7 @@
                         <th>Tipo</th>
                         <th>Venta</th>
                         <th>Solicitado por</th>
-                        <th>Fecha</th>
+                        <th>Fecha de solicitud</th>
                         <th>Qué se pide</th>
                         <th class="text-end">Monto</th>
                         <th>Estado</th>

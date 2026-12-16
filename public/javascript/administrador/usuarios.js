@@ -48,7 +48,6 @@
     form.action = modal.dataset.urlRegistrar;
     metodo.value = 'POST';
     texto('modalUsuarioTitulo', 'Registrar usuario');
-    texto('modalUsuarioSubtitulo', 'Agrega a una persona que podrá entrar al sistema.');
     texto('usuarioContrasenaTitulo', 'Contraseña');
     texto('usuarioContrasenaAyuda', 'Usa al menos 8 caracteres, con letras y números.');
     texto('usuarioContrasenaEtiqueta', 'Contraseña');
@@ -61,7 +60,6 @@
     form.action = url;
     metodo.value = 'PUT';
     texto('modalUsuarioTitulo', 'Editar usuario');
-    texto('modalUsuarioSubtitulo', 'Actualiza la información de ' + datos.nombre + '.');
     texto('usuarioContrasenaTitulo', 'Cambiar contraseña');
     texto('usuarioContrasenaAyuda', 'Déjalas vacías para conservar la contraseña actual.');
     texto('usuarioContrasenaEtiqueta', 'Nueva contraseña');

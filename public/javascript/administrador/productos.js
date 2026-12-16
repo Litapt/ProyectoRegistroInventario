@@ -219,7 +219,6 @@
     form.action = modal.dataset.urlRegistrar;
     campo('productoMetodo').value = 'POST';
     campo('modalProductoTitulo').textContent = 'Registrar producto';
-    campo('modalProductoSubtitulo').textContent = 'Completa los datos para agregar una refacción al inventario.';
     campo('productoGuardar').textContent = 'Guardar';
     campo('productoStockEtiqueta').textContent = 'Stock inicial';
     campo('productoStockAyuda').classList.add('d-none');
@@ -232,7 +231,6 @@
     form.action = url;
     campo('productoMetodo').value = 'PUT';
     campo('modalProductoTitulo').textContent = 'Editar producto';
-    campo('modalProductoSubtitulo').textContent = 'Actualiza los datos y la compatibilidad de la refacción.';
     campo('productoGuardar').textContent = 'Guardar cambios';
     campo('productoStockEtiqueta').textContent = 'Stock actual';
     campo('productoStockAyuda').classList.remove('d-none');

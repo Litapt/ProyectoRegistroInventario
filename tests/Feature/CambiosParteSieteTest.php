@@ -121,7 +121,7 @@ test('Ventas → Cortes de caja: cajas abiertas ahora y cortes hechos de todas l
     $this->get(route('administrador.ventas.consultar'))->assertSee(route('administrador.ventas.cortes'), false);
     $this->get(route('administrador.ventas.cortes'))->assertOk()
         ->assertSee('Cajas abiertas ahora (1)')->assertSee($abierto->nombre())->assertSee('Beto')
-        ->assertSee($cerrado->nombre())->assertSee('Carla')->assertSee('Cuadró')
+        ->assertSee($cerrado->nombre())->assertSee('Carla')->assertSee('text-success">', false)
         ->assertSee(route('administrador.ventas.cortes.comprobante', $cerrado), false);
     $this->get(route('administrador.ventas.cortes.comprobante', $cerrado))->assertOk()->assertSee('CORTE DE CAJA');
     $this->get(route('administrador.ventas.cortes.comprobante', $abierto))->assertNotFound();   // aún sin corte

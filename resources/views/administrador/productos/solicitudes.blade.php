@@ -28,7 +28,6 @@
     <a href="{{ \App\Support\Ruta::a('productos.index') }}" class="btn-text d-inline-block mb-2">← Volver a Productos</a>
     <div class="mb-4">
         <h1 class="page-heading m-0">Solicitudes de inventario</h1>
-        <p class="page-description m-0 mt-1">Ediciones y eliminaciones de productos que no se autorizaron en el momento. Revisa los cambios antes de aceptar.</p>
     </div>
 
     <section class="panel">
@@ -72,7 +71,7 @@
                         <th>Tipo</th>
                         <th>Solicitado por</th>
                         <th>Motivo</th>
-                        <th>Fecha</th>
+                        <th>Fecha de solicitud</th>
                         <th>Estado</th>
                         <th class="text-end">Opciones</th>
                     </tr>

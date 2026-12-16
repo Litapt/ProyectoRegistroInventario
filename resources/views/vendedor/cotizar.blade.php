@@ -20,7 +20,6 @@
 @section('pagina')
     <div class="mb-4">
         <h1 class="page-heading m-0">Cotizar</h1>
-        <p class="page-description m-0 mt-1">Cotiza sin límite de existencias: la cotización no aparta mercancía ni toca el inventario.</p>
     </div>
 
     @include('compartido.formularioCotizar', [

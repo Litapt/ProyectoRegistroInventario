@@ -35,7 +35,6 @@
     <a href="{{ \App\Support\Ruta::a('configuracion.index') }}#inventario" class="btn-text d-inline-block mb-2">← Volver a Configuración</a>
     <div class="mb-4">
         <h1 class="page-heading m-0">Catálogos</h1>
-        <p class="page-description m-0 mt-1">Las listas que se usan al registrar productos y al hacer devoluciones, cancelaciones, ajustes e incidencias. Si desactivas una, ya no sale en la lista, pero lo que ya la usa la conserva.</p>
     </div>
 
     <nav class="vista-ventas mb-4" aria-label="Catálogo">
@@ -75,7 +74,6 @@
                 @csrf
                 <input type="hidden" name="tipo" value="{{ $tipoMotivo }}">
                 <h2 class="panel-title m-0">Agregar motivo de {{ mb_strtolower($tiposMotivo[$tipoMotivo]) }}</h2>
-                <p class="panel-text m-0 mt-1 mb-3">{{ $paraQue[$tipoMotivo] }}</p>
                 <div class="row g-3 align-items-end">
                     <div class="col-md-4">
                         <label for="nuevoNombre" class="field-label-app">Motivo</label>

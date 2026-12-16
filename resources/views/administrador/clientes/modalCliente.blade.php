@@ -24,9 +24,6 @@
                 <div class="d-flex align-items-start justify-content-between gap-3 pb-3 border-bottom">
                     <div>
                         <h2 class="modal-app-title m-0" id="modalClienteTitulo">{{ $editando ? 'Editar cliente' : 'Registrar cliente' }}</h2>
-                        <p class="panel-text fs-6 m-0 mt-1" id="modalClienteSubtitulo">
-                            {{ $editando ? 'Actualiza la información de ' . $clienteReabierto->nombre() . '.' : 'Agrega los datos del nuevo cliente.' }}
-                        </p>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>

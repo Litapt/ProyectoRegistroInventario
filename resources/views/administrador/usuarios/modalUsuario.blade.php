@@ -26,9 +26,6 @@
                 <div class="d-flex align-items-start justify-content-between gap-3 pb-3 border-bottom">
                     <div>
                         <h2 class="modal-app-title m-0" id="modalUsuarioTitulo">{{ $editando ? 'Editar usuario' : 'Registrar usuario' }}</h2>
-                        <p class="panel-text fs-6 m-0 mt-1" id="modalUsuarioSubtitulo">
-                            {{ $editando ? 'Actualiza la información de ' . $usuarioReabierto->nombreCompleto() . '.' : 'Agrega a una persona que podrá entrar al sistema.' }}
-                        </p>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>

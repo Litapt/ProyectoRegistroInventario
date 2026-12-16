@@ -40,7 +40,6 @@
                     </div>
                 @endif
 
-                <p class="panel-text m-0">Marca los productos que el cliente regresa y ponle a cada uno sus piezas y el motivo.</p>
 
                 <div class="table-responsive">
                     <table class="data-table">

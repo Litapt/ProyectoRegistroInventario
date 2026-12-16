@@ -39,7 +39,6 @@
         <a href="{{ route('almacenista.inicio') }}" class="btn-text d-inline-block mb-2">← Volver a la pantalla principal</a>
         <div class="mb-4">
             <h1 class="page-heading m-0">Alertas de incidencias</h1>
-            <p class="page-description m-0 mt-1">Consulta las incidencias de los productos y su seguimiento. Puedes crear alertas nuevas y, si el gerente o el administrador está contigo, resolverlas aquí con su correo y contraseña.</p>
         </div>
     @else
         @include('administrador.alertas.encabezado', ['activa' => 'incidencias'])
@@ -80,9 +79,6 @@
         <div class="panel-body d-flex flex-wrap align-items-start justify-content-between gap-3">
             <div>
                 <h2 class="panel-title m-0">{{ $verResueltas ? 'Incidencias resueltas' : 'Incidencias reportadas' }}</h2>
-                <p class="panel-text m-0 mt-1">
-                    {{ $verResueltas ? 'Las que ya se atendieron, con cómo se resolvieron.' : 'Da seguimiento a cada reporte. Alta prioridad primero.' }}
-                </p>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
                 @if ($verResueltas)

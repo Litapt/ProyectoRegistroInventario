@@ -54,7 +54,6 @@
                     <div class="panel-body d-flex flex-column gap-3">
                         <div>
                             <h2 class="panel-title m-0">Conteo de efectivo</h2>
-                            <p class="panel-text m-0 mt-1">Realiza un conteo del dinero físico que hay en la caja (con el fondo).</p>
                         </div>
                         <div class="conteo-corte">
                             @foreach ($billetes as $billete)
@@ -91,7 +90,6 @@
                     <div class="panel-body d-flex flex-column gap-3">
                         <div>
                             <h2 class="panel-title m-0">Otros métodos de pago</h2>
-                            <p class="panel-text m-0 mt-1">Lo que entró por cada uno (vouchers de la terminal, comprobantes de transferencia).</p>
                         </div>
                         @forelse ($esperado['otros'] as $metodo)
                             <div>

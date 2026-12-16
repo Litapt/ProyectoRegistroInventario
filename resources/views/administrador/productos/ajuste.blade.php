@@ -41,7 +41,6 @@
 
     <div class="mb-4">
         <h1 class="page-heading m-0">Registrar ajuste de stock</h1>
-        <p class="page-description m-0 mt-1">Selecciona una entrada o un egreso, ingresa la cantidad y revisa el stock resultante antes de confirmar.</p>
     </div>
 
     @include('partials.errores')
@@ -60,7 +59,6 @@
                 </span>
                 <div>
                     <h2 class="panel-title m-0">Movimiento de stock</h2>
-                    <p class="panel-text m-0 mt-1">Elige el tipo de ajuste. La cantidad se sumará o se restará del stock actual.</p>
                 </div>
             </div>
 
@@ -161,7 +159,6 @@
                 </span>
                 <div class="flex-grow-1">
                     <h2 class="panel-title m-0">Datos generales del producto</h2>
-                    <p class="panel-text m-0 mt-1">Identificación, precios, ubicación y vehículos registrados.</p>
                 </div>
                 <span class="readonly-tag fw-semibold">Solo consulta</span>
             </div>
@@ -178,7 +175,6 @@
         <section class="panel">
             <div class="panel-body">
                 <h2 class="panel-title m-0">Últimos movimientos</h2>
-                <p class="panel-text m-0 mt-1">Las 5 entradas y salidas más recientes de este producto.</p>
             </div>
             <div class="table-responsive">
                 <table class="data-table">

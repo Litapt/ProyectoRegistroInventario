@@ -30,7 +30,6 @@
 
     <div class="mb-4 pb-3 border-bottom">
         <h1 class="page-heading m-0">Configuración</h1>
-        <p class="page-description m-0 mt-1">Administra los datos y las preferencias de tu tienda.</p>
     </div>
 
     <div class="row g-4">
@@ -54,7 +53,6 @@
                     <div class="d-flex justify-content-between gap-3">
                         <div>
                             <h2 class="panel-title m-0">Datos de la tienda</h2>
-                            <p class="panel-text m-0 mt-1">Información que aparecerá en tus ventas y cotizaciones.</p>
                         </div>
                         <span class="config-numero">01</span>
                     </div>
@@ -148,7 +146,6 @@
                     <div class="d-flex justify-content-between gap-3">
                         <div>
                             <h2 class="panel-title m-0">Inventario</h2>
-                            <p class="panel-text m-0 mt-1">Define los valores que se usarán al registrar productos.</p>
                         </div>
                         <span class="config-numero">02</span>
                     </div>
@@ -191,7 +188,6 @@
                     <div class="d-flex justify-content-between gap-3">
                         <div>
                             <h2 class="panel-title m-0">Ventas</h2>
-                            <p class="panel-text m-0 mt-1">Personaliza los impuestos y los datos de tus comprobantes.</p>
                         </div>
                         <span class="config-numero">03</span>
                     </div>
@@ -273,7 +269,6 @@
                     <div class="d-flex justify-content-between gap-3">
                         <div>
                             <h2 class="panel-title m-0">Notificaciones</h2>
-                            <p class="panel-text m-0 mt-1">Elige cómo recibir los avisos de tu inventario.</p>
                         </div>
                         <span class="config-numero">04</span>
                     </div>
@@ -335,7 +330,6 @@
                     <div class="d-flex justify-content-between gap-3">
                         <div>
                             <h2 class="panel-title m-0">Seguridad</h2>
-                            <p class="panel-text m-0 mt-1">Protege tu cuenta y define el tiempo de inactividad permitido.</p>
                         </div>
                         <span class="config-numero">05</span>
                     </div>

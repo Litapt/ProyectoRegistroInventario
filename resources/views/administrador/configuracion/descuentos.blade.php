@@ -19,7 +19,6 @@
     <a href="{{ \App\Support\Ruta::a('configuracion.index') }}#ventas" class="btn-text d-inline-block mb-2">← Volver a Configuración</a>
     <div class="mb-4">
         <h1 class="page-heading m-0">Permisos de descuento</h1>
-        <p class="page-description m-0 mt-1">Hasta qué porcentaje de descuento puede dar cada tipo de usuario sin pedir permiso. Si alguien quiere dar más, el sistema le pide la autorización.</p>
     </div>
 
     <section class="panel">

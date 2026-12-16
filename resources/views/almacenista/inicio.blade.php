@@ -30,7 +30,6 @@
         <div>
             <div class="field-help text-uppercase">Menú principal</div>
             <h1 class="page-heading m-0">Bienvenido, {{ auth()->user()->nombres }}</h1>
-            <p class="page-description m-0 mt-1">Encuentra piezas y consulta sus existencias, precios y ubicación.</p>
             <p class="field-help m-0 mt-1">{{ ucfirst(now()->locale('es')->isoFormat('dddd, D [de] MMMM [de] YYYY')) }}</p>
         </div>
         {{-- Grande y naranja cuando hay pedidos esperando (el número se actualiza solo: avisoPedidos.js) --}}
@@ -53,7 +52,6 @@
             <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
                 <div>
                     <h2 class="panel-title m-0">Inventario</h2>
-                    <p class="panel-text m-0 mt-1">Busca por uno o varios datos de la pieza.</p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     {{-- "Pedidos pendientes" se movió arriba, junto a «Bienvenido» (grande y naranja) --}}
@@ -138,8 +136,7 @@
 
     {{-- ---------- Lista ---------- --}}
     <section class="panel">
-        <div class="panel-body pb-0 d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <p class="panel-text m-0">Puedes combinar los filtros para afinar tu consulta.</p>
+        <div class="panel-body pb-0 d-flex flex-wrap align-items-center justify-content-end gap-3">
             @if ($stockBajo)
                 <a href="{{ route('almacenista.inicio', $conservar) }}" class="btn-app btn-app-soft btn-app-sm">Ver todo el inventario</a>
             @else

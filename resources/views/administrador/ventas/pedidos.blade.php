@@ -30,7 +30,6 @@
 
     <div class="mb-3">
         <h1 class="page-heading m-0">Ventas</h1>
-        <p class="page-description m-0 mt-1">Los vendedores mandan los pedidos al almacén; cuando el almacenista los entrega a caja, cóbralos aquí mismo o cancélalos.</p>
     </div>
 
     @include('administrador.ventas.pestanas', ['activa' => 'pedidos'])
@@ -41,7 +40,6 @@
             @if ($vista !== 'pendientes')
                 <input type="hidden" name="ver" value="{{ $vista }}">
             @endif
-            <p class="panel-text m-0">Busca por uno o varios datos del pedido.</p>
             <div class="row g-3 align-items-end">
                 <div class="col-md-6 col-xl-3">
                     <label for="filtroFolio" class="field-label-app">Folio</label>

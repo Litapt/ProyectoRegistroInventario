@@ -30,9 +30,10 @@
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
         <div>
             <h1 class="page-heading m-0">Inicio</h1>
-            <p class="page-description m-0 mt-1">
-                {{ $esHoy ? 'Así va tu refaccionaria hoy.' : 'Así le fue a tu refaccionaria el ' . $dia->translatedFormat('j \d\e F \d\e Y') . '.' }}
-            </p>
+            @unless ($esHoy)
+                {{-- Viendo otro día: sólo la fecha (sin leyenda) --}}
+                <p class="page-description m-0 mt-1">{{ ucfirst($dia->translatedFormat('l j \d\e F \d\e Y')) }}</p>
+            @endunless
         </div>
         <div class="d-flex flex-wrap align-items-center gap-3">
             <form method="get" action="{{ \App\Support\Ruta::a('inicio') }}" id="formDia">
@@ -143,7 +144,6 @@
                 <div class="panel-body d-flex flex-column gap-3 h-100">
                     <div>
                         <h2 class="panel-title m-0">Atención al inventario</h2>
-                        <p class="panel-text m-0 mt-1">Mantén tus productos disponibles.</p>
                     </div>
                     <div class="aviso-inventario aviso-bajo">
                         <div class="fw-semibold text-dark">{{ $bajos }} {{ $bajos === 1 ? 'producto' : 'productos' }} con stock bajo</div>
@@ -166,7 +166,6 @@
         <div class="panel-body d-flex flex-wrap align-items-start justify-content-between gap-3">
             <div>
                 <h2 class="panel-title m-0">Productos por reponer</h2>
-                <p class="panel-text m-0 mt-1">Revisa existencias y mantén tu inventario al día.</p>
             </div>
             <form method="get" action="{{ \App\Support\Ruta::a('inicio') }}" class="d-flex align-items-center gap-3">
                 @if (!$esHoy)

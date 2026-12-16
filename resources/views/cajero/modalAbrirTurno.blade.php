@@ -19,7 +19,6 @@
             <div class="modal-body d-flex flex-column gap-3">
                 <div>
                     <h2 class="modal-app-title m-0" id="abrirTurnoTitulo">Abrir turno</h2>
-                    <p class="panel-text fs-6 m-0 mt-1">Cuenta el dinero con el que empieza la caja.</p>
                 </div>
 
                 <div class="row g-3">

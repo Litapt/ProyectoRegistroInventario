@@ -33,7 +33,6 @@
 
     <div class="mb-4">
         <h1 class="page-heading m-0">Consultar solicitudes</h1>
-        <p class="page-description m-0 mt-1">Las devoluciones y cancelaciones que pediste. Las devoluciones las termina el cajero en caja; las cancelaciones las decide un gerente o administrador.</p>
     </div>
 
     <section class="panel">
@@ -54,7 +53,7 @@
                         <th>Tipo</th>
                         <th>Venta</th>
                         <th>Qué pediste</th>
-                        <th>Fecha</th>
+                        <th>Fecha de solicitud</th>
                         <th class="text-end">Monto</th>
                         <th>Estado</th>
                     </tr>

@@ -45,7 +45,6 @@
     <a href="{{ route('almacenista.inicio') }}" class="btn-text d-inline-block mb-2">← Volver a la pantalla principal</a>
     <div class="mb-4">
         <h1 class="page-heading m-0">Solicitudes pendientes</h1>
-        <p class="page-description m-0 mt-1">Ediciones, eliminaciones e incidencias que no se autorizaron en el momento porque no había un gerente o administrador disponible. Cuando esté contigo, puede autorizarlas aquí.</p>
     </div>
 
     <div class="row g-3 mb-4">
@@ -74,7 +73,6 @@
         <form method="get" action="{{ route('almacenista.solicitudes.index') }}" class="panel-body d-flex flex-column gap-3">
             <div>
                 <h2 class="panel-title m-0">Filtrar solicitudes</h2>
-                <p class="panel-text m-0 mt-1">Todos los criterios son opcionales. Se combinan los campos que completes.</p>
             </div>
             <div class="row g-3 align-items-end">
                 <div class="col-md-4 col-xl-3">
@@ -114,8 +112,6 @@
             <p class="panel-text m-0">
                 @if ($tarjetaActiva)
                     Mostrando: <strong>{{ $tarjetaActiva[6] }}</strong>.
-                @else
-                    Puedes combinar los filtros para afinar tu consulta.
                 @endif
             </p>
             @if ($hayFiltros)
@@ -130,7 +126,7 @@
                         <th>Producto</th>
                         <th>Tipo</th>
                         <th>Motivo</th>
-                        <th>Fecha</th>
+                        <th>Fecha de solicitud</th>
                         <th>Estado</th>
                         <th class="text-end">Opciones</th>
                     </tr>

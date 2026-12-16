@@ -47,7 +47,6 @@
                 <div class="panel-body d-flex flex-column gap-4">
                     <div class="pb-3 border-bottom">
                         <h2 class="panel-title fs-5 m-0">Datos del producto</h2>
-                        <p class="panel-text m-0 mt-1">Revisa y modifica la información antes de continuar.</p>
                     </div>
                     @include('almacenista.productos.campos', ['producto' => $producto])
                 </div>
@@ -65,7 +64,6 @@
                 <div class="panel-body d-flex flex-column gap-3">
                     <div>
                         <h2 class="panel-title fs-5 m-0">Especificar motivo</h2>
-                        <p class="panel-text m-0 mt-1">Describe por qué necesitas modificar la información del producto.</p>
                     </div>
                     @include('almacenista.productos.tarjeta', ['producto' => $producto, 'nota' => 'Edición pendiente de autorización'])
                     @php
@@ -109,7 +107,6 @@
                 <div class="panel-body d-flex flex-column gap-3">
                     <div>
                         <h2 class="panel-title fs-5 m-0">Datos del gerente</h2>
-                        <p class="panel-text m-0 mt-1">Autoriza ahora o guarda la solicitud para que el gerente la revise después.</p>
                     </div>
                     <div class="notice notice-info m-0">
                         <div class="notice-title">Se requiere autorización para aplicar este cambio</div>

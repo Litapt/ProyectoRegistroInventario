@@ -26,7 +26,6 @@
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
         <div>
             <h1 class="page-heading m-0">Productos</h1>
-            <p class="page-description m-0 mt-1">Consulta y administra el inventario de tu refaccionaria.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
             @if (auth()->user()->puede('solicitudes.autorizar'))
@@ -55,9 +54,6 @@
 
             <div>
                 <h2 class="panel-title m-0">{{ $verDesactivados ? 'Productos desactivados' : 'Menú consulta' }}</h2>
-                <p class="panel-text m-0 mt-1">
-                    {{ $verDesactivados ? 'Estos productos no aparecen en ventas ni en el inventario. Puedes reactivarlos.' : 'Busca refacciones y filtra tu inventario.' }}
-                </p>
             </div>
 
             <div>

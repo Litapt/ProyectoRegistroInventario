@@ -34,7 +34,6 @@
         <div>
             <div class="field-help text-uppercase">Menú principal</div>
             <h1 class="page-heading m-0">Bienvenido, {{ auth()->user()->nombres }}</h1>
-            <p class="page-description m-0 mt-1">Tus pedidos, con su estado, sus productos y el precio de venta.</p>
         </div>
         <div class="d-flex flex-column align-items-end gap-2">
             <span class="page-description text-capitalize">{{ now()->locale('es')->isoFormat('dddd, D [de] MMMM [de] YYYY') }}</span>
@@ -54,7 +53,6 @@
         <form method="get" action="{{ route('vendedor.inicio') }}" class="panel-body d-flex flex-column gap-3">
             <div>
                 <h2 class="panel-title m-0">Pedidos</h2>
-                <p class="panel-text m-0 mt-1">Puedes combinar los filtros para afinar tu consulta.</p>
             </div>
             <div class="row g-3 align-items-end">
                 <div class="col-md-6 col-xl-2">

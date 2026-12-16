@@ -20,7 +20,6 @@
 @section('pagina')
     <div class="mb-4">
         <h1 class="page-heading m-0">Abre tu turno</h1>
-        <p class="page-description m-0 mt-1">Cuenta el fondo de la caja para empezar a cobrar los pedidos.</p>
     </div>
 
     @if ($corteGuardado)
@@ -39,7 +38,6 @@
         <div class="panel-body d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
                 <h2 class="panel-title m-0">Tu turno está cerrado</h2>
-                <p class="panel-text m-0 mt-1">Al abrirlo te llevamos a «Pedidos», donde cobras los pedidos de los vendedores.</p>
             </div>
             <button type="button" class="btn-app btn-app-primary" data-bs-toggle="modal" data-bs-target="#modalAbrirTurno">Abrir turno</button>
         </div>

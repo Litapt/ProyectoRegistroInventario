@@ -18,7 +18,6 @@
 
     <div class="mb-3">
         <h1 class="page-heading m-0">Ventas</h1>
-        <p class="page-description m-0 mt-1">Cotiza sin límite de existencias: la cotización no aparta mercancía.</p>
     </div>
 
     @include('administrador.ventas.pestanas', ['activa' => 'cotizar'])

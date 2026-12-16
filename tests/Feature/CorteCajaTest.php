@@ -65,7 +65,7 @@ test('si cuadra, se guarda sin autorización, cierra el turno y se imprime el co
 
     $ventas = Venta::all();
     $this->get(route('cajero.corte.comprobante', $turno))
-        ->assertOk()->assertSee('CORTE DE CAJA')->assertSee('CUADRA')
+        ->assertOk()->assertSee('CORTE DE CAJA')->assertSee('DIFERENCIA')->assertSee('#047857">$0.00', false)
         ->assertSee($ventas[0]->folio)->assertSee($ventas[1]->folio)->assertSee('Ventas (2)');
 });
 
@@ -85,7 +85,7 @@ test('si falta dinero, pide autorización de un superior y observaciones', funct
     expect((float) $turno->diferencia)->toBe(-50.0)
         ->and($turno->fk_idTrabajadorAutorizaCierre)->toBe($this->gerente->idTrabajador)
         ->and($turno->observacionesCierre)->toBe('Se dio mal un cambio');
-    $this->get(route('cajero.corte.comprobante', $turno))->assertSee('FALTAN')->assertSee('Se dio mal un cambio');
+    $this->get(route('cajero.corte.comprobante', $turno))->assertSee('#B91C1C">$-50.00', false)->assertSee('Se dio mal un cambio');
 });
 
 test('las devoluciones en efectivo se restan de lo esperado; las ventas canceladas no cuentan', function () {

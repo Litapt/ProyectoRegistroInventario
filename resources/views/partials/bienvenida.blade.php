@@ -10,7 +10,6 @@
     <div>
         <p class="sidebar-label fw-semibold text-uppercase mb-2">Menú principal</p>
         <h1 class="page-heading m-0">Bienvenido, {{ $trabajador->nombres }}</h1>
-        <p class="page-description m-0 mt-1">{{ $subtitulo }}</p>
     </div>
     <p class="fecha-hoy m-0">{{ ucfirst(now()->translatedFormat('l, j \d\e F \d\e Y')) }}</p>
 </div>

@@ -21,7 +21,6 @@
 
     <div class="mb-3">
         <h1 class="page-heading m-0">Ventas</h1>
-        <p class="page-description m-0 mt-1">Cotizaciones guardadas: imprímelas otra vez o cóbralas cuando el cliente regrese.</p>
     </div>
 
     @include('administrador.ventas.pestanas', ['activa' => 'cotizaciones'])
@@ -30,9 +29,6 @@
         <div class="panel-body d-flex flex-wrap align-items-end justify-content-between gap-3">
             <div>
                 <h2 class="panel-title m-0">{{ $verCobradas ? 'Cotizaciones cobradas' : 'Cotizaciones pendientes' }}</h2>
-                <p class="panel-text m-0 mt-1">
-                    {{ $verCobradas ? 'Las que ya se convirtieron en venta.' : 'Una cotización no aparta mercancía ni toca el inventario.' }}
-                </p>
             </div>
             <form method="get" action="{{ \App\Support\Ruta::a('ventas.cotizaciones') }}" class="d-flex flex-wrap align-items-center gap-3">
                 @if ($verCobradas)

@@ -31,9 +31,6 @@
     <a href="{{ route('almacenista.inicio') }}" class="btn-text d-inline-block mb-2">← Volver a la pantalla principal</a>
     <div class="mb-4">
         <h1 class="page-heading m-0">{{ $titulos[$vista] }}</h1>
-        <p class="page-description m-0 mt-1">
-            {{ $vista === 'pendientes' ? 'Lo que los vendedores mandan para sus clientes: junta las piezas y entrégalas a caja para que las cobren.' : 'Busca por uno o varios datos del pedido.' }}
-        </p>
     </div>
 
     {{-- ---------- Filtros ---------- --}}

@@ -12,10 +12,6 @@
                 <div class="d-flex align-items-start justify-content-between gap-3">
                     <div>
                         <h2 class="modal-app-title m-0" id="ventasDelDiaTitulo">Imprimir mis ventas del día</h2>
-                        <p class="panel-text fs-6 m-0 mt-1">
-                            Todas las ventas, abonos y devoluciones que registraste ese día, con lo cobrado por método de pago,
-                            para entregarlo con el corte de caja.
-                        </p>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>

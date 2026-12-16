@@ -23,7 +23,6 @@
                 <div class="d-flex align-items-start justify-content-between gap-3 pb-3 border-bottom">
                     <div>
                         <h2 class="modal-app-title m-0" id="editarVentaTitulo">Editar venta</h2>
-                        <p class="panel-text fs-6 m-0 mt-1">Actualiza el cliente, los productos y las cantidades.</p>
                     </div>
                     <div class="d-flex align-items-center gap-3">
                         <span class="rol-chip" id="editarFolio"></span>

@@ -21,9 +21,6 @@
 
     <div class="mb-4">
         <h1 class="page-heading m-0">{{ $pedido ? 'Editar pedido ' . $pedido->folio : 'Registrar nuevo pedido' }}</h1>
-        <p class="page-description m-0 mt-1">
-            {{ $pedido ? 'Cambia el cliente, los productos o las cantidades antes de cobrarlo.' : 'Arma el pedido; queda en «Pendientes de cobrar» hasta que lo cobres.' }}
-        </p>
     </div>
 
     @if ($errors->any())

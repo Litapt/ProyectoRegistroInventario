@@ -15,7 +15,7 @@
                 <div class="d-flex align-items-start justify-content-between gap-3">
                     <div>
                         <h2 class="modal-app-title m-0" id="consultaProductosTitulo">Consultar productos</h2>
-                        <p class="panel-text fs-6 m-0 mt-1">Busca refacciones y filtra el inventario. <span class="field-help" id="consultaConteo"></span></p>
+                        <p class="panel-text fs-6 m-0 mt-1"><span class="field-help" id="consultaConteo"></span></p>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>

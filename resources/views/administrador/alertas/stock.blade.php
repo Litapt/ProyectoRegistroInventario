@@ -27,7 +27,7 @@
             <div>
                 <h2 class="panel-title m-0">Productos que requieren atención</h2>
                 <p class="panel-text m-0 mt-1">
-                    {{ $totalStock }} {{ $totalStock === 1 ? 'producto' : 'productos' }} por reponer · Agotados primero.
+                    {{ $totalStock }} {{ $totalStock === 1 ? 'producto' : 'productos' }} por reponer
                 </p>
             </div>
             <div class="d-flex gap-2">

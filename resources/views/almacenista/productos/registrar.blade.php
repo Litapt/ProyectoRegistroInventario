@@ -28,7 +28,6 @@
             <div class="panel-body d-flex flex-column gap-4">
                 <div class="pb-3 border-bottom">
                     <h1 class="page-heading fs-4 m-0">Registrar nuevo producto</h1>
-                    <p class="panel-text m-0 mt-1">Completa los datos de la pieza para agregarla al inventario.</p>
                 </div>
 
                 @if ($errors->any())

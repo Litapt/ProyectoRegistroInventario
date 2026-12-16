@@ -20,7 +20,6 @@
     <a href="{{ route('almacenista.inicio') }}" class="btn-text d-inline-block mb-2">← Volver a la pantalla principal</a>
     <div class="mb-4">
         <h1 class="page-heading m-0">Registrar ajuste de stock</h1>
-        <p class="page-description m-0 mt-1">Busca la pieza. Una entrada (llegó mercancía) se aplica de inmediato; un egreso pide la autorización de un gerente o administrador.</p>
     </div>
 
     <section class="panel mb-4">

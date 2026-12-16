@@ -5,7 +5,6 @@
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
     <div>
         <h1 class="page-heading m-0">Alertas</h1>
-        <p class="page-description m-0 mt-1">Monitorea existencias y da seguimiento a las incidencias.</p>
     </div>
     <span class="rol-chip">{{ $totalStock + $totalIncidencias }} pendientes</span>
 </div>

@@ -32,7 +32,6 @@
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
         <div>
             <h1 class="page-heading m-0">{{ $verResueltas ? 'Devoluciones que resolviste' : 'Devoluciones por recibir' }}</h1>
-            <p class="page-description m-0 mt-1">Las que mandan los vendedores: recibe las piezas y regresa el dinero con la autorización de un gerente o administrador.</p>
         </div>
     </div>
 
@@ -72,7 +71,7 @@
                     <tr>
                         <th>Folio</th>
                         <th>Venta · cliente</th>
-                        <th>Pidió</th>
+                        <th>Pidió · fecha de solicitud</th>
                         <th>Productos que regresan</th>
                         <th class="text-end">Reembolso</th>
                         <th class="text-end">Opciones</th>

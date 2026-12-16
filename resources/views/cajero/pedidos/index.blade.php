@@ -38,7 +38,7 @@
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
         <div>
             <h1 class="page-heading m-0">{{ $titulos[$vista] }}</h1>
-            <p class="page-description m-0 mt-1">Pedidos que arman los vendedores para cobrarlos en caja · {{ $turno->nombre() }}</p>
+            <p class="page-description m-0 mt-1">{{ $turno->nombre() }}</p>
         </div>
     </div>
 
@@ -77,7 +77,6 @@
             @if ($vista !== 'pendientes')
                 <input type="hidden" name="ver" value="{{ $vista }}">
             @endif
-            <p class="panel-text m-0">Busca por uno o varios datos del pedido.</p>
             <div class="row g-3 align-items-end">
                 <div class="col-md-6 col-xl-3">
                     <label for="filtroFolio" class="field-label-app">Folio</label>
